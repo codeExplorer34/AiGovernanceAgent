@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 import { DashboardView } from "./dashboard-view";
@@ -8,31 +8,79 @@ import { ShadowAIView } from "./shadow-ai-view";
 import { AuditLogsView } from "./audit-logs-view";
 import { SettingsView } from "./settings-view";
 import { EventDetailPanel } from "./event-detail-panel";
+import { GovernanceProvider, useGovernance } from "./governance-context";
 import type { AIEvent } from "./types";
+import { toast } from "sonner";
 
-export function SURODashboard() {
+function SURODashboardContent() {
+  const { events } = useGovernance();
   const [currentView, setCurrentView] = useState<string>("dashboard");
-  const [selectedEvent, setSelectedEvent] = useState<AIEvent | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [timeFilter, setTimeFilter] = useState<string>("7days");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [activityDecisionFilter, setActivityDecisionFilter] = useState<string>("all");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  const selectedEvent = useMemo(
+    () => events.find(e => e.event_id === selectedEventId) ?? null,
+    [events, selectedEventId]
+  );
+
+  const handleEventClick = (event: AIEvent) => {
+    setSelectedEventId(event.event_id);
+  };
+
+  const handleDrillDown = (decisionFilter: string) => {
+    setActivityDecisionFilter(decisionFilter);
+    setCurrentView("ai-activity");
+  };
+
+  const handleViewPolicy = (policyId: string) => {
+    setSelectedEventId(null);
+    setCurrentView("policy-enforcement");
+    toast.info(`Viewing policy ${policyId}`);
+  };
 
   const renderView = () => {
     switch (currentView) {
       case "dashboard":
-        return <DashboardView timeFilter={timeFilter} onEventClick={setSelectedEvent} />;
+        return (
+          <DashboardView
+            timeFilter={timeFilter}
+            onEventClick={handleEventClick}
+            onDrillDown={handleDrillDown}
+          />
+        );
       case "ai-activity":
-        return <AIActivityView searchQuery={searchQuery} timeFilter={timeFilter} onEventClick={setSelectedEvent} />;
+        return (
+          <AIActivityView
+            searchQuery={searchQuery}
+            timeFilter={timeFilter}
+            initialDecisionFilter={activityDecisionFilter}
+            onEventClick={handleEventClick}
+          />
+        );
       case "policy-enforcement":
         return <PolicyEnforcementView />;
       case "shadow-ai":
-        return <ShadowAIView onEventClick={setSelectedEvent} />;
+        return <ShadowAIView onEventClick={handleEventClick} />;
       case "audit-logs":
-        return <AuditLogsView />;
+        return (
+          <AuditLogsView
+            searchQuery={searchQuery}
+            onEventClick={handleEventClick}
+          />
+        );
       case "settings":
         return <SettingsView />;
       default:
-        return <DashboardView timeFilter={timeFilter} onEventClick={setSelectedEvent} />;
+        return (
+          <DashboardView
+            timeFilter={timeFilter}
+            onEventClick={handleEventClick}
+            onDrillDown={handleDrillDown}
+          />
+        );
     }
   };
 
@@ -40,7 +88,12 @@ export function SURODashboard() {
     <div className="flex h-screen bg-background overflow-hidden">
       <Sidebar
         currentView={currentView}
-        onNavigate={setCurrentView}
+        onNavigate={(view) => {
+          if (view === "ai-activity") {
+            setActivityDecisionFilter("all");
+          }
+          setCurrentView(view);
+        }}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
@@ -63,10 +116,18 @@ export function SURODashboard() {
       {selectedEvent && (
         <EventDetailPanel
           event={selectedEvent}
-          onClose={() => setSelectedEvent(null)}
+          onClose={() => setSelectedEventId(null)}
+          onViewPolicy={handleViewPolicy}
         />
       )}
     </div>
   );
 }
 
+export function SURODashboard() {
+  return (
+    <GovernanceProvider>
+      <SURODashboardContent />
+    </GovernanceProvider>
+  );
+}

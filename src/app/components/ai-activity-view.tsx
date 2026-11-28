@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -18,32 +17,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { Search, Filter, ArrowUpDown } from "lucide-react";
-import { mockEvents } from "./mock-data";
+import { ArrowUpDown } from "lucide-react";
+import { useGovernance } from "./governance-context";
 import type { AIEvent, DecisionType, RiskLevel } from "./types";
 import { formatDistanceToNow } from "date-fns";
 
 interface AIActivityViewProps {
   searchQuery: string;
   timeFilter: string;
+  initialDecisionFilter?: string;
   onEventClick: (event: AIEvent) => void;
 }
 
-export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActivityViewProps) {
-  const [decisionFilter, setDecisionFilter] = useState<string>("all");
+export function AIActivityView({
+  searchQuery,
+  timeFilter,
+  initialDecisionFilter = "all",
+  onEventClick
+}: AIActivityViewProps) {
+  const { events } = useGovernance();
+  const [decisionFilter, setDecisionFilter] = useState<string>(initialDecisionFilter);
   const [riskFilter, setRiskFilter] = useState<string>("all");
-  const [sortField, setSortField] = useState<string>("timestamp");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
-  // Filter and sort events
-  let filteredEvents = [...mockEvents];
+  useEffect(() => {
+    setDecisionFilter(initialDecisionFilter);
+  }, [initialDecisionFilter]);
+
+  let filteredEvents = [...events];
 
   if (searchQuery) {
+    const q = searchQuery.toLowerCase();
     filteredEvents = filteredEvents.filter(event =>
-      event.model.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.team.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.data_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.app.toLowerCase().includes(searchQuery.toLowerCase())
+      event.model.toLowerCase().includes(q) ||
+      event.team.toLowerCase().includes(q) ||
+      event.data_type.toLowerCase().includes(q) ||
+      event.app.toLowerCase().includes(q) ||
+      (event.user?.toLowerCase().includes(q) ?? false) ||
+      (event.policy_triggered?.toLowerCase().includes(q) ?? false)
     );
   }
 
@@ -55,13 +66,16 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
     filteredEvents = filteredEvents.filter(event => event.risk_level === riskFilter);
   }
 
+  if (timeFilter === "today" && filteredEvents.length > 0) {
+    const latestTs = Math.max(...filteredEvents.map(e => new Date(e.timestamp).getTime()));
+    const dayStart = latestTs - 24 * 60 * 60 * 1000;
+    filteredEvents = filteredEvents.filter(e => new Date(e.timestamp).getTime() >= dayStart);
+  }
+
   filteredEvents.sort((a, b) => {
-    if (sortField === "timestamp") {
-      return sortOrder === "desc" 
-        ? new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-        : new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
-    }
-    return 0;
+    return sortOrder === "desc"
+      ? new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      : new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
   });
 
   const getDecisionBadge = (decision: DecisionType) => {
@@ -85,7 +99,7 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl">AI Activity</h2>
+        <h2 className="text-2xl font-bold">AI Activity</h2>
         <div className="flex items-center gap-2">
           <Select value={decisionFilter} onValueChange={setDecisionFilter}>
             <SelectTrigger className="w-40">
@@ -122,9 +136,9 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
             <TableHeader>
               <TableRow>
                 <TableHead>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
                   >
                     Timestamp
@@ -148,7 +162,7 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
                 </TableRow>
               ) : (
                 filteredEvents.map((event) => (
-                  <TableRow 
+                  <TableRow
                     key={event.event_id}
                     className="cursor-pointer hover:bg-muted/50"
                     onClick={() => onEventClick(event)}
@@ -164,11 +178,20 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
                     </TableCell>
                     <TableCell className="text-sm">{event.model}</TableCell>
                     <TableCell className="text-sm">{event.data_type}</TableCell>
-                    <TableCell>{getDecisionBadge(event.decision)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1 items-start">
+                        {getDecisionBadge(event.decision)}
+                        {event.decision === "Flagged" && event.review_status && (
+                          <span className="text-[10px] text-muted-foreground">
+                            Review: {event.review_status}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell>{getRiskBadge(event.risk_level)}</TableCell>
                     <TableCell>
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -187,7 +210,7 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
           {filteredEvents.length > 0 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
               <div className="text-sm text-muted-foreground">
-                Showing {filteredEvents.length} of {mockEvents.length} events
+                Showing {filteredEvents.length} of {events.length} events
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" disabled>Previous</Button>
@@ -200,4 +223,3 @@ export function AIActivityView({ searchQuery, timeFilter, onEventClick }: AIActi
     </div>
   );
 }
-

@@ -105,9 +105,9 @@ export function TrustCenterPage() {
 
                         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
                             <div>
-                                <h3 className="text-3xl font-bold brand-heading mb-4">Certifications & Compliance</h3>
+                                <h3 className="text-3xl font-bold brand-heading mb-4">Enterprise Compliance Alignment</h3>
                                 <p className="text-gray-400 text-sm max-w-xl font-light">
-                                    We undergo rigorous third-party audits to ensure our systems meet and exceed global security standards. Our Trust Report is available for download to qualified enterprise partners.
+                                    SURO&apos;s enterprise deployment architecture is designed to align with major global security and privacy frameworks. Architecture and security whitepapers are available for qualified enterprise evaluations.
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-8 justify-center">

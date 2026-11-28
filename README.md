@@ -1,300 +1,176 @@
-# AEGIS
+# SURO
 
-> AI‑powered protection and intelligence layer for modern businesses.
+> The Unified AI Governance Brain — behavioral oversight, policy enforcement, and audit-ready explainability for enterprise AI ecosystems.
 
-AEGIS is an AI‑native SaaS platform that helps companies detect risk, automate decisions, and act faster with confidence. Built for founders, operators, and teams who need real‑time insights without the complexity of traditional enterprise tools.
+SURO is an AI governance platform built for regulated enterprises that need real-time visibility, deterministic policy enforcement, and regulator-ready audit narratives across internal applications and external LLM usage.
 
-<img width="1902" height="860" alt="Screenshot 2026-07-18 121939" src="https://github.com/user-attachments/assets/27d8231d-131c-4ed0-b4d0-f009718583f3" />
-
+Live deployment: [https://suro-governance.vercel.app/](https://suro-governance.vercel.app/)
 
 ---
 
 ## Table of Contents
 
-- [What Is AEGIS?](#what-is-aegis)
+- [Overview](#overview)
 - [Core Capabilities](#core-capabilities)
-- [Who It’s For](#who-its-for)
+- [Target Personas](#target-personas)
+- [Application Routes](#application-routes)
 - [Tech Stack](#tech-stack)
-- [Live Demo / Early Access](#live-demo--early-access)
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
-  - [Configuration](#configuration)
-- [Usage](#usage)
+  - [Available Scripts](#available-scripts)
 - [Architecture Overview](#architecture-overview)
-- [API Reference](#api-reference) *(if applicable)*
-- [Development](#development)
-  - [Running Tests](#running-tests)
-  - [Linting & Formatting](#linting--formatting)
-- [Deployment](#deployment)
+- [Documentation](#documentation)
 - [Roadmap](#roadmap)
-- [Contributing](#contributing)
 - [License](#license)
-- [Contact](#contact)
 
 ---
 
-## What Is AEGIS?
+## Overview
 
-AEGIS (named after the shield of Zeus and Athena) is designed as a **protective intelligence layer** for businesses: it ingests data from your tools, applies AI models to detect patterns and risks, and surfaces clear, actionable recommendations.
+Organizations adopting generative AI face a widening gap between static governance policies and actual model usage across teams. SURO bridges that gap by providing a centralized control plane for AI activity monitoring, Shadow AI discovery, policy-as-code configuration, and human-readable audit trails.
 
-Think of it as:
-
-- A **co‑pilot** for strategic decisions  
-- An **early warning system** for operational risks  
-- A **central brain** connecting your data, workflows, and teams
-
-We’re building AEGIS to be the default AI infrastructure for startups and scale‑ups that want enterprise‑grade intelligence without enterprise‑grade overhead.
+Every screen in the governance dashboard is structured around a single operational requirement: enabling compliance, risk, and security teams to answer a regulator's "why" in under 30 seconds.
 
 ---
 
 ## Core Capabilities
 
-- 🔍 **Risk & Anomaly Detection**  
-  Automatically spot unusual patterns in revenue, usage, churn signals, or operational metrics.
+- **Executive Governance Dashboard**
+  Tracks total AI requests, allowed/flagged/blocked decision breakdowns, active policies, Shadow AI incidents, overall risk posture, and a composite AI Governance Score with time-series usage trends.
 
-- 🧠 **Decision Automation**  
-  Encode your playbooks into AI‑driven workflows (e.g., “If X signal appears, trigger Y action + notify Z”).
+- **AI Activity & Audit Narrative Panel**
+  Filterable and searchable event stream by decision (`Allowed`, `Flagged`, `Blocked`), risk level (`Low`, `Medium`, `High`), team, application, model, and data type. Selecting any event opens a slide-over Audit Narrative panel detailing the triggered policy, regulatory mapping, and plain-language rationale.
 
-- 📊 **Unified Intelligence Dashboard**  
-  See key metrics, alerts, and recommended actions in one place, with drill‑downs and exports.
+- **Policy Enforcement**
+  Centralized management of governance policies mapped to regulatory frameworks (including GDPR, SOX, HIPAA, GLBA, and internal IP/privilege controls) with violation tracking and status toggles.
 
-- 🔗 **Integrations**  
-  Connect to tools you already use (e.g., Stripe, Google Workspace, Slack, major CRMs, data warehouses).
+- **Shadow AI Detection**
+  Surfaces unauthorized AI tools, browser extensions, and direct API usage outside approved workflows, complete with source application, user attribution, request counts, and approval/blocking controls.
 
-- 🛡️ **Security & Governance**  
-  Role‑based access, audit logs, and data controls designed for sensitive business information.
+- **Audit Logs & Compliance Reporting**
+  Consolidated audit trail with retention metadata and framework-specific compliance report triggers (GDPR, SOX, HIPAA).
 
-*(Customize these bullets to match your actual product.)*
+- **Interactive Governance Utilities**
+  Includes an operational Policy Playground (`/sandbox`), an executive AI Risk Calculator (`/calculator`), protocol specifications (`/standards`), and a Trust Center (`/trust`).
 
 ---
 
-## Who It’s For
+## Target Personas
 
-- **Founders & CEOs** who need a clear, real‑time view of what’s happening in the business.  
-- **Operators & COOs** who want to systematize decision‑making and reduce fire‑fighting.  
-- **Product & Data Teams** who need a flexible AI layer on top of existing data sources.  
-- **Investors & Advisors** (in future modules) who want structured, AI‑summarized company updates.
+- **Chief Risk Officers & Heads of Compliance** — Require continuous oversight, regulatory mapping, and explainable decision records.
+- **CISOs & Security Teams** — Need real-time detection of Shadow AI and prevention of sensitive data (PII, financial, IP) egress.
+- **Internal Auditors & Regulators** — Require traceable, non-technical audit narratives and immutable event trails.
+- **Engineering & Product Teams** — Need clear guardrails and predictable policy enforcement without workflow friction.
+
+---
+
+## Application Routes
+
+| Route | View | Description |
+| --- | --- | --- |
+| `/` | Landing Page | Product overview, narrative walkthrough, and interactive governance preview |
+| `/dashboard` | SURO Dashboard | Executive overview, AI activity, policy enforcement, Shadow AI, audit logs, and settings |
+| `/sandbox` | Policy Playground | Interactive prompt interception simulator for PII, safety, credentials, and intent scoring |
+| `/calculator` | Risk Calculator | Industry-weighted financial liability and risk reduction estimator |
+| `/standards` | SURO Protocol | Policy YAML schema and behavioral risk scoring specifications |
+| `/trust` | Trust Center | Security pillars, encryption, sovereign deployment, and compliance posture |
+| `/about` | About | Mission and product background |
+| `/pricing` | Pricing | Tier structure and enterprise plans |
+| `/contact` | Contact | Enterprise inquiries and pilot requests |
 
 ---
 
 ## Tech Stack
 
-**Backend:**  
-- [e.g., Python 3.12, FastAPI, PostgreSQL, Redis, Celery]
-
-**AI / ML:**  
-- [e.g., PyTorch / Hugging Face, custom fine‑tuned models, vector DB like Qdrant/Pinecone]
-
-**Frontend:**  
-- [e.g., Next.js 15, React, TypeScript, Tailwind CSS, shadcn/ui]
-
-**Infrastructure:**  
-- [e.g., Docker, Kubernetes, AWS/GCP, GitHub Actions, Terraform]
-
-**Observability & Security:**  
-- [e.g., Sentry, OpenTelemetry, Vault / AWS KMS]
-
-
----
-
-## Live Demo / Early Access
-
-We’re currently in private beta.
-You can access the project here at https://suro-governance.vercel.app/
+- **Framework:** React 18, TypeScript, Vite 6
+- **Routing:** React Router v7
+- **Styling & UI:** Tailwind CSS v4, Radix UI, shadcn/ui, Lucide Icons, Material UI Icons
+- **Data Visualization:** Recharts
+- **Animation & Scroll:** Framer Motion, GSAP, Lenis, OGL
+- **Notifications & Telemetry:** Sonner, Vercel Analytics
 
 ---
 
 ## Getting Started
 
-This section is for developers who want to run AEGIS locally or contribute.
-
 ### Prerequisites
 
-- [Node.js 22+](https://nodejs.org) *(if you have a frontend)*  
-- [Python 3.12+](https://python.org) *(if you have a backend)*  
-- [pnpm / npm / yarn]  
-- [Docker & Docker Compose]  
-- Access to required API keys / secrets (see `.env.example`)
+- Node.js 20+ (or 22+ recommended)
+- npm or pnpm
 
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/aegis.git
-cd aegis
-
-# Backend (example)
-python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-pip install -r requirements.txt
-
-# Frontend (example)
-cd frontend
-pnpm install
+git clone https://github.com/your-org/suro.git
+cd suro
+npm install
 ```
 
-### Configuration
-
-1. Copy the example environment file:
+### Available Scripts
 
 ```bash
-cp .env.example .env
+# Start the local development server
+npm run dev
+
+# Build for production
+npm run build
 ```
 
-2. Fill in required values:
-
-```env
-DATABASE_URL=postgresql://user:pass@localhost:5432/aegis
-REDIS_URL=redis://localhost:6379
-STRIPE_SECRET_KEY=sk_test_...
-OPENAI_API_KEY=sk-...
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-3. Run database migrations:
-
-```bash
-# Example (adjust to your stack)
-python manage.py migrate
-# or
-pnpm prisma migrate dev
-```
-
----
-
-## Usage
-
-### Running Locally
-
-```bash
-# Backend
-uvicorn app.main:app --reload --port 8000
-
-# Frontend
-cd frontend
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Basic Flow
-
-1. Connect a data source (e.g., Stripe, Google Sheets, CSV upload).  
-2. Configure what signals or metrics you want AEGIS to monitor.  
-3. Review detected anomalies, insights, and recommended actions in the dashboard.  
-4. (Optional) Set up automated workflows and notifications.
-
-*(Adjust this to your actual user flow.)*
+Once the development server is running, open `http://localhost:5173` (or the port printed by Vite) in your browser.
 
 ---
 
 ## Architecture Overview
 
 ```text
-[ Data Sources ] → [ Ingestion Layer ] → [ Processing & AI Models ]
-                        ↓
-                 [ Unified Data Model ]
-                        ↓
-        [ API ] ←→ [ Business Logic / Workflows ]
-                        ↓
-               [ Frontend / Dashboard ]
+src/
+├── main.tsx                        # Application entry point
+├── styles/                         # Tailwind v4, theme tokens, typography, and motion styles
+└── app/
+    ├── App.tsx                     # Router, boot loader, Atmosphere, and GovernanceLens wrappers
+    ├── pages/                      # Public marketing, sandbox, calculator, standards, trust, and dashboard pages
+    ├── components/
+    │   ├── suro-dashboard.tsx      # Main governance console container
+    │   ├── dashboard-view.tsx      # Executive KPIs, Governance Score gauge, and usage trend charts
+    │   ├── ai-activity-view.tsx    # Filterable AI governance event table
+    │   ├── event-detail-panel.tsx  # Slide-over Audit Narrative and policy metadata panel
+    │   ├── policy-enforcement-view.tsx
+    │   ├── shadow-ai-view.tsx
+    │   ├── audit-logs-view.tsx
+    │   ├── settings-view.tsx
+    │   ├── types.ts                # Core TypeScript domain interfaces
+    │   └── mock-data.ts            # Sample governance dataset and expected backend API contract
+    ├── hooks/                      # Scroll, intersection, media query, and RAF hooks
+    └── lib/                        # Event bus, GSAP setup, and utility helpers
 ```
 
-- **Ingestion:** Connectors/APIs pull or receive data from external systems.  
-- **Processing:** Cleaning, normalization, feature engineering, and AI inference.  
-- **API:** Internal + external APIs for dashboards, integrations, and webhooks.  
-- **Frontend:** Web app for insights, alerts, and workflow configuration.
+> **Note:** The current frontend ships with structured mock data in `src/app/components/mock-data.ts` and simulated interception in `/sandbox`. See `docs/PRD.md` and `SURO_DASHBOARD_OVERVIEW.md` for the target Python/FastAPI backend and YAML policy engine architecture.
 
 ---
 
-## Development
+## Documentation
 
-### Running Tests
-
-```bash
-# Backend
-pytest
-
-# Frontend
-pnpm test
-```
-
-### Linting & Formatting
-
-```bash
-# Backend
-ruff check .
-ruff format .
-
-# Frontend
-pnpm lint
-pnpm format
-```
-
----
-
-## Deployment
-
-Production deployment is managed via CI/CD.
-
-- **CI:** GitHub Actions (see `.github/workflows`)  
-- **Infra:** Vercel  
-- **Env:** Staging (`staging.aegis.*`) and Production (`aegis.*`)
-
-Basic deploy flow:
-
-1. Push to `main` → CI runs tests & linting.  
-2. On success, build Docker images and deploy to staging.  
-3. Manual or automated promotion to production after validation.
+- [Product Requirements Document](docs/PRD.md)
+- [Project Proposal](docs/Project%20Proposal.md)
+- [Dashboard Overview](SURO_DASHBOARD_OVERVIEW.md)
+- [UX Playbook](SURO_UX_PLAYBOOK.md)
+- [Motion & Rendering Masterclass](SURO_AWWWARDS_MASTERCLASS.md)
 
 ---
 
 ## Roadmap
 
-**Now (Q3–Q4 2026)**  
-- Core risk & anomaly detection engine  
-- Primary integrations (Stripe, Google, Slack)  
-- Web dashboard v1 with alerts & insights  
-
-**Next (2027)**  
-- Workflow automation builder (no‑code rules + AI suggestions)  
-- Team collaboration features (comments, assignments, audit logs)  
-- Investor/ advisor reporting module  
-
-**Future**  
-- Marketplace of pre‑built “intelligence packs” by vertical  
-- Advanced forecasting & scenario planning  
-- Deeper ecosystem integrations (data warehouses, BI tools)
-
----
-
-## Contributing
-
-We welcome contributions from the community, especially around:
-
-- New integrations and connectors  
-- UI/UX improvements and accessibility  
-- Documentation and examples
-
-Please:
-
-1. Open an issue describing your idea or bug.  
-2. Fork the repo and create a branch (`feature/your-feature`).  
-3. Submit a pull request with a clear description and tests (where applicable).
-
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details.
+- **Phase 1 (Current):** Interactive governance dashboard, Audit Narrative panel, Policy Playground, Risk Calculator, and Protocol documentation.
+- **Phase 2:** Live FastAPI governance gateway integration, deterministic YAML policy-as-code engine, and persistent immutable audit storage.
+- **Phase 3:** Automated regulatory report exports (PDF/CSV), SIEM/Slack webhook integrations, RBAC, and policy impact simulation.
 
 ---
 
 ## License
 
-© 2026 AEGIS. All rights reserved.
+Copyright 2026 SURO. All rights reserved.
 
-This codebase is **proprietary**. No part of it may be reproduced, distributed, or used without explicit permission from AEGIS.
+This codebase is proprietary. No part of it may be reproduced, distributed, or used without explicit permission.
 
-*(If you plan to open‑source parts later, you can change this to MIT/Apache/etc.)*
-
-- **Location:** Dubai, UAE  
-
-For partnerships, pilots, or investment interest, please email: **[your email]** or book a call: **[Calendly link]**.
+- **Location:** Dubai, UAE

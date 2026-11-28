@@ -1,4 +1,4 @@
-# SURO: The "Control Plane" Design System 🛡️✨
+# SURO: The "Control Plane" Design System
 
 This document serves as a master technical reference for the SURO UX/UI architecture. It details the "Surgical Hardware" aesthetic, animation types, and atmospheric effects used to create a premium, mission-critical experience.
 

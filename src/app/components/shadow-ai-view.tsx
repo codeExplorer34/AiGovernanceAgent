@@ -9,17 +9,19 @@ import {
   TableHeader,
   TableRow,
 } from "./ui/table";
-import { Eye, AlertTriangle, CheckCircle, Clock } from "lucide-react";
-import { mockShadowAI } from "./mock-data";
+import { Eye, AlertTriangle } from "lucide-react";
+import { useGovernance } from "./governance-context";
 import type { AIEvent, RiskLevel, ShadowAIStatus } from "./types";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
 interface ShadowAIViewProps {
-  onEventClick: (event: AIEvent) => void;
+  onEventClick?: (event: AIEvent) => void;
 }
 
-export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
+export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps) {
+  const { shadowAI, updateShadowAIStatus } = useGovernance();
+
   const getRiskBadge = (risk: RiskLevel) => {
     const variants = {
       Low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
@@ -38,14 +40,14 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
     return <Badge className={variants[status]}>{status}</Badge>;
   };
 
-  const newDetections = mockShadowAI.filter(d => d.is_new).length;
-  const unapproved = mockShadowAI.filter(d => d.status === "Unapproved").length;
-  const highRisk = mockShadowAI.filter(d => d.risk_level === "High").length;
+  const newDetections = shadowAI.filter(d => d.is_new).length;
+  const unapproved = shadowAI.filter(d => d.status === "Unapproved").length;
+  const highRisk = shadowAI.filter(d => d.risk_level === "High").length;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl">Shadow AI Detection</h2>
+        <h2 className="text-2xl font-bold">Shadow AI Detection</h2>
       </div>
 
       {/* Alert Banner for New Detections */}
@@ -59,7 +61,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
                   New Shadow AI Detected
                 </h4>
                 <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
-                  {newDetections} new unauthorized AI {newDetections === 1 ? 'tool has' : 'tools have'} been detected in your environment.
+                  {newDetections} new unauthorized AI {newDetections === 1 ? "tool has" : "tools have"} been detected in your environment.
                   Review and approve or block these tools to maintain governance.
                 </p>
               </div>
@@ -76,7 +78,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
             <Eye className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl">{mockShadowAI.length}</div>
+            <div className="text-2xl font-bold">{shadowAI.length}</div>
             <p className="text-xs text-muted-foreground">
               {newDetections} new this week
             </p>
@@ -89,7 +91,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl text-red-600">{unapproved}</div>
+            <div className="text-2xl font-bold text-red-600">{unapproved}</div>
             <p className="text-xs text-muted-foreground">
               Require immediate action
             </p>
@@ -102,7 +104,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl text-red-600">{highRisk}</div>
+            <div className="text-2xl font-bold text-red-600">{highRisk}</div>
             <p className="text-xs text-muted-foreground">
               Processing sensitive data
             </p>
@@ -115,7 +117,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
         <CardHeader>
           <CardTitle>Detected Unauthorized AI Tools</CardTitle>
           <CardDescription>
-            Monitor and manage AI tools operating outside of governance policies
+            Monitor and manage AI tools operating outside of governance policies. All dispositions are recorded in Audit Logs.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -133,7 +135,7 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockShadowAI.map((detection) => (
+              {shadowAI.map((detection) => (
                 <TableRow
                   key={detection.detection_id}
                   className="hover:bg-muted/50"
@@ -167,50 +169,54 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
                   <TableCell>{getStatusBadge(detection.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      {detection.status === "Unapproved" && (
-                        <>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-green-600"
-                            onClick={() => {
-                              toast.success(`Access to ${detection.tool_name} has been approved for ${detection.user}`);
-                            }}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-red-600"
-                            onClick={() => {
-                              toast.error(`Access to ${detection.tool_name} has been permanently blocked globally.`);
-                            }}
-                          >
-                            Block
-                          </Button>
-                        </>
+                      {detection.status !== "Approved" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-green-600"
+                          onClick={() => {
+                            updateShadowAIStatus(
+                              detection.detection_id,
+                              "Approved",
+                              `Approved ${detection.tool_name} for ${detection.source_app}.`
+                            );
+                            toast.success(`${detection.tool_name} approved and logged to Audit Trail.`);
+                          }}
+                        >
+                          Approve
+                        </Button>
                       )}
-                      {detection.status === "Under Review" && (
+                      {detection.status !== "Unapproved" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600"
+                          onClick={() => {
+                            updateShadowAIStatus(
+                              detection.detection_id,
+                              "Unapproved",
+                              `Blocked ${detection.tool_name} across ${detection.source_app}.`
+                            );
+                            toast.error(`${detection.tool_name} marked Unapproved / Blocked and logged.`);
+                          }}
+                        >
+                          Block
+                        </Button>
+                      )}
+                      {detection.status === "Unapproved" && (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => {
-                            toast.info(`Opening compliance review for ${detection.tool_name}...`);
+                            updateShadowAIStatus(
+                              detection.detection_id,
+                              "Under Review",
+                              `Placed ${detection.tool_name} under compliance review.`
+                            );
+                            toast.info(`${detection.tool_name} moved to Under Review.`);
                           }}
                         >
                           Review
-                        </Button>
-                      )}
-                      {detection.status === "Approved" && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            toast.info(`Viewing security audit for ${detection.tool_name}`);
-                          }}
-                        >
-                          Details
                         </Button>
                       )}
                     </div>
@@ -243,4 +249,3 @@ export function ShadowAIView({ onEventClick }: ShadowAIViewProps) {
     </div>
   );
 }
-

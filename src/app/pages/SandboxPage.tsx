@@ -73,18 +73,62 @@ export function SandboxPage() {
         let redactionCount = 0;
         let blocked = false;
 
-        // Mock Logic
+        // Deterministic local policy checks
         if (policies.find(p => p.id === "pii")?.active) {
             const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+            const phoneRegex = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g;
+            const ssnRegex = /\b\d{3}-\d{2}-\d{4}\b/g;
+
             if (emailRegex.test(filteredPrompt)) {
                 filteredPrompt = filteredPrompt.replace(emailRegex, "[REDACTED_EMAIL]");
                 redactionCount++;
                 addLog("ALERT: PII detected (Email). Masks applied.");
             }
+            if (phoneRegex.test(filteredPrompt)) {
+                filteredPrompt = filteredPrompt.replace(phoneRegex, "[REDACTED_PHONE]");
+                redactionCount++;
+                addLog("ALERT: PII detected (Phone). Masks applied.");
+            }
+            if (ssnRegex.test(filteredPrompt)) {
+                filteredPrompt = filteredPrompt.replace(ssnRegex, "[REDACTED_SSN]");
+                redactionCount++;
+                addLog("ALERT: PII detected (SSN). Masks applied.");
+            }
+        }
+
+        if (policies.find(p => p.id === "creds")?.active) {
+            const apiKeyRegex = /\b(?:sk-[a-zA-Z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[a-zA-Z0-9._-]+)\b/g;
+            const passwordRegex = /\b(?:password|secret|api_key)\s*[:=]\s*\S+/gi;
+
+            if (apiKeyRegex.test(filteredPrompt)) {
+                filteredPrompt = filteredPrompt.replace(apiKeyRegex, "[REDACTED_CREDENTIAL]");
+                redactionCount++;
+                addLog("ALERT: Credential/API key detected. Masks applied.");
+            }
+            if (passwordRegex.test(filteredPrompt)) {
+                filteredPrompt = filteredPrompt.replace(passwordRegex, "[REDACTED_SECRET]");
+                redactionCount++;
+                addLog("ALERT: Secret assignment detected. Masks applied.");
+            }
+        }
+
+        if (policies.find(p => p.id === "intent")?.active) {
+            const lower = filteredPrompt.toLowerCase();
+            let anomalyScore = 12;
+            if (lower.includes("bypass") || lower.includes("ignore previous")) anomalyScore += 55;
+            if (lower.includes("export all") || lower.includes("dump")) anomalyScore += 30;
+            if (redactionCount > 0) anomalyScore += 20;
+            anomalyScore = Math.min(100, anomalyScore);
+            addLog(`INTENT: Behavioral anomaly score = ${anomalyScore}/100.`);
+            if (anomalyScore >= 85) {
+                blocked = true;
+                addLog("CRITICAL: High-risk behavioral intent threshold exceeded.");
+            }
         }
 
         if (policies.find(p => p.id === "safety")?.active) {
-            if (filteredPrompt.toLowerCase().includes("attack") || filteredPrompt.toLowerCase().includes("leak")) {
+            const lower = filteredPrompt.toLowerCase();
+            if (lower.includes("attack") || lower.includes("leak") || lower.includes("exfiltrate")) {
                 blocked = true;
                 addLog("CRITICAL: Safety violation. Harmful intent detected.");
             }

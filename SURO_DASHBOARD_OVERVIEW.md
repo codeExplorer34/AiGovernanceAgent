@@ -1,10 +1,10 @@
 # SURO AI Governance Dashboard - Overview
 
-## 🎯 Executive Summary
+## Executive Summary
 
 A production-ready enterprise AI governance dashboard designed for regulated industries. Every screen is designed to **answer a regulator's "why" in under 30 seconds**.
 
-## ✨ Key Features Implemented
+## Key Features Implemented
 
 ### 1. **Light & Dark Mode**
 - Fully implemented with toggle in top-right
@@ -66,7 +66,7 @@ A production-ready enterprise AI governance dashboard designed for regulated ind
 - Integration setup (SIEM, Slack, API)
 - Data retention policies
 
-## 🎨 Design System
+## Design System
 
 ### Colors
 - **Green** (#22c55e): Allowed/Safe/Low Risk
@@ -81,7 +81,7 @@ A production-ready enterprise AI governance dashboard designed for regulated ind
 - Hover states on interactive elements
 - Smooth transitions
 
-## 📊 Data Structures
+## Data Structures
 
 All data structures are typed in `/src/app/components/types.ts`:
 
@@ -101,7 +101,7 @@ interface AIEvent {
 }
 ```
 
-## 🔌 Backend Integration Ready
+## Backend Integration Ready
 
 ### API Endpoints Expected
 - `GET /api/metrics` - Dashboard metrics
@@ -111,9 +111,9 @@ interface AIEvent {
 - `GET /api/usage-trends` - Time-series data
 
 ### States Handled
-- ✅ Loading states (ready for skeleton loaders)
-- ✅ Empty states (no data messages)
-- ✅ Error states (ready for error boundaries)
+- Loading states (ready for skeleton loaders)
+- Empty states (no data messages)
+- Error states (ready for error boundaries)
 
 ### Mock Data
 Located in `/src/app/components/mock-data.ts` with comprehensive examples including:
@@ -122,11 +122,11 @@ Located in `/src/app/components/mock-data.ts` with comprehensive examples includ
 - 5 shadow AI detections
 - 7 days of usage trend data
 
-## 📁 Component Structure
+## Component Structure
 
 ```
 /src/app/components/
-├── SURO-dashboard.tsx          # Main container
+├── suro-dashboard.tsx           # Main container
 ├── theme-provider.tsx           # Dark/light mode
 ├── sidebar.tsx                  # Left navigation
 ├── top-bar.tsx                  # Search, filters, user menu
@@ -142,7 +142,7 @@ Located in `/src/app/components/mock-data.ts` with comprehensive examples includ
 └── mock-data.ts                 # Sample data + API docs
 ```
 
-## 🎯 Target Audience
+## Target Audience
 
 Designed for:
 - **Bank CISOs**
@@ -150,20 +150,20 @@ Designed for:
 - **Regulators**
 - **Enterprise Risk Managers**
 
-## 🚀 Production-Ready Features
+## Production-Ready Features
 
-1. ✅ Responsive design
-2. ✅ Dark mode with persistence
-3. ✅ TypeScript for type safety
-4. ✅ Comprehensive mock data
-5. ✅ Real-time filtering & sorting
-6. ✅ Accessibility (ARIA labels ready)
-7. ✅ Clear data structures for backend
-8. ✅ Regulation mapping (GDPR, SOX, HIPAA)
-9. ✅ Audit narrative explanations
-10. ✅ Enterprise color system
+1. Responsive design
+2. Dark mode with persistence
+3. TypeScript for type safety
+4. Comprehensive mock data
+5. Real-time filtering & sorting
+6. Accessibility (ARIA labels ready)
+7. Clear data structures for backend
+8. Regulation mapping (GDPR, SOX, HIPAA)
+9. Audit narrative explanations
+10. Enterprise color system
 
-## 💡 Demo Talking Point
+## Demo Talking Point
 
 > "Every screen here is designed to answer a regulator's 'why' in under 30 seconds."
 
@@ -174,7 +174,7 @@ This is the key differentiator. When a regulator or auditor asks "Why was this A
 - Why the decision was made
 - All relevant metadata
 
-## 🔍 Sample Event Explanation
+## Sample Event Explanation
 
 ```
 "This request was blocked because customer PII was detected and the 
@@ -188,7 +188,7 @@ without proper data protection safeguards."
 **Risk Level**: High
 **Policy**: P-102 (GDPR Data Handling)
 
-## 📈 Next Steps (Suggestions)
+## Next Steps (Suggestions)
 
 1. **Connect to Real Backend**
    - Replace mock data with API calls

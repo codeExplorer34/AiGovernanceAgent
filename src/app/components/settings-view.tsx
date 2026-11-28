@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
@@ -11,22 +12,42 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-
+import { useGovernance } from "./governance-context";
+import type { GovernanceSettings } from "./types";
 import { toast } from "sonner";
 
 export function SettingsView() {
+  const { settings, updateSettings } = useGovernance();
+  const [draft, setDraft] = useState<GovernanceSettings>(settings);
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
+
   const handleSave = () => {
+    const result = updateSettings(draft);
+    if (!result.ok) {
+      toast.error("Retention Guardrail Violation", {
+        description: result.warning
+      });
+      return;
+    }
     toast.success("Settings updated successfully", {
-      description: "Governance configurations have been synced globally."
+      description: "Governance configurations updated and recorded in Audit Logs."
     });
+  };
+
+  const handleCancel = () => {
+    setDraft(settings);
+    toast.info("Changes discarded");
   };
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="text-2xl mb-1">Settings</h2>
+        <h2 className="text-2xl font-bold mb-1">Settings</h2>
         <p className="text-sm text-muted-foreground">
-          Configure SURO AI Governance platform settings
+          Configure SURO AI Governance platform settings. All changes are audited.
         </p>
       </div>
 
@@ -39,12 +60,21 @@ export function SettingsView() {
         <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="org-name">Organization Name</Label>
-            <Input id="org-name" defaultValue="Acme Corporation" />
+            <Input
+              id="org-name"
+              value={draft.organization_name}
+              onChange={(e) => setDraft(prev => ({ ...prev, organization_name: e.target.value }))}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="contact-email">Compliance Contact Email</Label>
-            <Input id="contact-email" type="email" defaultValue="compliance@acme.com" />
+            <Input
+              id="contact-email"
+              type="email"
+              value={draft.compliance_email}
+              onChange={(e) => setDraft(prev => ({ ...prev, compliance_email: e.target.value }))}
+            />
           </div>
 
           <Separator />
@@ -56,7 +86,12 @@ export function SettingsView() {
                 Automatically flag requests above this risk level
               </p>
             </div>
-            <Select defaultValue="medium">
+            <Select
+              value={draft.default_risk_threshold}
+              onValueChange={(val: "low" | "medium" | "high") =>
+                setDraft(prev => ({ ...prev, default_risk_threshold: val }))
+              }
+            >
               <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
@@ -84,7 +119,10 @@ export function SettingsView() {
                 Get notified when high-risk AI events are detected
               </p>
             </div>
-            <Switch defaultChecked />
+            <Switch
+              checked={draft.high_risk_alerts}
+              onCheckedChange={(checked) => setDraft(prev => ({ ...prev, high_risk_alerts: checked }))}
+            />
           </div>
 
           <Separator />
@@ -96,7 +134,10 @@ export function SettingsView() {
                 Alert when unauthorized AI tools are detected
               </p>
             </div>
-            <Switch defaultChecked />
+            <Switch
+              checked={draft.shadow_ai_alerts}
+              onCheckedChange={(checked) => setDraft(prev => ({ ...prev, shadow_ai_alerts: checked }))}
+            />
           </div>
 
           <Separator />
@@ -108,7 +149,10 @@ export function SettingsView() {
                 Notify when AI policies are violated
               </p>
             </div>
-            <Switch defaultChecked />
+            <Switch
+              checked={draft.policy_violation_alerts}
+              onCheckedChange={(checked) => setDraft(prev => ({ ...prev, policy_violation_alerts: checked }))}
+            />
           </div>
 
           <Separator />
@@ -120,7 +164,10 @@ export function SettingsView() {
                 Receive daily email summary of AI governance metrics
               </p>
             </div>
-            <Switch />
+            <Switch
+              checked={draft.daily_summary_report}
+              onCheckedChange={(checked) => setDraft(prev => ({ ...prev, daily_summary_report: checked }))}
+            />
           </div>
         </CardContent>
       </Card>
@@ -139,7 +186,9 @@ export function SettingsView() {
                 Forward events to Security Information and Event Management system
               </p>
             </div>
-            <Button variant="outline" onClick={() => toast.info("Opening SIEM integration wizard...")}>Configure</Button>
+            <Button variant="outline" onClick={() => toast.info("SIEM webhook configuration requires backend gateway.")}>
+              Configure
+            </Button>
           </div>
 
           <Separator />
@@ -151,7 +200,9 @@ export function SettingsView() {
                 Send alerts to designated Slack channels
               </p>
             </div>
-            <Button variant="outline" onClick={() => toast.info("Authenticating with Slack...")}>Connect</Button>
+            <Button variant="outline" onClick={() => toast.info("Slack OAuth requires backend gateway.")}>
+              Connect
+            </Button>
           </div>
 
           <Separator />
@@ -163,7 +214,9 @@ export function SettingsView() {
                 Generate API keys for programmatic access
               </p>
             </div>
-            <Button variant="outline" onClick={() => toast.info("Loading secure key vault...")}>Manage Keys</Button>
+            <Button variant="outline" onClick={() => toast.info("Key vault is available in enterprise deployment.")}>
+              Manage Keys
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -177,7 +230,12 @@ export function SettingsView() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="retention-period">Audit Log Retention Period</Label>
-            <Select defaultValue="7years">
+            <Select
+              value={draft.retention_period}
+              onValueChange={(val: GovernanceSettings["retention_period"]) =>
+                setDraft(prev => ({ ...prev, retention_period: val }))
+              }
+            >
               <SelectTrigger id="retention-period">
                 <SelectValue />
               </SelectTrigger>
@@ -190,7 +248,7 @@ export function SettingsView() {
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Recommended: 7 years for regulatory compliance
+              Minimum 7 years enforced while SOX or HIPAA policies remain active.
             </p>
           </div>
         </CardContent>
@@ -198,10 +256,9 @@ export function SettingsView() {
 
       {/* Save Button */}
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => toast.info("Changes discarded")}>Cancel</Button>
+        <Button variant="outline" onClick={handleCancel}>Cancel</Button>
         <Button onClick={handleSave}>Save Changes</Button>
       </div>
     </div>
   );
 }
-

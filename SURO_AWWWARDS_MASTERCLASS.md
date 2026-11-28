@@ -1,4 +1,4 @@
-# SURO: The Best Website Award Masterclass 🏆🎬
+# SURO: Motion & Rendering Masterclass
 
 As a multi-award-winning UI/UX designer, I'm going to tell you the secrets that the top 1% of agencies (like Active Theory, Resn, or Apple's creative team) use to achieve that silky 60fps "Control Plane" feel.
 
@@ -44,6 +44,4 @@ As the user scrolls through the middle of the landing page:
 - **Sequencer**: GSAP ScrollTrigger (for the "Apple" scrub feel).
 - **Masking**: SVG Masks (for the "X-ray" reveal).
 - **Smoothing**: Lenis (which you already have) for unified scroll inertia.
-
-**Would you like me to build a prototype of this "Surgical Packet Journey" section right now?**
 
