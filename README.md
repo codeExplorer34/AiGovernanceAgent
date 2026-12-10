@@ -169,8 +169,6 @@ src/
 
 ## License
 
-Copyright 2026 SURO. All rights reserved.
-
-This codebase is proprietary. No part of it may be reproduced, distributed, or used without explicit permission.
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 SURO.
 
 - **Location:** Dubai, UAE
