@@ -24,18 +24,18 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
 
   const getRiskBadge = (risk: RiskLevel) => {
     const variants = {
-      Low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Medium: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      High: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Low: "bg-allowed/15 text-allowed-ink",
+      Medium: "bg-flagged/15 text-flagged-ink",
+      High: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[risk]}>{risk}</Badge>;
   };
 
   const getStatusBadge = (status: ShadowAIStatus) => {
     const variants = {
-      Approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      "Under Review": "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      Unapproved: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Approved: "bg-allowed/15 text-allowed-ink",
+      "Under Review": "bg-flagged/15 text-flagged-ink",
+      Unapproved: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[status]}>{status}</Badge>;
   };
@@ -47,20 +47,20 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Shadow AI Detection</h2>
+        <h2 className="text-3xl">Shadow AI Detection</h2>
       </div>
 
       {/* Alert Banner for New Detections */}
       {newDetections > 0 && (
-        <Card className="border-amber-600 bg-amber-50 dark:bg-amber-950">
+        <Card className="border-flagged/50 bg-flagged/10">
           <CardContent className="pt-6">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-flagged-ink mt-0.5" />
               <div>
-                <h4 className="font-semibold text-amber-900 dark:text-amber-200">
+                <h4 className="font-semibold text-flagged-ink">
                   New Shadow AI Detected
                 </h4>
-                <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {newDetections} new unauthorized AI {newDetections === 1 ? "tool has" : "tools have"} been detected in your environment.
                   Review and approve or block these tools to maintain governance.
                 </p>
@@ -88,10 +88,10 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Unapproved Tools</CardTitle>
-            <AlertTriangle className="w-4 h-4 text-red-600" />
+            <AlertTriangle className="w-4 h-4 text-blocked-ink" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{unapproved}</div>
+            <div className="text-2xl font-bold text-blocked-ink">{unapproved}</div>
             <p className="text-xs text-muted-foreground">
               Require immediate action
             </p>
@@ -101,10 +101,10 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">High Risk</CardTitle>
-            <AlertTriangle className="w-4 h-4 text-red-600" />
+            <AlertTriangle className="w-4 h-4 text-blocked-ink" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{highRisk}</div>
+            <div className="text-2xl font-bold text-blocked-ink">{highRisk}</div>
             <p className="text-xs text-muted-foreground">
               Processing sensitive data
             </p>
@@ -144,7 +144,7 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{detection.tool_name}</span>
                       {detection.is_new && (
-                        <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">
+                        <Badge className="bg-allowed/15 text-allowed-ink text-xs">
                           NEW
                         </Badge>
                       )}
@@ -173,7 +173,7 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-green-600"
+                          className="text-allowed-ink"
                           onClick={() => {
                             updateShadowAIStatus(
                               detection.detection_id,
@@ -190,7 +190,7 @@ export function ShadowAIView({ onEventClick: _onEventClick }: ShadowAIViewProps)
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-red-600"
+                          className="text-blocked-ink"
                           onClick={() => {
                             updateShadowAIStatus(
                               detection.detection_id,

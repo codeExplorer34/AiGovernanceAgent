@@ -20,9 +20,9 @@ export function PolicyEnforcementView() {
 
   const getRiskBadge = (risk: RiskLevel) => {
     const variants = {
-      Low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Medium: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      High: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Low: "bg-allowed/15 text-allowed-ink",
+      Medium: "bg-flagged/15 text-flagged-ink",
+      High: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[risk]}>{risk}</Badge>;
   };
@@ -33,8 +33,8 @@ export function PolicyEnforcementView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Policy Enforcement</h2>
+      <div className="flex flex-wrap gap-3 items-center justify-between">
+        <h2 className="text-3xl">Policy Enforcement</h2>
         <Button onClick={() => toast.info("Policy Generation Wizard: define rules in YAML per SURO Protocol.")}>
           <Plus className="w-4 h-4 mr-2" /> Create New Policy
         </Button>
@@ -58,10 +58,10 @@ export function PolicyEnforcementView() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">High Risk Policies</CardTitle>
-            <AlertTriangle className="w-4 h-4 text-red-600" />
+            <AlertTriangle className="w-4 h-4 text-blocked-ink" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{highRiskPolicies}</div>
+            <div className="text-2xl font-bold text-blocked-ink">{highRiskPolicies}</div>
             <p className="text-xs text-muted-foreground">
               Require strict enforcement
             </p>
@@ -71,10 +71,10 @@ export function PolicyEnforcementView() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Violations</CardTitle>
-            <TrendingUp className="w-4 h-4 text-amber-600" />
+            <TrendingUp className="w-4 h-4 text-flagged-ink" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{totalViolations}</div>
+            <div className="text-2xl font-bold text-flagged-ink">{totalViolations}</div>
             <p className="text-xs text-muted-foreground">
               Last 7 days
             </p>
@@ -115,7 +115,7 @@ export function PolicyEnforcementView() {
                   <TableCell>
                     <div>
                       <div className="font-medium">{policy.name}</div>
-                      <div className="text-xs text-muted-foreground mt-1">
+                      <div className="mt-1 min-w-56 whitespace-normal text-xs text-muted-foreground">
                         {policy.description}
                       </div>
                       {policy.owner && (
@@ -132,16 +132,16 @@ export function PolicyEnforcementView() {
                       <span
                         className={`font-medium ${
                           policy.violation_count > 100
-                            ? "text-red-600"
+                            ? "text-blocked-ink"
                             : policy.violation_count > 50
-                              ? "text-amber-600"
-                              : "text-green-600"
+                              ? "text-flagged-ink"
+                              : "text-allowed-ink"
                         }`}
                       >
                         {policy.violation_count}
                       </span>
                       {policy.violation_count > 100 && (
-                        <AlertTriangle className="w-3 h-3 text-red-600" />
+                        <AlertTriangle className="w-3 h-3 text-blocked-ink" />
                       )}
                     </div>
                   </TableCell>

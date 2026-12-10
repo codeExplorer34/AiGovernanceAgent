@@ -1,224 +1,178 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Navbar } from "../components/marketing/Navbar";
-import { Footer } from "../components/marketing/Footer";
-import { Badge } from "../components/marketing/Badge";
-import {
-    TrendingUp,
-    AlertCircle,
-    ShieldCheck,
-    DollarSign,
-    Users,
-    Building2,
-    Activity,
-    ArrowRight,
-    PieChart,
-    BarChart3,
-    FileText
-} from "lucide-react";
-import DarkVeil from "../components/ui/DarkVeil";
+import React, { useId, useState } from "react";
+import { cn } from "../lib/utils";
+import { PageShell } from "../components/marketing/PageShell";
+import { PageHero } from "../components/marketing/PageHero";
+import { Container } from "../components/marketing/Section";
+import { mailto } from "../components/marketing/site";
+import { Button } from "../components/ui/button";
+import { Slider } from "../components/ui/slider";
 
 const INDUSTRIES = [
-    { name: "Financial Services", riskFactor: 2.8, baseFine: 1200000 },
+    { name: "Financial services", riskFactor: 2.8, baseFine: 1200000 },
     { name: "Healthcare", riskFactor: 3.2, baseFine: 1500000 },
     { name: "Tech & SaaS", riskFactor: 1.5, baseFine: 450000 },
     { name: "Manufacturing", riskFactor: 1.1, baseFine: 250000 },
-    { name: "Governments", riskFactor: 2.5, baseFine: 800000 },
+    { name: "Government", riskFactor: 2.5, baseFine: 800000 },
 ];
 
-export function RiskCalculatorPage() {
-    const [employees, setEmployees] = useState(500);
-    const [industryIndex, setIndustryIndex] = useState(2);
-    const [aiAdoption, setAiAdoption] = useState(40); // Percentage
+const DEFAULT_INDUSTRY = 2;
+/** Share of the exposure the model assumes policy enforcement removes */
+const RISK_REDUCTION = 0.94;
+const LEAK_RATE = 0.005;
+const MAX_SCORED_RISK = 5000000;
 
-    const [results, setResults] = useState({
-        totalRisk: 0,
-        leakProbability: 0,
-        SUROSaving: 0,
-        liabilityScore: 0
-    });
+interface ExposureInput {
+    employees: number;
+    industryIndex: number;
+    aiAdoption: number;
+}
 
-    useEffect(() => {
-        const ind = INDUSTRIES[industryIndex];
-        const prob = (employees * (aiAdoption / 100) * 0.005).toFixed(2); // Mock probability logic
-        const risk = Math.round(ind.baseFine * ind.riskFactor * (employees / 100) * (aiAdoption / 100));
-        const saving = Math.round(risk * 0.94); // SURO reduces 94% of risk
-        const score = Math.min(100, Math.round((risk / 5000000) * 100));
+function estimateExposure({ employees, industryIndex, aiAdoption }: ExposureInput) {
+    const industry = INDUSTRIES[industryIndex];
+    const adoption = aiAdoption / 100;
+    const totalRisk = Math.round(industry.baseFine * industry.riskFactor * (employees / 100) * adoption);
 
-        setResults({
-            totalRisk: risk,
-            leakProbability: Number(prob),
-            SUROSaving: saving,
-            liabilityScore: score
-        });
-    }, [employees, industryIndex, aiAdoption]);
-
-    const formatCurrency = (val: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+    return {
+        totalRisk,
+        leakProbability: Number((employees * adoption * LEAK_RATE).toFixed(2)),
+        mitigated: Math.round(totalRisk * RISK_REDUCTION),
+        score: Math.min(100, Math.round((totalRisk / MAX_SCORED_RISK) * 100)),
     };
+}
 
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+interface RangeFieldProps {
+    label: string;
+    display: string;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    onChange: (value: number) => void;
+}
+
+function RangeField({ label, display, value, min, max, step, onChange }: RangeFieldProps) {
     return (
-        <div className="min-h-screen bg-black text-white">
-            <Navbar />
-
-            <section className="relative pt-40 pb-32 px-8 overflow-hidden">
-                <div className="absolute inset-0 z-0">
-                    <DarkVeil hueShift={120} noiseIntensity={0.01} speed={0.2} />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
-                </div>
-
-                <div className="max-w-7xl mx-auto relative z-10">
-                    <div className="text-center mb-20">
-                        <Badge icon={<PieChart className="w-3 h-3" />} className="mb-6">
-                            Executive ROI Utility
-                        </Badge>
-                        <h1 className="text-5xl md:text-8xl font-light brand-heading mb-8">
-                            Quantify Your <br />
-                            <span className="italic font-playfair text-white/30 text-4xl md:text-7xl">AI Exposure</span>
-                        </h1>
-                        <p className="text-xl text-gray-400 font-light max-w-2xl mx-auto font-playfair">
-                            Calculate the potential financial liability of unmanaged LLM usage and see how SURO standardizes your risk posture.
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-                        {/* INPUTS PANEL */}
-                        <div className="bg-zinc-950/80 border border-white/5 rounded-[48px] p-10 backdrop-blur-3xl shadow-2xl">
-                            <h3 className="text-xs font-mono uppercase tracking-[0.4em] text-cyan-400/60 mb-12 flex items-center gap-2">
-                                <Activity className="w-4 h-4" /> Operational Parameters
-                            </h3>
-
-                            <div className="space-y-12">
-                                {/* Industry Select */}
-                                <div className="space-y-4">
-                                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-gray-500">
-                                        <span>Focus Industry</span>
-                                        <Building2 className="w-3 h-3" />
-                                    </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                        {INDUSTRIES.map((ind, i) => (
-                                            <button
-                                                key={ind.name}
-                                                onClick={() => setIndustryIndex(i)}
-                                                className={`py-3 px-4 rounded-xl text-[9px] font-bold uppercase tracking-widest transition-all border ${industryIndex === i
-                                                        ? "bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.2)]"
-                                                        : "bg-white/5 text-gray-500 border-white/5 hover:border-white/20 hover:text-white"
-                                                    }`}
-                                            >
-                                                {ind.name}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Employee Count Slider */}
-                                <div className="space-y-6">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">Total Workforce (AI Users)</span>
-                                        <div className="flex items-center gap-2">
-                                            <Users className="w-3 h-3 text-cyan-400" />
-                                            <span className="text-lg font-mono text-white">{employees}</span>
-                                        </div>
-                                    </div>
-                                    <input
-                                        type="range"
-                                        min="100"
-                                        max="10000"
-                                        step="100"
-                                        value={employees}
-                                        onChange={(e) => setEmployees(parseInt(e.target.value))}
-                                        className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                                    />
-                                </div>
-
-                                {/* AI Adoption Slider */}
-                                <div className="space-y-6">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">LLM Adoption Rate</span>
-                                        <div className="flex items-center gap-2">
-                                            <TrendingUp className="w-3 h-3 text-cyan-400" />
-                                            <span className="text-lg font-mono text-white">{aiAdoption}%</span>
-                                        </div>
-                                    </div>
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="100"
-                                        step="5"
-                                        value={aiAdoption}
-                                        onChange={(e) => setAiAdoption(parseInt(e.target.value))}
-                                        className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* RESULTS PANEL */}
-                        <div className="space-y-8">
-                            {/* Big Number Card */}
-                            <div className="bg-white/5 border border-white/10 rounded-[48px] p-12 backdrop-blur-3xl relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/10 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2 opacity-50" />
-
-                                <span className="block text-[10px] font-mono text-red-400 uppercase tracking-[0.4em] mb-4">Estimated Liability Exposure</span>
-                                <h2 className="text-6xl md:text-8xl font-light tracking-tighter mb-8 brand-heading">
-                                    {formatCurrency(results.totalRisk)}
-                                    <span className="text-sm font-mono text-gray-500 block mt-2 tracking-widest uppercase">Per Annum (Projected)</span>
-                                </h2>
-
-                                <div className="grid grid-cols-2 gap-8 pt-8 border-t border-white/5">
-                                    <div>
-                                        <span className="block text-[8px] font-mono text-gray-500 uppercase tracking-widest mb-1">Leak Probability</span>
-                                        <span className="text-xl font-mono text-white">{results.leakProbability}%</span>
-                                    </div>
-                                    <div>
-                                        <span className="block text-[8px] font-mono text-gray-500 uppercase tracking-widest mb-1">Risk Intensity Score</span>
-                                        <span className="text-xl font-mono text-red-500">{results.liabilityScore}/100</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* SURO Impact Card */}
-                            <div className="bg-cyan-400 text-black rounded-[40px] p-10 shadow-[0_0_50px_rgba(34,211,238,0.3)]">
-                                <div className="flex items-center justify-between mb-8">
-                                    <Badge icon={<ShieldCheck className="w-3 h-3" />} className="bg-black/10 border-black/10 text-black">
-                                        SURO Protection Layer
-                                    </Badge>
-                                    <DollarSign className="w-5 h-5 opacity-40" />
-                                </div>
-                                <h3 className="text-2xl font-bold brand-heading uppercase tracking-tighter mb-4">
-                                    Mitigated Exposure
-                                </h3>
-                                <p className="text-sm font-medium mb-10 opacity-70">
-                                    By standardizing policy enforcement and intercepting unmanaged traffic, SURO covers up to 94% of your identified AI liability.
-                                </p>
-                                <div className="bg-black text-white p-6 rounded-3xl flex items-center justify-between">
-                                    <div>
-                                        <span className="block text-[8px] font-mono uppercase tracking-widest opacity-50 mb-1">Potential Savings</span>
-                                        <span className="text-2xl font-bold font-mono">{formatCurrency(results.SUROSaving)}</span>
-                                    </div>
-                                    <button
-                                        onClick={() => window.location.href = "mailto:suhaybshaik@outlook.com?subject=ROI Report Request"}
-                                        className="bg-white text-black p-3 rounded-xl hover:scale-105 transition-all"
-                                    >
-                                        <FileText className="w-5 h-5" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={() => window.location.href = `mailto:suhaybshaik@outlook.com?subject=Enterprise ROI Analysis&body=Workforce: ${employees}, AI Adoption: ${aiAdoption}%, Projected Exposure: ${formatCurrency(results.totalRisk)}`}
-                                className="w-full flex items-center justify-center gap-3 text-white/50 hover:text-white transition-colors group py-4 border border-white/5 hover:border-white/10 rounded-full bg-white/2"
-                            >
-                                <span className="text-[10px] font-mono uppercase tracking-[0.3em]">Request Full Audit Report</span>
-                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+        <div>
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+                <span className="text-[0.9375rem] text-muted-foreground">{label}</span>
+                <span className="font-serif text-2xl tabular-nums">{display}</span>
+            </div>
+            <Slider aria-label={label} value={[value]} min={min} max={max} step={step} onValueChange={([next]) => onChange(next)} />
         </div>
     );
 }
 
+export function RiskCalculatorPage() {
+    const [employees, setEmployees] = useState(500);
+    const [industryIndex, setIndustryIndex] = useState(DEFAULT_INDUSTRY);
+    const [aiAdoption, setAiAdoption] = useState(40);
+    const industryLabelId = useId();
+
+    const { totalRisk, leakProbability, mitigated, score } = estimateExposure({ employees, industryIndex, aiAdoption });
+    const remaining = totalRisk - mitigated;
+
+    const reportLink = mailto(
+        "Enterprise ROI analysis",
+        `Industry: ${INDUSTRIES[industryIndex].name}, Workforce: ${employees}, AI adoption: ${aiAdoption}%, Projected exposure: ${currency.format(totalRisk)}`
+    );
+
+    return (
+        <PageShell>
+            <PageHero
+                eyebrow="Risk calculator"
+                title="Put a number on"
+                quiet="your AI exposure."
+                lead="Estimate the yearly liability of unmanaged LLM usage, and how much of it policy enforcement could take away."
+            />
+            <Container className="grid items-start gap-5 pb-24 pt-4 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+                <div className="space-y-11 rounded-[1.25rem] border border-border bg-card p-7 md:p-9">
+                    <div>
+                        <p id={industryLabelId} className="mb-4 text-[0.9375rem] text-muted-foreground">
+                            Industry
+                        </p>
+                        <div role="group" aria-labelledby={industryLabelId} className="flex flex-wrap gap-2">
+                            {INDUSTRIES.map((industry, index) => (
+                                <button
+                                    key={industry.name}
+                                    type="button"
+                                    aria-pressed={industryIndex === index}
+                                    onClick={() => setIndustryIndex(index)}
+                                    className={cn(
+                                        "min-h-11 rounded-full border px-4 text-sm transition-colors",
+                                        industryIndex === index
+                                            ? "border-ember bg-ember/15 text-foreground"
+                                            : "border-input text-muted-foreground hover:bg-accent hover:text-foreground"
+                                    )}
+                                >
+                                    {industry.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <RangeField
+                        label="People using AI at work"
+                        display={employees.toLocaleString("en-US")}
+                        value={employees}
+                        min={100}
+                        max={10000}
+                        step={100}
+                        onChange={setEmployees}
+                    />
+                    <RangeField
+                        label="LLM adoption rate"
+                        display={`${aiAdoption}%`}
+                        value={aiAdoption}
+                        min={0}
+                        max={100}
+                        step={5}
+                        onChange={setAiAdoption}
+                    />
+                </div>
+
+                <div className="rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                    <p className="text-[0.9375rem] text-[#c3cedd]">Estimated exposure per year</p>
+                    <p className="mt-2 font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-none tabular-nums" aria-live="polite">
+                        {currency.format(totalRisk)}
+                    </p>
+
+                    <div className="mt-10 flex h-2.5 gap-0.5" aria-hidden="true">
+                        <div className="rounded-l bg-dusk" style={{ flexGrow: RISK_REDUCTION, flexBasis: 0 }} />
+                        <div className="rounded-r bg-ember" style={{ flexGrow: 1 - RISK_REDUCTION, flexBasis: 0 }} />
+                    </div>
+                    <dl className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                        <div>
+                            <dt className="flex items-center gap-2 text-sm text-[#c3cedd]">
+                                <span className="size-2 rounded-full bg-dusk" /> Mitigated with SURO
+                            </dt>
+                            <dd className="mt-1 font-serif text-2xl tabular-nums">{currency.format(mitigated)}</dd>
+                        </div>
+                        <div>
+                            <dt className="flex items-center gap-2 text-sm text-[#c3cedd]">
+                                <span className="size-2 rounded-full bg-ember" /> Remaining
+                            </dt>
+                            <dd className="mt-1 font-serif text-2xl tabular-nums">{currency.format(remaining)}</dd>
+                        </div>
+                        <div className="border-t border-border pt-5">
+                            <dt className="text-sm text-[#c3cedd]">Leak probability</dt>
+                            <dd className="mt-1 font-serif text-2xl tabular-nums">{leakProbability}%</dd>
+                        </div>
+                        <div className="border-t border-border pt-5">
+                            <dt className="text-sm text-[#c3cedd]">Risk intensity</dt>
+                            <dd className="mt-1 font-serif text-2xl tabular-nums">{score}/100</dd>
+                        </div>
+                    </dl>
+
+                    <p className="mt-8 text-sm text-[#c3cedd]">
+                        A simplified model. It weights a base fine by industry, headcount and adoption, and assumes enforcement covers{" "}
+                        {RISK_REDUCTION * 100}% of the result.
+                    </p>
+                    <Button asChild size="pill" className="mt-7">
+                        <a href={reportLink}>Request the full report</a>
+                    </Button>
+                </div>
+            </Container>
+        </PageShell>
+    );
+}

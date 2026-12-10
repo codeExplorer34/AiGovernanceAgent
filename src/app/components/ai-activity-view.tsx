@@ -80,27 +80,27 @@ export function AIActivityView({
 
   const getDecisionBadge = (decision: DecisionType) => {
     const variants = {
-      Allowed: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Flagged: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      Blocked: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Allowed: "bg-allowed/15 text-allowed-ink",
+      Flagged: "bg-flagged/15 text-flagged-ink",
+      Blocked: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[decision]}>{decision}</Badge>;
   };
 
   const getRiskBadge = (risk: RiskLevel) => {
     const variants = {
-      Low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Medium: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      High: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Low: "bg-allowed/15 text-allowed-ink",
+      Medium: "bg-flagged/15 text-flagged-ink",
+      High: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[risk]}>{risk}</Badge>;
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">AI Activity</h2>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
+        <h2 className="text-3xl">AI Activity</h2>
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={decisionFilter} onValueChange={setDecisionFilter}>
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Decision" />
@@ -208,7 +208,7 @@ export function AIActivityView({
           </Table>
 
           {filteredEvents.length > 0 && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <div className="flex flex-wrap gap-3 items-center justify-between mt-4 pt-4 border-t">
               <div className="text-sm text-muted-foreground">
                 Showing {filteredEvents.length} of {events.length} events
               </div>

@@ -157,13 +157,13 @@ export function AuditLogsView({ searchQuery = "", onEventClick }: AuditLogsViewP
 
   const getStatusBadgeClass = (status: string) => {
     if (status === "Allowed" || status === "Active" || status === "Approved" || status === "Remediated") {
-      return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+      return "bg-allowed/15 text-allowed-ink";
     }
     if (status === "Flagged" || status === "Under Review" || status === "Escalated" || status === "Audit Only") {
-      return "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200";
+      return "bg-flagged/15 text-flagged-ink";
     }
     if (status === "Blocked" || status === "Disabled" || status === "Unapproved") {
-      return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
+      return "bg-blocked/15 text-blocked-ink";
     }
     return "bg-secondary text-secondary-foreground";
   };
@@ -174,8 +174,8 @@ export function AuditLogsView({ searchQuery = "", onEventClick }: AuditLogsViewP
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold">Audit Logs</h2>
-        <div className="flex items-center gap-2">
+        <h2 className="text-3xl">Audit Logs</h2>
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={categoryFilter}
             onValueChange={(val) => {
@@ -297,7 +297,7 @@ export function AuditLogsView({ searchQuery = "", onEventClick }: AuditLogsViewP
             </TableBody>
           </Table>
 
-          <div className="flex items-center justify-between pt-4 border-t">
+          <div className="flex flex-wrap gap-3 items-center justify-between pt-4 border-t">
             <div className="text-sm text-muted-foreground">
               Showing {startIndex}–{endIndex} of {filteredRows.length} audit entries
             </div>

@@ -1,157 +1,112 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Navbar } from "../components/marketing/Navbar";
-import { Footer } from "../components/marketing/Footer";
-import { Badge } from "../components/marketing/Badge";
-import { Mail, Linkedin, Github, ArrowRight, Code2, Lightbulb } from "lucide-react";
-import DarkVeil from "../components/ui/DarkVeil";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { toast, Toaster } from "sonner";
+import { PageShell } from "../components/marketing/PageShell";
+import { PageHero } from "../components/marketing/PageHero";
+import { Section, SectionHeading } from "../components/marketing/Section";
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../components/marketing/site";
+import { Button } from "../components/ui/button";
+
+const COPIED_MESSAGE_MS = 2000;
+
+const INTERESTS = [
+    "AI safety and governance roles",
+    "Full-stack engineering positions",
+    "Research collaborations",
+    "Open source contributions",
+    "Hackathons and competitions",
+    "Interesting problems to solve",
+];
+
+const PROFILES = [
+    { href: LINKEDIN_URL, title: "LinkedIn", text: "The best place to connect. See what I'm working on and building.", action: "Connect" },
+    { href: GITHUB_URL, title: "GitHub", text: "The source code behind SURO and my other projects.", action: "View source" },
+];
+
+const rowClass = "flex flex-col gap-5 border-b border-border py-8 sm:flex-row sm:items-center sm:justify-between";
 
 export function ContactPage() {
     const [copied, setCopied] = useState(false);
 
-    const copyEmail = () => {
-        navigator.clipboard.writeText("suhaybshaik@outlook.com");
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(CONTACT_EMAIL);
+            setCopied(true);
+            setTimeout(() => setCopied(false), COPIED_MESSAGE_MS);
+        } catch {
+            toast.error(`Couldn't copy. The address is ${CONTACT_EMAIL}`);
+        }
     };
 
     return (
-        <div className="min-h-screen bg-black text-white">
-            <Navbar />
+        <PageShell>
+            <PageHero
+                eyebrow="Open to collaborate"
+                title="Let's build"
+                quiet="together."
+                lead="I'm Suhayb, a builder focused on AI governance, safety and infrastructure. SURO is my exploration of what responsible AI adoption looks like in practice."
+                image="/images/redesign/hero-dusk-horizon.jpg"
+                imagePosition="center 62%"
+            >
+                <Button asChild size="pill">
+                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                        Connect on LinkedIn
+                    </a>
+                </Button>
+            </PageHero>
 
-            <section className="relative pt-36 md:pt-48 pb-24 md:pb-40 px-4 md:px-8 overflow-hidden">
-                <div className="absolute inset-0 z-0">
-                    <DarkVeil hueShift={280} noiseIntensity={0.02} speed={0.3} />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
-                </div>
-
-                <div className="max-w-4xl mx-auto relative z-10 text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
-                        <Badge icon={<Lightbulb className="w-3 h-3" />} className="mb-8">
-                            Open to Collaborate
-                        </Badge>
-
-                        <h1 className="text-4xl sm:text-6xl md:text-8xl font-light brand-heading mb-6 leading-tight">
-                            Let's{" "}
-                            <span className="italic font-playfair text-white/30">Build</span>
-                            {" "}Together
-                        </h1>
-
-                        <p className="text-lg md:text-xl text-gray-400 font-light max-w-2xl mx-auto mb-4 font-playfair leading-relaxed">
-                            I'm Suhayb — a builder focused on AI governance, safety, and
-                            infrastructure. SURO is my exploration of what{" "}
-                            <span className="text-white">responsible AI adoption</span> looks
-                            like in practice.
+            <Section>
+                <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
+                    <div>
+                        <SectionHeading title="Reach out." quiet="I read every message." />
+                        <p className="mt-6 text-muted-foreground">
+                            If you're working on something in this space, researching AI governance, or just want to talk, get in touch.
                         </p>
-                        <p className="text-base text-gray-500 font-light max-w-xl mx-auto mb-16 font-playfair leading-relaxed">
-                            If you're working on something in this space, researching AI
-                            governance, or just want to talk — reach out. I read every message.
-                        </p>
-                    </motion.div>
-
-                    {/* Contact Options */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
-
-                        {/* LinkedIn */}
-                        <motion.a
-                            href="https://www.linkedin.com/in/suhayb-muzammil-shaik-13985231a/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ y: -5 }}
-                            className="bg-white/5 border border-white/10 p-8 rounded-[32px] backdrop-blur-3xl group hover:border-cyan-400/40 hover:bg-cyan-400/5 transition-all block"
-                        >
-                            <Linkedin className="w-8 h-8 text-cyan-400 mb-5" />
-                            <h3 className="text-lg font-bold mb-2 brand-heading uppercase tracking-tighter">
-                                LinkedIn
-                            </h3>
-                            <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                                The best place to connect. See what I'm working on and building.
-                            </p>
-                            <span className="text-cyan-400 text-xs font-mono uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
-                                Connect <ArrowRight className="w-3 h-3" />
-                            </span>
-                        </motion.a>
-
-                        {/* Email */}
-                        <motion.div
-                            whileHover={{ y: -5 }}
-                            className="bg-zinc-950 border border-white/5 p-8 rounded-[32px] backdrop-blur-3xl group hover:border-purple-500/30 transition-all cursor-pointer"
-                            onClick={copyEmail}
-                        >
-                            <Mail className="w-8 h-8 text-purple-400 mb-5" />
-                            <h3 className="text-lg font-bold mb-2 brand-heading uppercase tracking-tighter">
-                                Email
-                            </h3>
-                            <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                                Prefer email? Drop me a line directly. I respond within 24 hours.
-                            </p>
-                            <span className="text-purple-400 text-xs font-mono uppercase tracking-widest flex items-center gap-2">
-                                {copied ? (
-                                    <span className="text-emerald-400">Copied ✓</span>
-                                ) : (
-                                    <>suhaybshaik@outlook.com</>
-                                )}
-                            </span>
-                        </motion.div>
-
-                        {/* GitHub */}
-                        <motion.a
-                            href="https://github.com/codeExplorer34"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ y: -5 }}
-                            className="bg-white/5 border border-white/10 p-8 rounded-[32px] backdrop-blur-3xl group hover:border-white/30 transition-all block"
-                        >
-                            <Code2 className="w-8 h-8 text-white/60 mb-5" />
-                            <h3 className="text-lg font-bold mb-2 brand-heading uppercase tracking-tighter">
-                                GitHub
-                            </h3>
-                            <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                                Explore the source code behind SURO and my other projects.
-                            </p>
-                            <span className="text-white/40 text-xs font-mono uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 group-hover:text-white/70 transition-all">
-                                View Source <ArrowRight className="w-3 h-3" />
-                            </span>
-                        </motion.a>
                     </div>
-
-                    {/* What I'm looking for */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4, duration: 0.8 }}
-                        className="mt-20 pt-12 border-t border-white/5 max-w-2xl mx-auto text-left"
-                    >
-                        <p className="font-mono text-[9px] text-gray-600 uppercase tracking-[0.4em] mb-6 text-center">
-                            What I'm interested in
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {[
-                                "AI Safety & Governance roles",
-                                "Full-stack engineering positions",
-                                "Research collaborations",
-                                "Open source contributions",
-                                "Hackathons & competitions",
-                                "Interesting problems to solve",
-                            ].map((item) => (
-                                <div
-                                    key={item}
-                                    className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm text-gray-300"
+                    <div className="border-t border-border">
+                        <div className={rowClass}>
+                            <div>
+                                <h3>Email</h3>
+                                <a
+                                    href={`mailto:${CONTACT_EMAIL}`}
+                                    className="mt-1.5 inline-block break-all text-muted-foreground transition-colors hover:text-foreground"
                                 >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/70 flex-shrink-0" />
-                                    {item}
-                                </div>
-                            ))}
+                                    {CONTACT_EMAIL}
+                                </a>
+                            </div>
+                            <Button variant="outline" size="pill" onClick={copyEmail} className="self-start sm:self-auto">
+                                {copied ? <Check strokeWidth={1.5} /> : <Copy strokeWidth={1.5} />}
+                                {copied ? "Copied" : "Copy address"}
+                            </Button>
                         </div>
-                    </motion.div>
+                        {PROFILES.map((profile) => (
+                            <div key={profile.title} className={rowClass}>
+                                <div>
+                                    <h3>{profile.title}</h3>
+                                    <p className="mt-1.5 text-muted-foreground">{profile.text}</p>
+                                </div>
+                                <Button asChild variant="outline" size="pill" className="self-start sm:self-auto">
+                                    <a href={profile.href} target="_blank" rel="noopener noreferrer">
+                                        {profile.action} <ArrowUpRight strokeWidth={1.5} />
+                                    </a>
+                                </Button>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </section>
+            </Section>
 
-            <Footer />
-        </div>
+            <Section tone="raised">
+                <SectionHeading eyebrow="What I'm interested in" title="Roles, research" quiet="and good problems." />
+                <ul className="mt-12 grid gap-x-12 sm:grid-cols-2">
+                    {INTERESTS.map((interest) => (
+                        <li key={interest} className="border-t border-border py-5 text-[1.0625rem]">
+                            {interest}
+                        </li>
+                    ))}
+                </ul>
+            </Section>
+            <Toaster theme="dark" position="bottom-right" />
+        </PageShell>
     );
 }

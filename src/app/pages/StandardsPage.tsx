@@ -1,27 +1,18 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Navbar } from "../components/marketing/Navbar";
-import { Footer } from "../components/marketing/Footer";
-import { Badge } from "../components/marketing/Badge";
-import {
-    Code,
-    FileJson,
-    Book,
-    Layers,
-    Terminal,
-    Search,
-    ChevronRight,
-    Copy,
-    Share2,
-    Lock,
-    ArrowRight
-} from "lucide-react";
-import DarkVeil from "../components/ui/DarkVeil";
+import React, { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { toast, Toaster } from "sonner";
+import { PageShell } from "../components/marketing/PageShell";
+import { PageHero } from "../components/marketing/PageHero";
+import { Container, Eyebrow } from "../components/marketing/Section";
+import { mailto } from "../components/marketing/site";
+import { Button } from "../components/ui/button";
 
 const PROTOCOL_SPECS = [
     {
-        title: "Policy YAML Schema",
-        desc: "Define governance rules in a human-readable YAML format that compiles down to machine-intent filters.",
+        id: "policy-schema",
+        title: "Policy YAML schema",
+        file: "policy.yaml",
+        text: "Define governance rules in a human-readable YAML format that compiles down to machine-intent filters.",
         code: `version: "2.1"
 policies:
   - id: "block_pii_egress"
@@ -29,11 +20,13 @@ policies:
     layers: ["regex", "nlp_entity"]
     match: ["email", "ssn", "cc_number"]
     action: "redact"
-    metadata: { route: "quarantine" }`
+    metadata: { route: "quarantine" }`,
     },
     {
-        title: "Risk Scoring Engine",
-        desc: "JSON configuration for behavioral anomaly detection and threat level weighting.",
+        id: "risk-scoring",
+        title: "Risk scoring engine",
+        file: "risk-engine.json",
+        text: "JSON configuration for behavioral anomaly detection and threat level weighting.",
         code: `{
   "engine_type": "behavioral_v4",
   "thresholds": {
@@ -44,98 +37,92 @@ policies:
     "intent_alignment": 0.4,
     "data_sensitivity": 0.6
   }
-}`
-    }
+}`,
+    },
 ];
 
-export function StandardsPage() {
+const CONTENTS = [
+    ...PROTOCOL_SPECS.map(({ id, title }) => ({ id, title })),
+    { id: "enforcement-logic", title: "Enforcement logic" },
+];
+
+const COPIED_MESSAGE_MS = 2000;
+
+function CodeBlock({ file, code }: { file: string; code: string }) {
+    const [copied, setCopied] = useState(false);
+
+    const copyCode = async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), COPIED_MESSAGE_MS);
+        } catch {
+            toast.error("Couldn't copy. Select the code and copy it by hand.");
+        }
+    };
+
     return (
-        <div className="min-h-screen bg-black text-white selection:bg-cyan-500/30">
-            <Navbar />
-
-            <section className="relative pt-40 pb-20 px-8">
-                <div className="absolute inset-0 z-0">
-                    <DarkVeil hueShift={180} noiseIntensity={0.01} speed={0.4} />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
-                </div>
-
-                <div className="max-w-7xl mx-auto relative z-10">
-                    <div className="mb-24">
-                        <Badge icon={<Code className="w-3 h-3" />} className="mb-6">
-                            Technical Authority
-                        </Badge>
-                        <h1 className="text-5xl md:text-8xl font-light brand-heading mb-8">
-                            The SURO <br />
-                            <span className="italic font-playfair text-white/30">Protocol</span>
-                        </h1>
-                        <p className="text-xl text-gray-400 font-light max-w-2xl font-playfair">
-                            Standardizing the language of machine intent. Our open documentation defines how enterprises translate corporate policy into immutable governance code.
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 mb-32 items-start">
-                        {/* Sidebar: Navigation */}
-                        <div className="lg:col-span-3 space-y-2">
-                            <h3 className="text-[10px] font-mono uppercase tracking-[0.3em] text-gray-600 mb-6">Documentation Root</h3>
-                            {["Introduction", "Policy Schema", "Risk Scoring", "Intercept Logic", "Metadata Specs", "Deployment YAML"].map((item, i) => (
-                                <div
-                                    key={item}
-                                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all border ${i === 1 ? "bg-white/5 border-white/10 text-white" : "text-gray-500 border-transparent hover:text-white"
-                                        }`}
-                                >
-                                    <span className="text-xs font-mono tracking-tighter uppercase">{item}</span>
-                                    {i === 1 && <ChevronRight className="w-3 h-3 text-cyan-400" />}
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Main Content: Specs */}
-                        <div className="lg:col-span-9 space-y-16">
-                            {PROTOCOL_SPECS.map(spec => (
-                                <div key={spec.title} className="space-y-6">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-2xl font-bold brand-heading uppercase tracking-tighter">{spec.title}</h3>
-                                        <div className="flex gap-4">
-                                            <button className="p-2 hover:bg-white/5 rounded-lg transition-colors"><Copy className="w-4 h-4 text-gray-500" /></button>
-                                            <button className="p-2 hover:bg-white/5 rounded-lg transition-colors"><Share2 className="w-4 h-4 text-gray-500" /></button>
-                                        </div>
-                                    </div>
-                                    <p className="text-gray-400 font-light text-sm max-w-2xl leading-relaxed">
-                                        {spec.desc}
-                                    </p>
-                                    <div className="bg-zinc-900 border border-white/5 rounded-[32px] p-8 font-mono text-sm leading-relaxed overflow-hidden relative shadow-2xl">
-                                        <div className="absolute top-4 right-6 text-[10px] text-white/20 uppercase tracking-widest font-bold">ReadOnly_v2.1</div>
-                                        <pre className="text-cyan-400/80">
-                                            <code>{spec.code}</code>
-                                        </pre>
-                                    </div>
-                                </div>
-                            ))}
-
-                            <div className="bg-white/5 border border-white/10 rounded-[40px] p-12 relative group">
-                                <div className="flex items-center gap-6 mb-8">
-                                    <div className="p-4 bg-cyan-400/10 rounded-2xl">
-                                        <Lock className="w-6 h-6 text-cyan-400" />
-                                    </div>
-                                    <div>
-                                        <h4 className="text-xl font-bold brand-heading uppercase tracking-tighter">Governance Enforcement Logic</h4>
-                                        <p className="text-[10px] font-mono text-gray-500 tracking-widest uppercase mt-1">Abstracted Layer 4-7 Logic</p>
-                                    </div>
-                                </div>
-                                <p className="text-gray-400 text-sm leading-relaxed mb-8 font-light">
-                                    The SURO protocol utilizes a multi-layered behavioral filter. Each packet is parsed for intent before being routed to its destination. Our open standard allows for custom governance modules to be injected into the stream with zero performance overhead.
-                                </p>
-                                <button className="text-[10px] font-mono text-white uppercase tracking-[0.3em] flex items-center gap-2 group-hover:text-cyan-400 transition-colors underline underline-offset-8">
-                                    Request SDK Access <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+        <div className="overflow-hidden rounded-[1.25rem] border border-border bg-surface">
+            <div className="flex items-center justify-between border-b border-border py-2 pl-6 pr-3">
+                <span className="font-mono text-xs text-muted-foreground">{file}</span>
+                <Button variant="ghost" size="sm" onClick={copyCode} className="text-muted-foreground">
+                    {copied ? <Check strokeWidth={1.5} /> : <Copy strokeWidth={1.5} />}
+                    {copied ? "Copied" : "Copy"}
+                </Button>
+            </div>
+            <pre className="overflow-x-auto p-6 font-mono text-sm leading-7 text-[#c9d6e8]">
+                <code>{code}</code>
+            </pre>
         </div>
     );
 }
 
+export function StandardsPage() {
+    return (
+        <PageShell>
+            <PageHero
+                eyebrow="Technical standards"
+                title="The SURO"
+                quiet="protocol."
+                lead="How corporate policy becomes governance code: the schema for rules, the scoring engine, and what happens to each request."
+            />
+            <Container className="grid grid-cols-1 gap-12 pb-24 pt-8 md:pb-32 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-20">
+                <nav aria-label="On this page" className="self-start lg:sticky lg:top-28">
+                    <p className="mb-3 text-sm font-medium">On this page</p>
+                    <ul className="text-[0.9375rem]">
+                        {CONTENTS.map((item) => (
+                            <li key={item.id}>
+                                <a href={`#${item.id}`} className="block py-2 text-muted-foreground transition-colors hover:text-foreground">
+                                    {item.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                <div className="space-y-20">
+                    {PROTOCOL_SPECS.map((spec) => (
+                        <section key={spec.id} id={spec.id} className="scroll-mt-28">
+                            <h2 className="text-[2rem]">{spec.title}</h2>
+                            <p className="mb-7 mt-3 max-w-[38rem] text-muted-foreground">{spec.text}</p>
+                            <CodeBlock file={spec.file} code={spec.code} />
+                        </section>
+                    ))}
+
+                    <section id="enforcement-logic" className="scroll-mt-28 rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                        <Eyebrow>Layers 4 to 7</Eyebrow>
+                        <h2 className="text-[2rem]">Enforcement logic</h2>
+                        <p className="mt-4 max-w-[38rem] text-[#c3cedd]">
+                            SURO runs every request through a multi-layered behavioral filter and parses it for intent before it is routed
+                            on. The standard is open, so you can add your own governance modules to the stream.
+                        </p>
+                        <Button asChild size="pill" className="mt-8">
+                            <a href={mailto("SDK access request")}>Request SDK access</a>
+                        </Button>
+                    </section>
+                </div>
+            </Container>
+            <Toaster theme="dark" position="bottom-right" />
+        </PageShell>
+    );
+}

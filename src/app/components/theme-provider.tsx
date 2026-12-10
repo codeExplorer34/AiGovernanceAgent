@@ -8,19 +8,28 @@ type ThemeContextType = {
   setTheme: (theme: Theme) => void;
 };
 
+// New key: the old one stored "light" for every visitor, whether they chose it or not
+const STORAGE_KEY = "SURO-dashboard-theme";
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem("SURO-theme");
-    return (stored === "dark" || stored === "light") ? stored : "light";
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return (stored === "dark" || stored === "light") ? stored : "dark";
   });
 
   useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
-    localStorage.setItem("SURO-theme", theme);
+    localStorage.setItem(STORAGE_KEY, theme);
+
+    // The rest of the site is always dark
+    return () => {
+      root.classList.remove("light");
+      root.classList.add("dark");
+    };
   }, [theme]);
 
   return (

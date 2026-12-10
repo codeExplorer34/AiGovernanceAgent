@@ -1,6 +1,7 @@
 import { Shield, LayoutDashboard, Activity, FileText, Eye, ScrollText, Settings, X, ChevronLeft, Home } from "lucide-react";
 import { cn } from "./ui/utils";
 import { Link } from "react-router-dom";
+import { Logo } from "./marketing/Logo";
 
 interface SidebarProps {
   currentView: string;
@@ -21,16 +22,16 @@ const navItems = [
 export function Sidebar({ currentView, onNavigate, isCollapsed, onToggleCollapse }: SidebarProps) {
   return (
     <aside className={cn(
-      "bg-card border-r border-border flex flex-col transition-all duration-300",
-      isCollapsed ? "w-20" : "w-64"
+      "shrink-0 bg-card border-r border-border flex flex-col transition-all duration-300",
+      isCollapsed ? "w-16 md:w-20" : "w-64"
     )}>
-      <div className="p-6 border-b border-border flex items-center justify-between">
+      <div className={cn("border-b border-border flex items-center justify-between", isCollapsed ? "px-3 py-6" : "p-6")}>
         <div className={cn(
           "transition-all duration-300",
           isCollapsed ? "opacity-0 invisible w-0" : "opacity-100 visible w-auto"
         )}>
-          <h1 className="font-bold text-xl tracking-tighter text-foreground">SURO</h1>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Governance Control</p>
+          <Logo className="text-lg text-foreground" />
+          <p className="mt-1 text-xs text-muted-foreground">Governance control</p>
         </div>
         <button
           onClick={onToggleCollapse}
@@ -38,7 +39,8 @@ export function Sidebar({ currentView, onNavigate, isCollapsed, onToggleCollapse
             "p-2 hover:bg-accent rounded-lg transition-colors text-muted-foreground hover:text-foreground shrink-0",
             isCollapsed && "mx-auto"
           )}
-          title={isCollapsed ? "Show Dashboard" : "Hide Dashboard"}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!isCollapsed}
         >
           {isCollapsed ? <ChevronLeft className="w-5 h-5 rotate-180" /> : <ChevronLeft className="w-5 h-5" />}
         </button>
@@ -57,11 +59,13 @@ export function Sidebar({ currentView, onNavigate, isCollapsed, onToggleCollapse
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors",
                 isActive
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-accent text-foreground font-medium [&>svg]:text-ember"
                   : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                isCollapsed && "justify-center px-0"
+                isCollapsed && "justify-center gap-0 px-0"
               )}
-              title={isCollapsed ? item.label : ""}
+              title={isCollapsed ? item.label : undefined}
+              aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
             >
               <Icon className="w-4 h-4 shrink-0 transition-transform duration-300" />
               <span className={cn(
@@ -80,7 +84,7 @@ export function Sidebar({ currentView, onNavigate, isCollapsed, onToggleCollapse
           to="/"
           className={cn(
             "flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-all",
-            isCollapsed && "justify-center"
+            isCollapsed && "justify-center gap-0 px-0"
           )}
         >
           <Home className="w-4 h-4 shrink-0" />
@@ -95,7 +99,7 @@ export function Sidebar({ currentView, onNavigate, isCollapsed, onToggleCollapse
           "transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] overflow-hidden whitespace-nowrap px-3",
           isCollapsed ? "max-w-0 opacity-0 invisible h-0" : "max-w-full opacity-100 h-auto"
         )}>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             <div>Version 2.1.0</div>
             <div className="mt-1">© 2026 SURO AI</div>
           </div>

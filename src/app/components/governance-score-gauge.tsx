@@ -8,28 +8,28 @@ export function GovernanceScoreGauge({ score }: GovernanceScoreGaugeProps) {
   const strokeWidth = 12;
   const center = 100;
   const circumference = 2 * Math.PI * radius;
-  const scorePercentage = score / 100;
-  const strokeDashoffset = circumference * (1 - scorePercentage * 0.75); // 0.75 for 270 degree arc
+  const trackLength = circumference * 0.75; // 270 degree arc
+  const scoreLength = trackLength * (score / 100);
 
   // Determine color based on score
   const getColor = () => {
-    if (score >= 80) return "#22c55e"; // green
-    if (score >= 60) return "#f59e0b"; // amber
-    return "#ef4444"; // red
+    if (score >= 80) return "var(--allowed)";
+    if (score >= 60) return "var(--flagged)";
+    return "var(--blocked)";
   };
 
   return (
     <div className="relative w-48 h-48">
-      <svg width="200" height="200" viewBox="0 0 200 200" className="transform -rotate-[135deg]">
+      <svg viewBox="0 0 200 200" className="size-full rotate-[135deg]">
         {/* Background arc */}
         <circle
           cx={center}
           cy={center}
           r={radius}
           fill="none"
-          stroke="hsl(var(--muted))"
+          stroke="var(--muted)"
           strokeWidth={strokeWidth}
-          strokeDasharray={`${circumference * 0.75} ${circumference}`}
+          strokeDasharray={`${trackLength} ${circumference}`}
           strokeLinecap="round"
         />
         
@@ -41,8 +41,7 @@ export function GovernanceScoreGauge({ score }: GovernanceScoreGaugeProps) {
           fill="none"
           stroke={getColor()}
           strokeWidth={strokeWidth}
-          strokeDasharray={`${circumference * 0.75} ${circumference}`}
-          strokeDashoffset={strokeDashoffset}
+          strokeDasharray={`${scoreLength} ${circumference}`}
           strokeLinecap="round"
           className="transition-all duration-1000 ease-out"
         />

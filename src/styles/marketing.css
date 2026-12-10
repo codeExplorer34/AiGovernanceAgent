@@ -55,22 +55,22 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: #000;
+    background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #333;
+    background: var(--switch-background);
     border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: var(--subtle);
 }
 
 /* Focus states for accessibility */
-a:focus,
-button:focus {
-    outline: 2px solid var(--purple-600);
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
 }
 
@@ -131,15 +131,7 @@ img {
     }
 }
 
-/* Global Branding Typography */
-.brand-heading {
-    font-family: 'Playfair Display', serif !important;
-}
-
-.font-playfair {
-    font-family: 'Playfair Display', serif !important;
-}
-
+/* Legacy display face */
 .font-salina {
     font-family: 'Bodoni Moda', serif !important;
 }
@@ -268,4 +260,13 @@ img {
 /* Scroll indicator */
 .hero-scroll-indicator {
     transition: opacity 600ms ease-out;
+}
+
+/* Headline lines are clipped while they rise in. The padding keeps descenders inside the clip. */
+.split-line {
+    padding-bottom: 0.16em;
+}
+
+.split-line-mask {
+    margin-bottom: -0.16em;
 }

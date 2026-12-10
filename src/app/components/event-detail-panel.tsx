@@ -25,26 +25,26 @@ export function EventDetailPanel({ event, onClose, onViewPolicy }: EventDetailPa
 
   const getDecisionColor = (decision: DecisionType) => {
     switch (decision) {
-      case "Allowed": return "text-green-600";
-      case "Flagged": return "text-amber-600";
-      case "Blocked": return "text-red-600";
+      case "Allowed": return "text-allowed-ink";
+      case "Flagged": return "text-flagged-ink";
+      case "Blocked": return "text-blocked-ink";
     }
   };
 
   const getDecisionBadge = (decision: DecisionType) => {
     const variants = {
-      Allowed: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Flagged: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      Blocked: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Allowed: "bg-allowed/15 text-allowed-ink",
+      Flagged: "bg-flagged/15 text-flagged-ink",
+      Blocked: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[decision]}>{decision}</Badge>;
   };
 
   const getRiskBadge = (risk: RiskLevel) => {
     const variants = {
-      Low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      Medium: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      High: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      Low: "bg-allowed/15 text-allowed-ink",
+      Medium: "bg-flagged/15 text-flagged-ink",
+      High: "bg-blocked/15 text-blocked-ink"
     };
     return <Badge className={variants[risk]}>{risk}</Badge>;
   };
@@ -93,14 +93,14 @@ export function EventDetailPanel({ event, onClose, onViewPolicy }: EventDetailPa
 
         {/* Human-in-the-Loop Disposition for Flagged Events */}
         {event.decision === "Flagged" && (
-          <div className="rounded-lg p-4 border border-amber-500/40 bg-amber-500/5 space-y-3">
+          <div className="rounded-lg p-4 border border-flagged/40 bg-flagged/5 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="font-semibold text-sm">Compliance Review Disposition</h4>
               <Badge variant="outline">{event.review_status ?? "Pending"}</Badge>
             </div>
             {event.reviewer && event.reviewed_at && (
               <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-allowed-ink" />
                 <span>
                   Reviewed by {event.reviewer} on {format(new Date(event.reviewed_at), "PPp")}
                 </span>
@@ -116,7 +116,7 @@ export function EventDetailPanel({ event, onClose, onViewPolicy }: EventDetailPa
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 text-green-600"
+                className="flex-1 text-allowed-ink"
                 onClick={() => handleDisposition("Approved")}
               >
                 Approve
@@ -124,7 +124,7 @@ export function EventDetailPanel({ event, onClose, onViewPolicy }: EventDetailPa
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 text-amber-600"
+                className="flex-1 text-flagged-ink"
                 onClick={() => handleDisposition("Escalated")}
               >
                 Escalate
@@ -132,7 +132,7 @@ export function EventDetailPanel({ event, onClose, onViewPolicy }: EventDetailPa
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 text-blue-600"
+                className="flex-1 text-allowed-ink"
                 onClick={() => handleDisposition("Remediated")}
               >
                 Remediate

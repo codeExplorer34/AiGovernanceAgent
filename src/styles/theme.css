@@ -2,92 +2,123 @@
 
 :root {
   --font-size: 16px;
-  --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
-  --card: #ffffff;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #030213;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.0058 264.53);
-  --secondary-foreground: #030213;
-  --muted: #ececf0;
-  --muted-foreground: #717182;
-  --accent: #e9ebef;
-  --accent-foreground: #030213;
-  --destructive: #d4183d;
-  --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: transparent;
-  --input-background: #f3f3f5;
-  --switch-background: #cbced4;
+  --radius: 0.625rem;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 
-  /* Brand Tokens */
-  --brand-cyan: #22d3ee;
-  --brand-cyan-glow: rgba(34, 211, 238, 0.4);
-  --brand-red: #ef4444;
-  --brand-purple: #a855f7;
-  --brand-emerald: #10b981;
+  /* Light theme: only the dashboard can switch to it */
+  --background: #f6f7f9;
+  --foreground: #12161d;
+  --surface: #eceef2;
+  --card: #ffffff;
+  --card-foreground: #12161d;
+  --popover: #ffffff;
+  --popover-foreground: #12161d;
+  --primary: #bf4f1b;
+  --primary-hover: #a84315;
+  --primary-foreground: #ffffff;
+  --secondary: #e9ecf1;
+  --secondary-foreground: #12161d;
+  --muted: #e9ecf1;
+  --muted-foreground: #55606f;
+  --subtle: #667180;
+  --accent: #e9ecf1;
+  --accent-foreground: #12161d;
+  --ember: #a84315;
+  --ember-soft: #a84315;
+  --dusk: #2f66a8;
+  --dusk-deep: #dfe8f4;
+  --destructive: #b32d3a;
+  --destructive-foreground: #ffffff;
+  --border: rgba(18, 22, 29, 0.12);
+  --input: rgba(18, 22, 29, 0.16);
+  --input-background: #ffffff;
+  --switch-background: #c3cad4;
+  --ring: #bf4f1b;
+
+  /* Decision status, validated for colour-blind separation */
+  --allowed: #2f66a8;
+  --flagged: #a8750f;
+  --blocked: #b32d3a;
+  /* Same three, stepped for small text */
+  --allowed-ink: #245490;
+  --flagged-ink: #7d560a;
+  --blocked-ink: #9c2431;
+
+  --chart-1: var(--allowed);
+  --chart-2: var(--flagged);
+  --chart-3: var(--blocked);
+  --chart-4: #7f8a9a;
+  --chart-5: #bf4f1b;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
+/*
+ * Default theme. Three colours, taken from the hero image:
+ * ink (surfaces), dusk blue (depth, "allowed") and ember (actions, accents).
+ */
 .dark {
-  --background: #050505;
-  --foreground: #ffffff;
-  --card: #0a0a0a;
-  --card-foreground: #ffffff;
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #22d3ee;
-  --primary-foreground: #000000;
-  --secondary: #121212;
-  --secondary-foreground: #ffffff;
-  --muted: #1a1a1a;
-  --muted-foreground: #888888;
-  --accent: #22d3ee;
-  --accent-foreground: #000000;
-  --destructive: #ef4444;
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.04);
-  --ring: #22d3ee;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  color-scheme: dark;
+  --background: #0a0d13;
+  --foreground: #f3f5f8;
+  --surface: #11161f;
+  --card: #151b25;
+  --card-foreground: #f3f5f8;
+  --popover: #1a212d;
+  --popover-foreground: #f3f5f8;
+  --primary: #bf4f1b;
+  --primary-hover: #a84315;
+  --primary-foreground: #ffffff;
+  --secondary: #1d2532;
+  --secondary-foreground: #f3f5f8;
+  --muted: #1d2532;
+  --muted-foreground: #9aa5b4;
+  --subtle: #7f8a9a;
+  --accent: #1d2532;
+  --accent-foreground: #f3f5f8;
+  --ember: #e98a52;
+  --ember-soft: #f4b78f;
+  --dusk: #7fa6d9;
+  --dusk-deep: #172a45;
+  --destructive: #d94c50;
+  --destructive-foreground: #ffffff;
+  --border: rgba(226, 234, 245, 0.1);
+  --input: rgba(226, 234, 245, 0.14);
+  --input-background: #11161f;
+  --switch-background: #3a4557;
+  --ring: #e98a52;
+
+  --allowed: #5b8bc9;
+  --flagged: #c4923a;
+  --blocked: #d94c50;
+  --allowed-ink: #9cbfe9;
+  --flagged-ink: #e6bd74;
+  --blocked-ink: #f0898c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-dusk: var(--dusk);
+  --color-dusk-deep: var(--dusk-deep);
+  --color-primary-hover: var(--primary-hover);
+  --color-allowed: var(--allowed);
+  --color-flagged: var(--flagged);
+  --color-blocked: var(--blocked);
+  --color-allowed-ink: var(--allowed-ink);
+  --color-flagged-ink: var(--flagged-ink);
+  --color-blocked-ink: var(--blocked-ink);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -142,30 +173,6 @@
 
   html {
     font-size: var(--font-size);
-  }
-
-  h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h2 {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h3 {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
   }
 
   label {

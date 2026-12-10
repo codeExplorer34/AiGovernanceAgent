@@ -19,7 +19,7 @@ function SURODashboardContent() {
   const [timeFilter, setTimeFilter] = useState<string>("7days");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activityDecisionFilter, setActivityDecisionFilter] = useState<string>("all");
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth < 768);
 
   const selectedEvent = useMemo(
     () => events.find(e => e.event_id === selectedEventId) ?? null,
@@ -98,7 +98,7 @@ function SURODashboardContent() {
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar
           timeFilter={timeFilter}
           onTimeFilterChange={setTimeFilter}
