@@ -19,22 +19,23 @@ const FACTS = [
     },
 ];
 
+/** Three numbers that frame the product, set as one ruled row rather than separate boxes. */
 export function WhyNow() {
     return (
         <Section>
-            <div className="grid gap-5 md:grid-cols-3">
+            <dl className="grid border-y border-white/[0.12] md:grid-cols-3">
                 {FACTS.map((fact) => (
                     <div
                         key={fact.figure}
-                        className="flex min-h-[17rem] flex-col justify-between glass rounded-[1.25rem] p-8"
+                        className="flex flex-col justify-between gap-8 border-white/[0.12] py-10 md:px-10 md:py-14 md:first:pl-0 md:last:pr-0 [&:not(:last-child)]:border-b md:[&:not(:last-child)]:border-b-0 md:[&:not(:last-child)]:border-r"
                     >
-                        <p className="font-serif text-[6rem] leading-none">{fact.figure}</p>
-                        <p className="mt-10 text-[0.9375rem] text-muted-foreground">
+                        <dt className="font-serif text-[clamp(4.5rem,9vw,7.5rem)] leading-none tracking-tight">{fact.figure}</dt>
+                        <dd className="max-w-[20rem] text-[0.9375rem] text-muted-foreground">
                             {fact.text} <span className="text-foreground">{fact.point}</span>
-                        </p>
+                        </dd>
                     </div>
                 ))}
-            </div>
+            </dl>
         </Section>
     );
 }

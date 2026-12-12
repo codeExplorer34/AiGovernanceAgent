@@ -1,56 +1,43 @@
 import React from "react";
-import { Check, Minus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Logo } from "../Logo";
 import { Section, SectionHeading } from "../Section";
 
-const TODAY = [
-    "Policies live in documents nobody reads",
-    "No idea which AI tools teams really use",
-    "Logs without reasons",
-    "Audits take weeks of reconstruction",
-    "Rules applied differently team to team",
-    "Sensitive data leaves through prompts",
-];
-
-const WITH_SURO = [
-    "Policy as code, enforced on every call",
-    "Shadow AI found and attributed",
-    "A plain-language reason for every decision",
-    "The regulator's \"why\" in under 30 seconds",
-    "One standard across every team",
-    "PII, financial data and IP stopped at the prompt",
+/** Each row pairs today's problem with what SURO does about it */
+const CHANGES = [
+    { today: "Policies live in documents nobody reads", suro: "Policy as code, enforced on every call" },
+    { today: "No idea which AI tools teams really use", suro: "Shadow AI found and attributed to a person" },
+    { today: "Logs without reasons", suro: "A plain-language reason for every decision" },
+    { today: "Audits take weeks of reconstruction", suro: "The regulator's \"why\" in under 30 seconds" },
+    { today: "Rules applied differently team to team", suro: "One standard across every team" },
+    { today: "Sensitive data leaves through prompts", suro: "PII, financial data and IP stopped at the prompt" },
 ];
 
 export function Comparison() {
     return (
         <Section className="md:py-40">
             <SectionHeading eyebrow="Why SURO" align="center" title="Static policies fall short." quiet="Here's what changes." />
-            <div className="mx-auto mt-14 grid max-w-[62.5rem] gap-5 md:mt-[4.5rem] md:grid-cols-2">
-                <div className="glass rounded-[1.25rem] p-7 md:p-10">
-                    <h3 className="mb-7 font-sans text-xl font-medium tracking-normal text-muted-foreground">Governance today</h3>
-                    <ul className="flex flex-col gap-[1.125rem] text-[0.9375rem] text-muted-foreground">
-                        {TODAY.map((item) => (
-                            <li key={item} className="flex gap-3">
-                                <Minus className="mt-1 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                                {item}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <div className="rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
-                    <h3 className="mb-7 flex items-center gap-2.5 font-sans text-xl font-medium tracking-normal">
+            <div className="glass mx-auto mt-14 max-w-[62.5rem] overflow-hidden rounded-[1.25rem] md:mt-[4.5rem]">
+                <div className="hidden grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] border-b border-white/10 px-8 py-5 text-[0.8125rem] uppercase tracking-[0.08em] md:grid">
+                    <span className="text-subtle">Governance today</span>
+                    <span />
+                    <span className="flex items-center gap-2 text-ember-soft">
                         <Logo markOnly />
                         With SURO
-                    </h3>
-                    <ul className="flex flex-col gap-[1.125rem] text-[0.9375rem]">
-                        {WITH_SURO.map((item) => (
-                            <li key={item} className="flex gap-3">
-                                <Check className="mt-1 size-4 shrink-0 text-ember" strokeWidth={1.75} aria-hidden="true" />
-                                {item}
-                            </li>
-                        ))}
-                    </ul>
+                    </span>
                 </div>
+                <ul>
+                    {CHANGES.map((change) => (
+                        <li
+                            key={change.today}
+                            className="grid gap-2 border-b border-white/[0.07] px-6 py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] md:items-center md:gap-0 md:px-8"
+                        >
+                            <span className="text-[0.9375rem] text-subtle line-through decoration-white/20">{change.today}</span>
+                            <ArrowRight className="hidden size-4 text-ember md:block" strokeWidth={1.5} aria-hidden="true" />
+                            <span className="font-serif text-[1.375rem] leading-snug md:text-2xl">{change.suro}</span>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </Section>
     );
