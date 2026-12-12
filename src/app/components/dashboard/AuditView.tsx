@@ -151,7 +151,7 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                 <Panel className="min-w-0 flex-[999_1_640px]">
                     <PanelHeader title="Entries">
                         <div className="flex flex-wrap gap-2">
-                            <label className="flex h-10 w-64 items-center gap-2 rounded-full border border-white/[0.12] px-3.5 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-[#F4B78F]">
+                            <label className="flex h-10 w-64 items-center gap-2 rounded-full border border-[var(--d-line-strong)] px-3.5 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-[var(--d-focus)]">
                                 <Search className="size-4 shrink-0" aria-hidden="true" />
                                 <input
                                     type="search"
@@ -188,8 +188,8 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                                     </tr>
                                 )}
                                 {visible.map((row) => (
-                                    <tr key={row.id} className={cn(row.event && "cursor-pointer hover:bg-white/[0.03]")} onClick={row.event ? () => onEventClick(row.event as AIEvent) : undefined}>
-                                        <td className={`${TD} text-[0.8125rem] text-[#B4BDC9]`}>{format(new Date(row.timestamp), "MMM d, HH:mm")}</td>
+                                    <tr key={row.id} className={cn(row.event && "cursor-pointer hover:bg-[var(--d-row-hover)]")} onClick={row.event ? () => onEventClick(row.event as AIEvent) : undefined}>
+                                        <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}>{format(new Date(row.timestamp), "MMM d, HH:mm")}</td>
                                         <td className={TD}><Chip tone={CATEGORY_TONE[row.category]}>{row.category}</Chip></td>
                                         <td className={TD}>
                                             {row.event ? (
@@ -203,9 +203,9 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                                         </td>
                                         <td className={TD}><Chip tone={statusTone(row.status)}>{row.status}</Chip></td>
                                         <td className={TD}>
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#B4BDC9]">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--d-text-2)]">
                                                 {row.previous && <span>{short(row.previous)}</span>}
-                                                {row.previous && <span aria-hidden="true" className="text-[#5C6676]">→</span>}
+                                                {row.previous && <span aria-hidden="true" className="text-[var(--d-mark)]">→</span>}
                                                 <span className="text-foreground">{short(row.hash)}</span>
                                             </span>
                                         </td>

@@ -42,16 +42,16 @@ export function OutcomeArcs({ total, allowed, flagged, blocked, onSelect }: Outc
                 viewBox="0 0 600 226"
                 role="img"
                 aria-label={`Of ${fmt(total)} requests, ${fmt(allowed)} were allowed, ${fmt(flagged)} flagged and ${fmt(blocked)} blocked`}
-                className="h-auto w-full"
+                className="h-auto w-full text-foreground"
             >
-                <path d={`M${START_X} ${BASE_Y} A${WIDTH / 2} 150 0 0 1 ${end} ${BASE_Y}`} fill="none" stroke="#5C6676" strokeWidth="1.5" strokeDasharray="4 5" />
-                <path d={arcPath(arcs.Allowed)} fill="none" stroke="#F3F5F8" strokeWidth="2" />
-                <path d={arcPath(arcs.Flagged)} fill="none" stroke="#F3F5F8" strokeWidth="2" />
+                <path d={`M${START_X} ${BASE_Y} A${WIDTH / 2} 150 0 0 1 ${end} ${BASE_Y}`} fill="none" style={{ stroke: "var(--d-mark)" }} strokeWidth="1.5" strokeDasharray="4 5" />
+                <path d={arcPath(arcs.Allowed)} fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d={arcPath(arcs.Flagged)} fill="none" stroke="currentColor" strokeWidth="2" />
                 <path d={`${arcPath(arcs.Blocked)} Z`} fill="rgba(233,138,82,0.16)" stroke="#E98A52" strokeWidth="2" />
-                <line x1="12" y1={BASE_Y} x2="590" y2={BASE_Y} stroke="rgba(226,234,245,0.18)" strokeWidth="1.5" />
-                <g fontSize="12" textAnchor="middle" fill="#9AA5B4" fontFamily="inherit">
+                <line x1="12" y1={BASE_Y} x2="590" y2={BASE_Y} style={{ stroke: "var(--d-line-strong)" }} strokeWidth="1.5" />
+                <g fontSize="12" textAnchor="middle" style={{ fill: "var(--muted-foreground)" }} fontFamily="inherit">
                     <text x="300" y="14">All requests</text>
-                    <text x="300" y="30" fill="#F3F5F8" fontWeight="600">{fmt(total)}</text>
+                    <text x="300" y="30" fill="currentColor" fontWeight="600">{fmt(total)}</text>
                     {(Object.keys(arcs) as DecisionType[]).map((decision) => {
                         const arc = arcs[decision];
                         const top = BASE_Y - arc.ry;
@@ -61,8 +61,8 @@ export function OutcomeArcs({ total, allowed, flagged, blocked, onSelect }: Outc
                         const labelY = inside ? top + 28 : top - 24;
                         return (
                             <g key={decision}>
-                                <text x={centre(arc)} y={labelY} fill={ember ? "#F4A472" : "#9AA5B4"}>{decision}</text>
-                                <text x={centre(arc)} y={labelY + 16} fill={ember ? "#F4A472" : "#F3F5F8"} fontWeight="600">{fmt(counts[decision])}</text>
+                                <text x={centre(arc)} y={labelY} style={{ fill: ember ? "var(--d-ember-text)" : "var(--muted-foreground)" }}>{decision}</text>
+                                <text x={centre(arc)} y={labelY + 16} style={{ fill: ember ? "var(--d-ember-text)" : "currentColor" }} fontWeight="600">{fmt(counts[decision])}</text>
                             </g>
                         );
                     })}
@@ -71,7 +71,7 @@ export function OutcomeArcs({ total, allowed, flagged, blocked, onSelect }: Outc
                     {end - flaggedEnd > 56 && <text x={flaggedEnd} y="214">{pct(allowed + flagged, total)}</text>}
                     <text x={end} y="214">100%</text>
                 </g>
-                <g fill="#F3F5F8">
+                <g fill="currentColor">
                     <circle cx={START_X} cy={BASE_Y} r="4" />
                     <circle cx={allowedEnd} cy={BASE_Y} r="4" />
                     <circle cx={flaggedEnd} cy={BASE_Y} r="4" />
@@ -84,7 +84,7 @@ export function OutcomeArcs({ total, allowed, flagged, blocked, onSelect }: Outc
                         key={decision}
                         type="button"
                         onClick={() => onSelect(decision)}
-                        className="h-9 rounded-full border border-white/[0.14] px-3.5 text-[0.8125rem] font-medium text-[#B4BDC9] outline-none transition-colors hover:bg-[#1B2330] hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#F4B78F]"
+                        className="h-9 rounded-full border border-[var(--d-line-strong)] px-3.5 text-[0.8125rem] font-medium text-[var(--d-text-2)] outline-none transition-colors hover:bg-[var(--d-surface)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
                     >
                         See {decision.toLowerCase()} →
                     </button>
@@ -102,8 +102,8 @@ export interface DayVolume {
 }
 
 const SEGMENTS = [
-    { key: "allowed", label: "Allowed", swatch: "bg-[#5C6676]" },
-    { key: "flagged", label: "Flagged", swatch: "bg-[#F3F5F8]" },
+    { key: "allowed", label: "Allowed", swatch: "bg-[var(--d-mark)]" },
+    { key: "flagged", label: "Flagged", swatch: "bg-foreground" },
     { key: "blocked", label: "Blocked", swatch: "bg-[#E98A52]" },
 ] as const;
 

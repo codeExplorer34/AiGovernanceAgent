@@ -1,0 +1,97 @@
+/*
+ * Dashboard theme tokens. Dark is the default and matches the site.
+ * Light follows the dashboard canvas's Light page. useDashboardTheme swaps
+ * the root class from .dark to .suro-light, so portals such as menus and
+ * toasts follow too.
+ */
+:root {
+  --d-surface: #1b2330;
+  --d-text-2: #b4bdc9;
+  --d-line: rgba(226, 234, 245, 0.08);
+  --d-line-strong: rgba(226, 234, 245, 0.14);
+  --d-hover: rgba(255, 255, 255, 0.06);
+  --d-row-hover: rgba(255, 255, 255, 0.03);
+  --d-selected: rgba(233, 138, 82, 0.09);
+  --d-track: #2a3342;
+  --d-raised: #2a3342;
+  --d-mark: #5c6676;
+  --d-focus: #f4b78f;
+  --d-ember-text: #f4a472;
+
+  --d-ok-bg: rgba(62, 154, 106, 0.16);
+  --d-ok-fg: #86d3a9;
+  --d-warn-bg: rgba(217, 154, 30, 0.16);
+  --d-warn-fg: #f0c36a;
+  --d-bad-bg: rgba(194, 64, 31, 0.2);
+  --d-bad-fg: #ff9f80;
+  --d-info-bg: rgba(127, 166, 217, 0.16);
+  --d-info-fg: #a9c3e8;
+  --d-ember-bg: rgba(233, 138, 82, 0.16);
+  --d-ember-fg: #f4b78f;
+
+  --d-avatar-1: #22344f;
+  --d-avatar-2: #2e2847;
+  --d-avatar-3: #3a2a20;
+  --d-avatar-4: #1e3328;
+
+  --d-glow-1: rgba(47, 102, 168, 0.22);
+  --d-glow-2: rgba(233, 138, 82, 0.12);
+}
+
+html.suro-light {
+  color-scheme: light;
+
+  --background: #f2f0eb;
+  --foreground: #15171b;
+  --card: #ffffff;
+  --card-foreground: #15171b;
+  --popover: #ffffff;
+  --popover-foreground: #15171b;
+  --muted-foreground: #5e636b;
+  --accent: #f2f0eb;
+  --accent-foreground: #15171b;
+  --border: #e8e5df;
+  --input: #e3dfd8;
+  --input-background: #ffffff;
+  --ring: #d9622b;
+
+  --d-surface: #f2f0eb;
+  --d-text-2: #4e535b;
+  --d-line: #eeebe5;
+  --d-line-strong: #e3dfd8;
+  --d-hover: #ece9e3;
+  --d-row-hover: rgba(21, 23, 27, 0.03);
+  --d-selected: #fbf6f1;
+  --d-track: #d8d4cc;
+  --d-raised: #ffffff;
+  --d-mark: #b9b4ab;
+  --d-focus: #d9622b;
+  --d-ember-text: #b4461a;
+
+  --d-ok-bg: #e6f2eb;
+  --d-ok-fg: #276b48;
+  --d-warn-bg: #fbf0d9;
+  --d-warn-fg: #8a5800;
+  --d-bad-bg: #fbe6e1;
+  --d-bad-fg: #a3311f;
+  --d-info-bg: #e7ecf4;
+  --d-info-fg: #2d4a73;
+  --d-ember-bg: #fbe3d6;
+  --d-ember-fg: #b4461a;
+
+  --d-avatar-1: #e3e8ef;
+  --d-avatar-2: #e6e2f0;
+  --d-avatar-3: #f1e3d9;
+  --d-avatar-4: #e3efe7;
+
+  --d-glow-1: transparent;
+  --d-glow-2: transparent;
+}
+
+.suro-dash-bg {
+  background:
+    radial-gradient(70% 45% at 8% 0%, var(--d-glow-1), transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, var(--d-glow-2), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}

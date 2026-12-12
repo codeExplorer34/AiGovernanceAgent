@@ -123,7 +123,7 @@ export function ShadowAIView() {
                                     <tr key={tool.detection_id}>
                                         <td className={TD}>
                                             <div className="flex items-center gap-2.5">
-                                                <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[#1B2330] text-[0.8125rem] font-semibold">
+                                                <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--d-surface)] text-[0.8125rem] font-semibold">
                                                     {initialsOf(tool.tool_name)}
                                                 </span>
                                                 <div>
@@ -137,7 +137,7 @@ export function ShadowAIView() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className={`${TD} text-[#B4BDC9]`}>{tool.source_app}</td>
+                                        <td className={`${TD} text-[var(--d-text-2)]`}>{tool.source_app}</td>
                                         <td className={TD}><RiskChip risk={tool.risk_level} /></td>
                                         <td className={`${TD} text-right font-medium tabular-nums`}>{fmt(tool.request_count)}</td>
                                         <td className={TD}><Chip tone={statusTone(tool.status)}>{tool.status}</Chip></td>
@@ -147,11 +147,11 @@ export function ShadowAIView() {
                             </tbody>
                         </table>
                     </div>
-                    <ol className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 border-t border-white/[0.08] pt-[18px]">
+                    <ol className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 border-t border-[var(--d-line)] pt-[18px]">
                         {DETECTION_SOURCES.map((source) => (
                             <li key={source.title}>
-                                <p className="font-mono text-[0.6875rem] font-semibold text-[#F4A472]">{source.title}</p>
-                                <p className="mt-1.5 text-[0.8125rem] leading-snug text-[#B4BDC9]">{source.text}</p>
+                                <p className="font-mono text-[0.6875rem] font-semibold text-[var(--d-ember-text)]">{source.title}</p>
+                                <p className="mt-1.5 text-[0.8125rem] leading-snug text-[var(--d-text-2)]">{source.text}</p>
                             </li>
                         ))}
                     </ol>

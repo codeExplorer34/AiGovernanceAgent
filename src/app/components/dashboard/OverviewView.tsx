@@ -62,7 +62,7 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
         <Panel id="reviews">
             <PanelHeader title="Reviews waiting on you">
                 <Chip className="mr-auto">{events.length + tools.length} pending · {high} high risk</Chip>
-                <button type="button" onClick={() => onNavigate("ai-activity")} className="text-sm font-medium text-[#B4BDC9] hover:text-foreground">
+                <button type="button" onClick={() => onNavigate("ai-activity")} className="text-sm font-medium text-[var(--d-text-2)] hover:text-foreground">
                     View all
                 </button>
             </PanelHeader>
@@ -280,7 +280,7 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                         className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-white/75"
                     />
                 </label>
-                <button type="submit" aria-label="Search" className="flex size-10 items-center justify-center rounded-full bg-white text-[#15171B] outline-none focus-visible:ring-2 focus-visible:ring-[#F4B78F]">
+                <button type="submit" aria-label="Search" className="flex size-10 items-center justify-center rounded-full bg-white text-[#15171B] outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]">
                     <Send className="size-4" aria-hidden="true" />
                 </button>
             </form>

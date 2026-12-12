@@ -38,7 +38,7 @@ const RETENTION: readonly { value: GovernanceSettings["retention_period"]; label
     { value: "indefinite", label: "Indefinite" },
 ];
 
-const FIELD = "h-11 rounded-xl border border-white/[0.14] bg-background px-3.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[#F4B78F]";
+const FIELD = "h-11 rounded-xl border border-[var(--d-line-strong)] bg-background px-3.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]";
 
 export function SettingsView() {
     const { settings, updateSettings, events } = useGovernance();
@@ -70,15 +70,15 @@ export function SettingsView() {
                     <Panel>
                         <PanelHeader title="Organization" />
                         <div className="flex flex-wrap gap-4">
-                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[#B4BDC9]">
+                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[var(--d-text-2)]">
                                 Organization name
                                 <input value={draft.organization_name} onChange={(e) => update("organization_name", e.target.value)} className={FIELD} />
                             </label>
-                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[#B4BDC9]">
+                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[var(--d-text-2)]">
                                 Compliance contact
                                 <input type="email" value={draft.compliance_email} onChange={(e) => update("compliance_email", e.target.value)} className={FIELD} />
                             </label>
-                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[#B4BDC9]">
+                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[var(--d-text-2)]">
                                 Audit log retention
                                 <select
                                     value={draft.retention_period}
@@ -101,7 +101,7 @@ export function SettingsView() {
                                 {ALERTS.map((alert) => {
                                     const on = draft[alert.key];
                                     return (
-                                        <li key={alert.key} className="flex items-center justify-between gap-4 border-t border-white/[0.08] py-3.5">
+                                        <li key={alert.key} className="flex items-center justify-between gap-4 border-t border-[var(--d-line)] py-3.5">
                                             <div>
                                                 <p className="text-sm font-medium">{alert.label}</p>
                                                 <p className="mt-0.5 text-xs text-muted-foreground">{alert.hint}</p>
@@ -113,8 +113,8 @@ export function SettingsView() {
                                                 aria-label={alert.label}
                                                 onClick={() => update(alert.key, !on)}
                                                 className={cn(
-                                                    "flex h-7 w-12 shrink-0 rounded-full p-[3px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#F4B78F]",
-                                                    on ? "justify-end bg-[#E98A52]" : "justify-start bg-[#2A3342]"
+                                                    "flex h-7 w-12 shrink-0 rounded-full p-[3px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
+                                                    on ? "justify-end bg-[#E98A52]" : "justify-start bg-[var(--d-track)]"
                                                 )}
                                             >
                                                 <span className="size-[22px] rounded-full bg-white shadow" />
@@ -129,8 +129,8 @@ export function SettingsView() {
                             <PanelHeader title="Integrations" className="mb-1.5" />
                             <ul>
                                 {INTEGRATIONS.map((item) => (
-                                    <li key={item.name} className="flex items-center gap-3 border-t border-white/[0.08] py-3.5">
-                                        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#1B2330] text-[0.8125rem] font-semibold">
+                                    <li key={item.name} className="flex items-center gap-3 border-t border-[var(--d-line)] py-3.5">
+                                        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--d-surface)] text-[0.8125rem] font-semibold">
                                             {item.mark}
                                         </span>
                                         <div className="min-w-0 flex-1">

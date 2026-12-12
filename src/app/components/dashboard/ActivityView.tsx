@@ -11,7 +11,7 @@ import { Chip, DecisionChip, PageHeader, Panel, PanelHeader, PillButton, RiskChi
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SELECT_CLASS =
-    "h-10 rounded-full border border-white/[0.14] bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[#F4B78F]";
+    "h-10 rounded-full border border-[var(--d-line-strong)] bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]";
 
 interface ActivityViewProps {
     searchQuery: string;
@@ -136,8 +136,8 @@ export function ActivityView(props: ActivityViewProps) {
                                 {rows.map((event) => {
                                     const selected = selectedEvent?.event_id === event.event_id;
                                     return (
-                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-white/[0.03]", selected && "bg-[rgba(233,138,82,0.09)]")}>
-                                            <td className={`${TD} font-mono text-[0.8125rem] text-[#B4BDC9]`}>{format(new Date(event.timestamp), "MMM d HH:mm")}</td>
+                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-[var(--d-row-hover)]", selected && "bg-[var(--d-selected)]")}>
+                                            <td className={`${TD} font-mono text-[0.8125rem] text-[var(--d-text-2)]`}>{format(new Date(event.timestamp), "MMM d HH:mm")}</td>
                                             <td className={TD}>
                                                 <button
                                                     type="button"
@@ -155,7 +155,7 @@ export function ActivityView(props: ActivityViewProps) {
                                                 </button>
                                             </td>
                                             <td className={TD}>{event.model}</td>
-                                            <td className={`${TD} text-[#B4BDC9]`}>{event.data_type}</td>
+                                            <td className={`${TD} text-[var(--d-text-2)]`}>{event.data_type}</td>
                                             <td className={TD}>
                                                 <DecisionChip decision={event.decision} />
                                                 {event.decision === "Flagged" && (

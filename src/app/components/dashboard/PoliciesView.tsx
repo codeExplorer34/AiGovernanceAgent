@@ -29,7 +29,7 @@ function ModeSwitch({ policy }: { policy: Policy }) {
     const { updatePolicyMode } = useGovernance();
     const current = policy.enforcement_mode ?? "Enforce";
     return (
-        <div role="group" aria-label={`${policy.name} mode`} className="inline-flex rounded-full bg-[#1B2330] p-[3px]">
+        <div role="group" aria-label={`${policy.name} mode`} className="inline-flex rounded-full bg-[var(--d-surface)] p-[3px]">
             {MODES.map((mode) => {
                 const active = mode === current;
                 return (
@@ -43,8 +43,8 @@ function ModeSwitch({ policy }: { policy: Policy }) {
                             toast.info(`${policy.policy_id} set to ${mode}.`);
                         }}
                         className={cn(
-                            "h-[34px] rounded-full px-3.5 text-[0.8125rem] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#F4B78F]",
-                            active ? (mode === "Enforce" ? "bg-foreground text-background" : "bg-[#2A3342] text-foreground") : "text-[#B4BDC9] hover:text-foreground"
+                            "h-[34px] rounded-full px-3.5 text-[0.8125rem] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
+                            active ? (mode === "Enforce" ? "bg-foreground text-background" : "bg-[var(--d-raised)] text-foreground shadow-sm") : "text-[var(--d-text-2)] hover:text-foreground"
                         )}
                     >
                         {mode === "Audit Only" ? "Audit only" : mode}
@@ -69,8 +69,8 @@ function ActiveSwitch({ policy }: { policy: Policy }) {
                 toast[on ? "warning" : "success"](`${policy.policy_id} ${on ? "disabled" : "enabled"} and written to the audit log.`);
             }}
             className={cn(
-                "flex h-7 w-12 shrink-0 rounded-full p-[3px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#F4B78F]",
-                on ? "justify-end bg-[#E98A52]" : "justify-start bg-[#2A3342]"
+                "flex h-7 w-12 shrink-0 rounded-full p-[3px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
+                on ? "justify-end bg-[#E98A52]" : "justify-start bg-[var(--d-track)]"
             )}
         >
             <span className="size-[22px] rounded-full bg-white shadow" />
@@ -125,7 +125,7 @@ export function PoliciesView({ onViewEvents, onViewHistory }: PoliciesViewProps)
                             </thead>
                             <tbody>
                                 {sorted.map((policy) => (
-                                    <tr key={policy.policy_id} className={cn(policy.policy_id === selected?.policy_id && "bg-[rgba(233,138,82,0.09)]")}>
+                                    <tr key={policy.policy_id} className={cn(policy.policy_id === selected?.policy_id && "bg-[var(--d-selected)]")}>
                                         <td className={TD}>
                                             <button type="button" onClick={() => setSelectedId(policy.policy_id)} className="text-left outline-none focus-visible:underline">
                                                 <span className="block font-medium">
@@ -142,7 +142,7 @@ export function PoliciesView({ onViewEvents, onViewHistory }: PoliciesViewProps)
                                         <td className={TD}>
                                             <div className="flex items-center gap-2.5">
                                                 <span className="w-8 text-right font-semibold tabular-nums">{policy.violation_count}</span>
-                                                <span aria-hidden="true" className="h-1.5 flex-1 rounded-full bg-[#1B2330]">
+                                                <span aria-hidden="true" className="h-1.5 flex-1 rounded-full bg-[var(--d-surface)]">
                                                     <span className="block h-1.5 rounded-full bg-foreground" style={{ width: `${(policy.violation_count / peak) * 100}%` }} />
                                                 </span>
                                             </div>

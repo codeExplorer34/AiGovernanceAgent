@@ -10,6 +10,7 @@ import { SettingsView } from "./dashboard/SettingsView";
 import { EventDrawer } from "./dashboard/EventDetail";
 import { GovernanceProvider, useGovernance } from "./governance-context";
 import type { AIEvent, DecisionType } from "./types";
+import type { DashboardTheme } from "./dashboard/useDashboardTheme";
 
 export type TimeFilter = "today" | "7days" | "30days";
 export type DecisionFilter = "all" | DecisionType;
@@ -28,7 +29,12 @@ function useIsWide(): boolean {
     return wide;
 }
 
-function SURODashboardContent() {
+interface ThemeProps {
+    theme: DashboardTheme;
+    onToggleTheme: () => void;
+}
+
+function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
     const { events, shadowAI } = useGovernance();
     const [currentView, setCurrentView] = useState<ViewId>("dashboard");
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -108,7 +114,7 @@ function SURODashboardContent() {
     };
 
     return (
-        <div className="min-h-screen bg-background bg-[radial-gradient(70%_45%_at_8%_0%,rgba(47,102,168,0.22),transparent_70%),radial-gradient(55%_45%_at_100%_100%,rgba(233,138,82,0.12),transparent_70%)] bg-fixed px-4 pb-7 pt-5 text-foreground md:px-6">
+        <div className="min-h-screen suro-dash-bg px-4 pb-7 pt-5 text-foreground md:px-6">
             <div className="mx-auto flex max-w-[1392px] flex-col gap-5">
                 <Header
                     currentView={currentView}
@@ -116,6 +122,8 @@ function SURODashboardContent() {
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     pendingCount={pendingCount}
+                    theme={theme}
+                    onToggleTheme={onToggleTheme}
                 />
                 <main className="flex flex-col gap-5">{renderView()}</main>
             </div>
@@ -126,10 +134,10 @@ function SURODashboardContent() {
     );
 }
 
-export function SURODashboard() {
+export function SURODashboard({ theme, onToggleTheme }: ThemeProps) {
     return (
         <GovernanceProvider>
-            <SURODashboardContent />
+            <SURODashboardContent theme={theme} onToggleTheme={onToggleTheme} />
         </GovernanceProvider>
     );
 }

@@ -8,17 +8,17 @@ export const EMBER_PANEL =
 
 /** Shared table cell styles, so every table reads the same */
 export const TH = "px-3 pb-2.5 text-left text-xs font-medium text-muted-foreground";
-export const TD = "border-t border-white/[0.08] px-3 py-3 align-middle text-sm";
+export const TD = "border-t border-[var(--d-line)] px-3 py-3 align-middle text-sm";
 
 export type Tone = "allowed" | "flagged" | "blocked" | "neutral" | "info" | "ember";
 
 const TONE_CLASS: Record<Tone, string> = {
-    allowed: "bg-[rgba(62,154,106,0.16)] text-[#86D3A9]",
-    flagged: "bg-[rgba(217,154,30,0.16)] text-[#F0C36A]",
-    blocked: "bg-[rgba(194,64,31,0.2)] text-[#FF9F80]",
-    neutral: "bg-[#1B2330] text-foreground",
-    info: "bg-[rgba(127,166,217,0.16)] text-[#A9C3E8]",
-    ember: "bg-[rgba(233,138,82,0.16)] text-[#F4B78F]",
+    allowed: "bg-[var(--d-ok-bg)] text-[var(--d-ok-fg)]",
+    flagged: "bg-[var(--d-warn-bg)] text-[var(--d-warn-fg)]",
+    blocked: "bg-[var(--d-bad-bg)] text-[var(--d-bad-fg)]",
+    neutral: "bg-[var(--d-surface)] text-foreground",
+    info: "bg-[var(--d-info-bg)] text-[var(--d-info-fg)]",
+    ember: "bg-[var(--d-ember-bg)] text-[var(--d-ember-fg)]",
 };
 
 const DECISION_TONE: Record<DecisionType, Tone> = { Allowed: "allowed", Flagged: "flagged", Blocked: "blocked" };
@@ -109,8 +109,8 @@ export function PanelHeader({ title, children, className }: PanelHeaderProps) {
 type PillVariant = "solid" | "ghost" | "white" | "whiteOutline";
 
 const PILL_CLASS: Record<PillVariant, string> = {
-    solid: "border-foreground bg-foreground text-background hover:bg-white",
-    ghost: "border-white/[0.14] bg-card text-foreground hover:bg-[#1B2330]",
+    solid: "border-foreground bg-foreground text-background hover:opacity-90",
+    ghost: "border-[var(--d-line-strong)] bg-card text-foreground hover:bg-[var(--d-surface)]",
     white: "border-white bg-white text-[#15171B] hover:bg-[#FFF6EE]",
     whiteOutline: "border-white/45 bg-transparent text-white hover:bg-white/10",
 };
@@ -126,7 +126,7 @@ export function PillButton({ variant = "ghost", size = "md", className, type = "
             type={type}
             className={cn(
                 "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-medium transition-colors",
-                "outline-none focus-visible:ring-2 focus-visible:ring-[#F4B78F] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 "disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4",
                 size === "md" ? "h-10 px-4 text-sm" : "h-9 px-3.5 text-[0.8125rem]",
                 PILL_CLASS[variant],
@@ -165,8 +165,8 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
                         onClick={() => onChange(option.value)}
                         className={cn(
                             "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
-                            "outline-none focus-visible:ring-2 focus-visible:ring-[#F4B78F]",
-                            active ? "bg-foreground text-background" : "text-[#B4BDC9] hover:bg-white/[0.06] hover:text-foreground"
+                            "outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
+                            active ? "bg-foreground text-background" : "text-[var(--d-text-2)] hover:bg-[var(--d-hover)] hover:text-foreground"
                         )}
                     >
                         {option.label}
@@ -216,7 +216,7 @@ export function PageHeader({ title, lead, stats, children }: PageHeaderProps) {
     );
 }
 
-const AVATAR_TINTS = ["bg-[#22344F]", "bg-[#2E2847]", "bg-[#3A2A20]", "bg-[#1E3328]"];
+const AVATAR_TINTS = ["bg-[var(--d-avatar-1)]", "bg-[var(--d-avatar-2)]", "bg-[var(--d-avatar-3)]", "bg-[var(--d-avatar-4)]"];
 
 /** Two-letter initials from a name or an email address */
 export function initialsOf(name: string): string {

@@ -33,7 +33,7 @@ function ReviewBox({ event }: { event: AIEvent }) {
     };
 
     return (
-        <div className="flex flex-col gap-3 rounded-[18px] bg-[#1B2330] p-4">
+        <div className="flex flex-col gap-3 rounded-[18px] bg-[var(--d-surface)] p-4">
             <div className="flex items-center justify-between gap-3">
                 <label htmlFor={`notes-${event.event_id}`} className="text-sm font-semibold">
                     {status === "Pending" ? "Waiting for your review" : "Review"}
@@ -51,7 +51,7 @@ function ReviewBox({ event }: { event: AIEvent }) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add a note for the audit log"
-                className="resize-none rounded-xl border border-white/[0.14] bg-background px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[#F4B78F]"
+                className="resize-none rounded-xl border border-[var(--d-line-strong)] bg-background px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
             />
             <div className="flex flex-wrap gap-2">
                 {DISPOSITIONS.map(({ status: next, label }, index) => (
@@ -128,7 +128,7 @@ export function EventDetail({ event, onClose, onViewPolicy, className }: EventDe
                     </div>
                 </section>
 
-                <dl className="grid grid-cols-2 gap-3.5 border-t border-white/[0.08] pt-4">
+                <dl className="grid grid-cols-2 gap-3.5 border-t border-[var(--d-line)] pt-4">
                     {[
                         ["Requested by", event.user ? nameOf(event.user) : "Unknown"],
                         ["Team", event.team],
