@@ -1,40 +1,40 @@
 import React from "react";
-import { Check } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { mailto, PRICING_TIERS, type PricingTier } from "./site";
 
 function TierCard({ tier }: { tier: PricingTier }) {
     return (
-        <div
-            className={cn(
-                "glass flex flex-col rounded-[1.25rem] p-7 md:p-9",
-                tier.highlight && "glass-hot"
-            )}
-        >
-            <div className="flex items-center justify-between">
+        <article className={cn("glass flex flex-col rounded-[1.5rem] p-7 md:p-9", tier.highlight && "glass-hot")}>
+            <div className="flex items-center justify-between gap-4">
                 <h3 className="font-sans text-lg font-medium tracking-normal">{tier.name}</h3>
                 {tier.highlight && (
-                    <span className="rounded-full bg-ember px-2.5 py-1 text-xs font-medium text-background">Full platform</span>
+                    <span className="rounded-full border border-ember-soft/60 px-3 py-1 text-[0.6875rem] uppercase tracking-[0.08em] text-ember-soft">
+                        Full platform
+                    </span>
                 )}
             </div>
-            <p className="mt-5 flex items-baseline gap-2">
-                <span className="font-serif text-[2.75rem] leading-none tabular-nums">{tier.price}</span>
+            <p className="mt-8 flex items-baseline gap-2">
+                <span className="font-serif text-[3.25rem] leading-none tracking-tight tabular-nums">{tier.price}</span>
                 {tier.period && <span className="text-sm text-muted-foreground">{tier.period}</span>}
             </p>
-            <p className="mt-3 text-sm text-muted-foreground md:min-h-12">{tier.description}</p>
-            <Button asChild size="pill" variant={tier.highlight ? "default" : "outline"} className="my-7">
-                <a href={mailto(`SURO ${tier.name} plan`)}>{tier.cta}</a>
-            </Button>
-            <ul className="flex flex-col gap-3 text-sm">
+            <p className="mt-4 text-[0.9375rem] text-muted-foreground md:min-h-12">{tier.description}</p>
+            <ul className="mb-9 mt-8 flex-1 text-sm">
                 {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 size-4 shrink-0 text-ember" strokeWidth={1.75} aria-hidden="true" />
+                    <li key={feature} className="border-t border-white/[0.08] py-3 text-[#dfe5ec] last:border-b">
                         {feature}
                     </li>
                 ))}
             </ul>
-        </div>
+            <Button
+                asChild
+                size="pill"
+                variant={tier.highlight ? "default" : "ghost"}
+                className={cn("w-full", !tier.highlight && "glass hover:bg-white/10")}
+            >
+                <a href={mailto(`SURO ${tier.name} plan`)}>{tier.cta}</a>
+            </Button>
+        </article>
     );
 }
 

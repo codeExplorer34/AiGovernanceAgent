@@ -3,7 +3,7 @@ import { PageShell } from "../components/marketing/PageShell";
 import { PageHero } from "../components/marketing/PageHero";
 import { PricingTiers } from "../components/marketing/PricingTiers";
 import { ClosingCta } from "../components/marketing/ClosingCta";
-import { Section } from "../components/marketing/Section";
+import { Container } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
 import { Faq } from "../components/marketing/landing/Faq";
 import { Button } from "../components/ui/button";
@@ -16,10 +16,13 @@ export function PricingPage() {
                 title="Simple architecture,"
                 quiet="enterprise scale."
                 lead="Choose the level of enforcement that fits your organization's risk appetite and regulatory landscape."
+                image="/images/redesign/dune-lone.jpg"
+                imagePosition="center 45%"
+                compact
             />
-            <Section className="pt-4 md:pt-6">
+            <Container className="relative z-10 -mt-6 pb-20 md:-mt-20 md:pb-28">
                 <PricingTiers />
-            </Section>
+            </Container>
             <Faq />
             <ClosingCta
                 title="Need a custom"
