@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { cn } from "../lib/utils";
 import { toast, Toaster } from "sonner";
 import { PageShell } from "../components/marketing/PageShell";
 import { PageHero } from "../components/marketing/PageHero";
-import { Container, Eyebrow } from "../components/marketing/Section";
+import { Container } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
 import { Button } from "../components/ui/button";
 
@@ -46,7 +47,57 @@ const CONTENTS = [
     { id: "enforcement-logic", title: "Enforcement logic" },
 ];
 
+/** The path a request takes, drawn from the two specs above */
+const ENFORCEMENT_STEPS = [
+    {
+        title: "Intercept",
+        text: "The request is captured at the egress point named in the policy, before it reaches any model.",
+        spec: 'intercept: "egress"',
+    },
+    {
+        title: "Match",
+        text: "Each layer runs in order: fast regex patterns first, then entity recognition for names and identifiers.",
+        spec: 'layers: ["regex", "nlp_entity"]',
+    },
+    {
+        title: "Score",
+        text: "Intent and data sensitivity are weighted into one risk score and compared against the thresholds.",
+        spec: '"anomaly": 0.85',
+    },
+    {
+        title: "Act",
+        text: "The matching rule decides the outcome: redact the values, block the request, or route it to quarantine for review.",
+        spec: 'action: "redact"',
+    },
+];
+
 const COPIED_MESSAGE_MS = 2000;
+
+/** Tracks which section is in view, so the contents list can mark it */
+function useActiveSection(ids: readonly string[]): string {
+    const [active, setActive] = useState(ids[0]);
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries.filter((entry) => entry.isIntersecting);
+                if (visible.length > 0) setActive(visible[0].target.id);
+            },
+            { rootMargin: "-30% 0px -60% 0px" }
+        );
+        ids.forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) observer.observe(element);
+        });
+        return () => observer.disconnect();
+    }, [ids]);
+
+    return active;
+}
+
+function SectionNumber({ index }: { index: number }) {
+    return <p className="mb-4 font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</p>;
+}
 
 function CodeBlock({ file, code }: { file: string; code: string }) {
     const [copied, setCopied] = useState(false);
@@ -77,7 +128,11 @@ function CodeBlock({ file, code }: { file: string; code: string }) {
     );
 }
 
+const SECTION_IDS = CONTENTS.map((item) => item.id);
+
 export function StandardsPage() {
+    const active = useActiveSection(SECTION_IDS);
+
     return (
         <PageShell>
             <PageHero
@@ -89,10 +144,19 @@ export function StandardsPage() {
             <Container className="grid grid-cols-1 gap-12 pb-24 pt-8 md:pb-32 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-20">
                 <nav aria-label="On this page" className="self-start lg:sticky lg:top-28">
                     <p className="mb-3 text-sm font-medium">On this page</p>
-                    <ul className="text-[0.9375rem]">
+                    <ul className="border-l border-white/10 text-[0.9375rem]">
                         {CONTENTS.map((item) => (
                             <li key={item.id}>
-                                <a href={`#${item.id}`} className="block py-2 text-muted-foreground transition-colors hover:text-foreground">
+                                <a
+                                    href={`#${item.id}`}
+                                    aria-current={active === item.id ? "location" : undefined}
+                                    className={cn(
+                                        "-ml-px block border-l py-2 pl-4 transition-colors",
+                                        active === item.id
+                                            ? "border-ember text-foreground"
+                                            : "border-transparent text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
                                     {item.title}
                                 </a>
                             </li>
@@ -101,22 +165,40 @@ export function StandardsPage() {
                 </nav>
 
                 <div className="space-y-20">
-                    {PROTOCOL_SPECS.map((spec) => (
+                    {PROTOCOL_SPECS.map((spec, index) => (
                         <section key={spec.id} id={spec.id} className="scroll-mt-28">
+                            <SectionNumber index={index} />
                             <h2 className="text-[2rem]">{spec.title}</h2>
                             <p className="mb-7 mt-3 max-w-[38rem] text-muted-foreground">{spec.text}</p>
                             <CodeBlock file={spec.file} code={spec.code} />
                         </section>
                     ))}
 
-                    <section id="enforcement-logic" className="scroll-mt-28 rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
-                        <Eyebrow>Layers 4 to 7</Eyebrow>
+                    <section id="enforcement-logic" className="scroll-mt-28">
+                        <SectionNumber index={PROTOCOL_SPECS.length} />
                         <h2 className="text-[2rem]">Enforcement logic</h2>
-                        <p className="mt-4 max-w-[38rem] text-[#c3cedd]">
-                            SURO runs every request through a multi-layered behavioral filter and parses it for intent before it is routed
-                            on. The standard is open, so you can add your own governance modules to the stream.
+                        <p className="mb-10 mt-3 max-w-[38rem] text-muted-foreground">
+                            Every request takes the same four steps through layers 4 to 7. The standard is open, so you can add your own
+                            governance modules at any step.
                         </p>
-                        <Button asChild size="pill" className="mt-8">
+                        <ol className="border-b border-white/[0.12]">
+                            {ENFORCEMENT_STEPS.map((step, index) => (
+                                <li
+                                    key={step.title}
+                                    className="grid gap-x-10 gap-y-3 border-t border-white/[0.12] py-7 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:items-baseline"
+                                >
+                                    <h3 className="flex items-baseline gap-3 font-serif text-2xl">
+                                        <span className="font-mono text-xs text-subtle">{index + 1}</span>
+                                        {step.title}
+                                    </h3>
+                                    <p className="max-w-[30rem] text-[0.9375rem] text-muted-foreground">{step.text}</p>
+                                    <code className="justify-self-start whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 font-mono text-xs text-[#c9d6e8]">
+                                        {step.spec}
+                                    </code>
+                                </li>
+                            ))}
+                        </ol>
+                        <Button asChild size="pill" className="mt-10">
                             <a href={mailto("SDK access request")}>Request SDK access</a>
                         </Button>
                     </section>
