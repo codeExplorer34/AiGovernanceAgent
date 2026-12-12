@@ -13,11 +13,13 @@ interface PageHeroProps {
     /** Background photo. Leave out for tool pages, where the tool should start sooner */
     image?: string;
     imagePosition?: string;
+    /** Shorter photo hero, for tool pages where the tool should start sooner */
+    compact?: boolean;
     children?: React.ReactNode;
 }
 
 /** Opening block for every page except the landing page. */
-export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "center 70%", children }: PageHeroProps) {
+export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "center 70%", compact = false, children }: PageHeroProps) {
     const ref = useRef<HTMLElement>(null);
 
     useMotion(ref, ({ gsap }, header) => {
@@ -35,7 +37,9 @@ export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "
             ref={ref}
             className={cn(
                 "relative flex",
-                image ? "overflow-hidden min-h-[38rem] items-end pb-16 pt-32 md:min-h-[86svh] md:pb-24" : "pb-12 pt-32 md:pt-40"
+                image
+                    ? cn("overflow-hidden min-h-[34rem] items-end pb-16 pt-32 md:pb-24", compact ? "md:min-h-[64svh]" : "md:min-h-[86svh]")
+                    : "pb-12 pt-32 md:pt-40"
             )}
         >
             {image && (
