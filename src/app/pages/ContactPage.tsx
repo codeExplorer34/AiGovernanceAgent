@@ -64,20 +64,23 @@ export function ContactPage() {
                         </p>
                     </div>
                     <div className="border-t border-border">
-                        <div className={rowClass}>
-                            <div>
-                                <h3>Email</h3>
-                                <a
-                                    href={`mailto:${CONTACT_EMAIL}`}
-                                    className="mt-1.5 inline-block break-all text-muted-foreground transition-colors hover:text-foreground"
-                                >
-                                    {CONTACT_EMAIL}
-                                </a>
+                        <div className="border-b border-border pb-10 pt-8">
+                            <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
+                            <a
+                                href={`mailto:${CONTACT_EMAIL}`}
+                                className="mt-3 inline-block break-all font-serif text-[clamp(1.75rem,3.4vw,2.75rem)] leading-tight transition-colors hover:text-ember-soft"
+                            >
+                                {CONTACT_EMAIL}
+                            </a>
+                            <div className="mt-6 flex flex-wrap gap-3">
+                                <Button asChild size="pill">
+                                    <a href={`mailto:${CONTACT_EMAIL}`}>Write an email</a>
+                                </Button>
+                                <Button variant="ghost" size="pill" onClick={copyEmail} className="glass hover:bg-white/10">
+                                    {copied ? <Check strokeWidth={1.5} /> : <Copy strokeWidth={1.5} />}
+                                    {copied ? "Copied" : "Copy address"}
+                                </Button>
                             </div>
-                            <Button variant="outline" size="pill" onClick={copyEmail} className="self-start sm:self-auto">
-                                {copied ? <Check strokeWidth={1.5} /> : <Copy strokeWidth={1.5} />}
-                                {copied ? "Copied" : "Copy address"}
-                            </Button>
                         </div>
                         {PROFILES.map((profile) => (
                             <div key={profile.title} className={rowClass}>
@@ -85,7 +88,7 @@ export function ContactPage() {
                                     <h3>{profile.title}</h3>
                                     <p className="mt-1.5 text-muted-foreground">{profile.text}</p>
                                 </div>
-                                <Button asChild variant="outline" size="pill" className="self-start sm:self-auto">
+                                <Button asChild variant="ghost" size="pill" className="glass self-start hover:bg-white/10 sm:self-auto">
                                     <a href={profile.href} target="_blank" rel="noopener noreferrer">
                                         {profile.action} <ArrowUpRight strokeWidth={1.5} />
                                     </a>
