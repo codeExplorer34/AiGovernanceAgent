@@ -4,28 +4,11 @@ import { ArrowRight } from "lucide-react";
 import { PageShell } from "../components/marketing/PageShell";
 import { PageHero } from "../components/marketing/PageHero";
 import { ClosingCta } from "../components/marketing/ClosingCta";
+import { ProblemStatements } from "../components/marketing/about/ProblemStatements";
+import { PromptJourney } from "../components/marketing/about/PromptJourney";
 import { Section, SectionHeading } from "../components/marketing/Section";
 import { LINKEDIN_URL, mailto } from "../components/marketing/site";
 import { Button } from "../components/ui/button";
-
-const GAPS = [
-    {
-        title: "Behavioral blindspot",
-        text: "Traditional security tools check credentials and network traffic. When an AI agent makes an authorized API call that violates strategic intent, Zero Trust can't help. SURO monitors the why behind every action.",
-    },
-    {
-        title: "Regulatory drift",
-        text: "Static policies can't keep pace with generative evolution. When models drift, compliance breaks, and organizations are exposed to litigation and EU AI Act penalties.",
-    },
-    {
-        title: "Behavioral anomaly",
-        text: "Real-time scoring of agent actions against intent.",
-    },
-    {
-        title: "Ecosystem vision",
-        text: "Cross-cloud oversight of non-human identity sprawl.",
-    },
-];
 
 const CAPABILITIES = [
     { title: "Behavioral oversight", text: "Intent scoring for autonomous agent actions." },
@@ -33,12 +16,6 @@ const CAPABILITIES = [
     { title: "Audit persistence", text: "A compliance data lake across the whole ecosystem." },
     { title: "Governance gateway", text: "Every packet analyzed for PII, malicious intent and policy violations in under 180ms." },
     { title: "Proactive detection", text: "Finds unauthorized API calls and the Shadow AI that firewalls ignore." },
-];
-
-const STEPS = [
-    { title: "Intercept", text: "Real-time capture of all AI traffic." },
-    { title: "Enforce", text: "Instant policy check and sanitization." },
-    { title: "Explain", text: "Everything logged with human reasoning." },
 ];
 
 const MILESTONES = [
@@ -136,17 +113,7 @@ export function AboutPage() {
                 </Button>
             </PageHero>
 
-            <Section>
-                <SectionHeading eyebrow="The problem" title="The intelligence deficit." quiet="Four things today's tools can't see." />
-                <div className="mt-14 grid gap-5 md:mt-[4.5rem] md:grid-cols-2 lg:grid-cols-[1.4fr_1fr]">
-                    {GAPS.map((gap) => (
-                        <article key={gap.title} className="rounded-[1.25rem] glass p-7 md:p-9">
-                            <h3>{gap.title}</h3>
-                            <p className="mt-3 max-w-[34rem] text-[0.9375rem] text-muted-foreground">{gap.text}</p>
-                        </article>
-                    ))}
-                </div>
-            </Section>
+            <ProblemStatements />
 
             <Section tone="raised">
                 <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
@@ -172,23 +139,7 @@ export function AboutPage() {
                 </div>
             </Section>
 
-            <Section>
-                <div className="flex flex-wrap items-end justify-between gap-8">
-                    <SectionHeading eyebrow="How it works" title="From policy to production," quiet="with no model call unverified." />
-                    <Link to="/standards" className={textLinkClass}>
-                        Read the protocol specs <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
-                </div>
-                <ol className="mt-14 grid gap-10 md:mt-[4.5rem] md:grid-cols-3 md:gap-12">
-                    {STEPS.map((step, index) => (
-                        <li key={step.title} className="border-t border-border pt-7">
-                            <p className="mb-4 font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</p>
-                            <h3>{step.title}</h3>
-                            <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">{step.text}</p>
-                        </li>
-                    ))}
-                </ol>
-            </Section>
+            <PromptJourney />
 
             <Section tone="raised">
                 <SectionHeading eyebrow="Timeline" title="How SURO" quiet="got here." />
@@ -215,11 +166,14 @@ export function AboutPage() {
                             time where judgment matters.
                         </p>
                     </div>
-                    <dl className="grid grid-cols-2 rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
+                    <dl className="grid grid-cols-2 border-y border-white/[0.12]">
                         {PRINCIPLES.map((principle) => (
-                            <div key={principle.label} className="flex flex-col-reverse justify-end gap-2">
-                                <dt className="text-sm text-[#c3cedd]">{principle.label}</dt>
-                                <dd className="font-serif text-[clamp(2.5rem,5vw,4rem)] leading-none">{principle.value}</dd>
+                            <div
+                                key={principle.label}
+                                className="flex flex-col-reverse justify-end gap-4 py-10 first:border-r first:border-white/[0.12] first:pr-6 last:pl-6 md:first:pr-10 md:last:pl-10"
+                            >
+                                <dt className="text-[0.9375rem] text-muted-foreground">{principle.label}</dt>
+                                <dd className="font-serif text-[clamp(3.5rem,7vw,6rem)] leading-none tracking-tight">{principle.value}</dd>
                             </div>
                         ))}
                     </dl>
@@ -234,12 +188,12 @@ export function AboutPage() {
                             The founding team brings together expertise in AI safety, distributed systems and enterprise risk management.
                         </p>
                     </div>
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-x-12 md:grid-cols-2">
                         {TEAM.map((member) => (
-                            <article key={member.name} className="flex flex-col rounded-[1.25rem] glass p-7 md:p-8">
-                                <h3>{member.name}</h3>
-                                <p className="mt-1 text-sm text-ember">{member.role}</p>
-                                <p className="mb-5 mt-5 text-[0.9375rem] text-muted-foreground">{member.bio}</p>
+                            <article key={member.name} className="flex flex-col border-t border-white/[0.12] pt-8 pb-10 md:pb-0">
+                                <p className="font-mono text-xs uppercase tracking-[0.08em] text-ember">{member.role}</p>
+                                <h3 className="mt-4 text-[clamp(1.75rem,2.6vw,2.25rem)] leading-tight">{member.name}</h3>
+                                <p className="mb-5 mt-4 text-[0.9375rem] text-muted-foreground">{member.bio}</p>
                                 <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className={`${textLinkClass} mt-auto`}>
                                     LinkedIn <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
                                 </a>
