@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <style>.s{stroke:#1A1D22}@media (prefers-color-scheme:dark){.s{stroke:#F2EEE6}}</style>
+  <circle class="s" cx="60" cy="60" r="52" fill="none" stroke-width="6"/>
+  <line class="s" x1="11" y1="76.6" x2="109" y2="76.6" stroke-width="6"/>
+  <circle cx="72.5" cy="66" r="8.3" fill="#E07A45"/>
+</svg>

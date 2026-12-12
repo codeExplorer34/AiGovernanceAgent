@@ -48,8 +48,8 @@ export function Navbar() {
                 )}
             >
                 <div className="glass mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 rounded-full pl-6 pr-2.5">
-                    <Link to="/" aria-label="SURO home">
-                        <Logo />
+                    <Link to="/" aria-label="SURO home" className="-ml-2 rounded-full p-1.5">
+                        <Logo markOnly size={34} />
                     </Link>
 
                     <div className="hidden items-center gap-8 text-[0.9375rem] lg:flex">

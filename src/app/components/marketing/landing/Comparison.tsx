@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
-import { Logo } from "../Logo";
+import { LogoMark } from "../Logo";
 import { Section, SectionHeading } from "../Section";
 
 /** Each row pairs today's problem with what SURO does about it */
@@ -22,7 +22,7 @@ export function Comparison() {
                     <span className="text-subtle">Governance today</span>
                     <span />
                     <span className="flex items-center gap-2 text-ember-soft">
-                        <Logo markOnly />
+                        <LogoMark size={20} className="text-foreground" />
                         With SURO
                     </span>
                 </div>
