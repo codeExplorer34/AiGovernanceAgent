@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Cpu, Globe, Key, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageShell } from "../components/marketing/PageShell";
 import { PageHero } from "../components/marketing/PageHero";
 import { Section, SectionHeading } from "../components/marketing/Section";
@@ -7,25 +7,21 @@ import { mailto } from "../components/marketing/site";
 
 const SECURITY_PILLARS = [
     {
-        icon: Key,
         title: "Encryption at rest",
         text: "All interaction logs and behavioral metadata are encrypted using AES-256, with customer-managed keys (CMK) available on Enterprise tiers.",
         specs: ["AES-256", "FIPS 140-2", "CMK support"],
     },
     {
-        icon: Cpu,
         title: "Zero-training guarantee",
         text: "SURO never uses your interaction data to train our models or any third-party models. Your corporate intelligence stays yours.",
         specs: ["No model training", "Prompt isolation", "Data TTL"],
     },
     {
-        icon: Globe,
         title: "Sovereign deployment",
         text: "Deploy SURO in your own VPC on AWS or Azure, or keep data within the EU, US or APAC to satisfy residency requirements.",
         specs: ["Regional pinning", "VPC native", "Audit logs"],
     },
     {
-        icon: ShieldCheck,
         title: "Continuous compliance",
         text: "The engine maps every AI interaction to NIST AI RMF and EU AI Act requirements in real time, leaving an immutable audit trail for regulators.",
         specs: ["NIST aligned", "EU AI Act ready", "SOC 2 Type II"],
@@ -53,18 +49,33 @@ export function TrustCenterPage() {
             />
 
             <Section>
-                <div className="grid gap-5 md:grid-cols-2">
-                    {SECURITY_PILLARS.map(({ icon: Icon, title, text, specs }) => (
-                        <article key={title} className="flex flex-col rounded-[1.25rem] glass p-7 md:p-9">
-                            <Icon className="size-[1.375rem] text-ember" strokeWidth={1.5} aria-hidden="true" />
-                            <h2 className="mt-10 text-[1.75rem]">{title}</h2>
-                            <p className="mb-8 mt-3 text-[0.9375rem] text-muted-foreground">{text}</p>
-                            <p className="mt-auto border-t border-border pt-5 font-mono text-xs text-muted-foreground">
-                                {specs.join(" · ")}
-                            </p>
-                        </article>
+                <SectionHeading eyebrow="Our promises" title="Your data, your keys, your region." quiet="Four promises, and what backs each one." />
+                <ol className="mt-14 border-b border-white/[0.12] md:mt-[4.5rem]">
+                    {SECURITY_PILLARS.map(({ title, text, specs }, index) => (
+                        <li
+                            key={title}
+                            className="grid gap-x-16 gap-y-5 border-t border-white/[0.12] py-10 md:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+                        >
+                            <div className="flex items-baseline gap-5">
+                                <span className="font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</span>
+                                <h2 className="text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08]">{title}</h2>
+                            </div>
+                            <div>
+                                <p className="max-w-[34rem] text-[1.0625rem] text-muted-foreground">{text}</p>
+                                <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${title} specifics`}>
+                                    {specs.map((spec) => (
+                                        <li
+                                            key={spec}
+                                            className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs text-[#dfe5ec]"
+                                        >
+                                            {spec}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </li>
                     ))}
-                </div>
+                </ol>
             </Section>
 
             <Section tone="raised">
