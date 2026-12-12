@@ -15,6 +15,7 @@ const PricingPage = lazy(() => import("./pages/PricingPage").then(m => ({ defaul
 import { PageLoader } from "./components/ui/PageLoader";
 import { SmoothScrollProvider } from "./components/ui/SmoothScrollProvider";
 import { ScrollToTop } from "./components/ui/ScrollToTop";
+import { IntroLoader } from "./components/ui/IntroLoader";
 import { Analytics } from "@vercel/analytics/react";
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </SmoothScrollProvider>
+      <IntroLoader />
       <Analytics />
     </Router>
   );

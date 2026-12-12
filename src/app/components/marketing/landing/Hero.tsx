@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useMotion } from "../../../hooks/useMotion";
+import { afterIntro } from "../../../lib/intro";
 import { Button } from "../../ui/button";
 import { Container, Eyebrow } from "../Section";
 
@@ -15,10 +16,13 @@ export function Hero() {
         if (!title) return;
 
         const split = SplitText.create(title, { type: "words,chars,lines", mask: "lines", linesClass: "split-line", deepSlice: true });
-        gsap.timeline({ defaults: { ease: "power4.out" } })
+        // On a first visit the entrance waits until the loading screen starts revealing the page
+        const entrance = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
+        entrance
             .from("[data-photo]", { scale: 1.18, duration: 2.6, ease: "power3.out" }, 0)
             .from(split.chars, { yPercent: 115, duration: 1.3, stagger: 0.02 }, 0.2)
             .from("[data-intro]", { autoAlpha: 0, y: 28, duration: 1.1, stagger: 0.12 }, 0.75);
+        const cancelEntrance = afterIntro(() => entrance.play());
 
         gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: scene, start: "top top", end: "bottom top", scrub: true } })
             .to("[data-camera]", { yPercent: 18, scale: 1.08 }, 0)
@@ -33,7 +37,10 @@ export function Hero() {
             moveY((event.clientY / window.innerHeight - 0.5) * -16);
         };
         scene.addEventListener("pointermove", handlePointer);
-        return () => scene.removeEventListener("pointermove", handlePointer);
+        return () => {
+            cancelEntrance();
+            scene.removeEventListener("pointermove", handlePointer);
+        };
     });
 
     return (
