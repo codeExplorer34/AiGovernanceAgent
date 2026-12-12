@@ -193,3 +193,42 @@
     line-height: 1.5;
   }
 }
+
+/* Frosted glass panels, used for every card on the marketing site and dashboard */
+:root {
+  --glass-fill: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(18, 22, 29, 0.09);
+  --glass-shine: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 18px 44px rgba(18, 22, 29, 0.08);
+  --glass-dusk-fill: rgba(223, 232, 244, 0.75);
+  --glass-hot-fill: rgba(255, 240, 230, 0.8);
+  --glass-hot-edge: rgba(191, 79, 27, 0.4);
+}
+
+.dark {
+  --glass-fill: rgba(255, 255, 255, 0.055);
+  --glass-edge: rgba(255, 255, 255, 0.13);
+  --glass-shine: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --glass-dusk-fill: rgba(127, 166, 217, 0.09);
+  --glass-hot-fill: rgba(233, 138, 82, 0.09);
+  --glass-hot-edge: rgba(244, 183, 143, 0.5);
+}
+
+@utility glass {
+  background-color: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility glass-dusk {
+  background-color: var(--glass-dusk-fill);
+}
+
+@utility glass-hot {
+  background-color: var(--glass-hot-fill);
+  border-color: var(--glass-hot-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 0 60px rgba(233, 138, 82, 0.18), var(--glass-shadow);
+}

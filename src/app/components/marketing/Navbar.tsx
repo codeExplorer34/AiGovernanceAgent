@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { useScrollControls, useScrollState } from "../ui/SmoothScrollProvider";
-import { Container } from "./Section";
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./site";
 
@@ -44,12 +43,11 @@ export function Navbar() {
             <nav
                 aria-label="Main"
                 className={cn(
-                    "fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,border-color] duration-300 ease-out",
-                    isVisible ? "translate-y-0" : "-translate-y-full",
-                    atTop && !mobileOpen ? "border-transparent" : "border-border bg-background/90 backdrop-blur-md"
+                    "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-300 ease-out md:px-6 md:pt-5",
+                    isVisible ? "translate-y-0" : "-translate-y-[130%]"
                 )}
             >
-                <Container className="flex h-[4.5rem] items-center justify-between gap-6">
+                <div className="glass mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 rounded-full pl-6 pr-2.5">
                     <Link to="/" aria-label="SURO home">
                         <Logo />
                     </Link>
@@ -75,8 +73,7 @@ export function Navbar() {
                         <Button
                             asChild
                             size="pill"
-                            variant="outline"
-                            className="hidden border-white/35 hover:bg-white/10 sm:inline-flex"
+                            className="hidden sm:inline-flex"
                         >
                             <Link to="/dashboard">View demo</Link>
                         </Button>
@@ -90,10 +87,10 @@ export function Navbar() {
                             {mobileOpen ? <X className="size-5" strokeWidth={1.5} /> : <Menu className="size-5" strokeWidth={1.5} />}
                         </button>
                     </div>
-                </Container>
+                </div>
                 <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-px h-px origin-left bg-ember"
+                    className="absolute inset-x-0 top-0 h-px origin-left bg-ember"
                     style={{ transform: `scaleX(${progress})` }}
                 />
             </nav>
@@ -105,7 +102,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed inset-0 top-[4.5rem] z-40 flex flex-col overflow-y-auto bg-background px-5 pb-8 pt-4 lg:hidden"
+                        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background px-5 pb-8 pt-24 lg:hidden"
                     >
                         {[...NAV_LINKS, { to: "/contact", label: "Contact" }].map((link) => (
                             <Link key={link.to} to={link.to} className="border-b border-border py-4 font-serif text-2xl">

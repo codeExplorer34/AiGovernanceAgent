@@ -123,7 +123,7 @@ export function AboutPage() {
                 title="Pioneering"
                 quiet="AI governance."
                 lead="SURO was founded to solve the enterprise AI governance crisis before it becomes a regulatory catastrophe. We build the control layer that stands between your AI tools and your liability."
-                image="/images/redesign/hero-dusk-horizon.jpg"
+                image="/images/redesign/dune-pair.jpg"
                 imagePosition="center 62%"
             >
                 <Button asChild size="pill">
@@ -131,7 +131,7 @@ export function AboutPage() {
                         Connect on LinkedIn
                     </a>
                 </Button>
-                <Button asChild size="pill" variant="outline" className="border-white/35 hover:bg-white/10">
+                <Button asChild size="pill" variant="ghost" className="glass hover:bg-white/10">
                     <a href={mailto("Whitepaper request")}>Request the whitepaper</a>
                 </Button>
             </PageHero>
@@ -140,7 +140,7 @@ export function AboutPage() {
                 <SectionHeading eyebrow="The problem" title="The intelligence deficit." quiet="Four things today's tools can't see." />
                 <div className="mt-14 grid gap-5 md:mt-[4.5rem] md:grid-cols-2 lg:grid-cols-[1.4fr_1fr]">
                     {GAPS.map((gap) => (
-                        <article key={gap.title} className="rounded-[1.25rem] border border-border bg-card p-7 md:p-9">
+                        <article key={gap.title} className="rounded-[1.25rem] glass p-7 md:p-9">
                             <h3>{gap.title}</h3>
                             <p className="mt-3 max-w-[34rem] text-[0.9375rem] text-muted-foreground">{gap.text}</p>
                         </article>
@@ -215,7 +215,7 @@ export function AboutPage() {
                             time where judgment matters.
                         </p>
                     </div>
-                    <dl className="grid grid-cols-2 rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                    <dl className="grid grid-cols-2 rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
                         {PRINCIPLES.map((principle) => (
                             <div key={principle.label} className="flex flex-col-reverse justify-end gap-2">
                                 <dt className="text-sm text-[#c3cedd]">{principle.label}</dt>
@@ -236,7 +236,7 @@ export function AboutPage() {
                     </div>
                     <div className="grid gap-5 md:grid-cols-2">
                         {TEAM.map((member) => (
-                            <article key={member.name} className="flex flex-col rounded-[1.25rem] border border-border bg-card p-7 md:p-8">
+                            <article key={member.name} className="flex flex-col rounded-[1.25rem] glass p-7 md:p-8">
                                 <h3>{member.name}</h3>
                                 <p className="mt-1 text-sm text-ember">{member.role}</p>
                                 <p className="mb-5 mt-5 text-[0.9375rem] text-muted-foreground">{member.bio}</p>

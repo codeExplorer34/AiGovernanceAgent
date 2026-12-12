@@ -26,7 +26,7 @@ export function Comparison() {
         <Section className="md:py-40">
             <SectionHeading eyebrow="Why SURO" align="center" title="Static policies fall short." quiet="Here's what changes." />
             <div className="mx-auto mt-14 grid max-w-[62.5rem] gap-5 md:mt-[4.5rem] md:grid-cols-2">
-                <div className="rounded-[1.25rem] border border-border p-7 md:p-10">
+                <div className="glass rounded-[1.25rem] p-7 md:p-10">
                     <h3 className="mb-7 font-sans text-xl font-medium tracking-normal text-muted-foreground">Governance today</h3>
                     <ul className="flex flex-col gap-[1.125rem] text-[0.9375rem] text-muted-foreground">
                         {TODAY.map((item) => (
@@ -37,7 +37,7 @@ export function Comparison() {
                         ))}
                     </ul>
                 </div>
-                <div className="rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                <div className="rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
                     <h3 className="mb-7 flex items-center gap-2.5 font-sans text-xl font-medium tracking-normal">
                         <Logo markOnly />
                         With SURO

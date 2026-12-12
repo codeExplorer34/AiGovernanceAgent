@@ -156,7 +156,7 @@ export function SandboxPage() {
             />
             <Container className="grid gap-5 pb-24 pt-2 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                 <div className="flex flex-col gap-5">
-                    <section className="flex-1 rounded-[1.25rem] border border-border bg-card p-6 md:p-7">
+                    <section className="flex-1 rounded-[1.25rem] glass p-6 md:p-7">
                         <h2 className="mb-3 font-sans text-[1.0625rem] font-medium tracking-normal">Policies</h2>
                         <div className="divide-y divide-border">
                             {policies.map((policy) => (
@@ -179,7 +179,7 @@ export function SandboxPage() {
                         </div>
                     </section>
 
-                    <dl className="flex justify-between gap-4 rounded-[1.25rem] border border-border bg-card p-6 md:p-7">
+                    <dl className="flex justify-between gap-4 rounded-[1.25rem] glass p-6 md:p-7">
                         {[
                             { label: "Last run", value: `${Math.round(stats.latency)} ms` },
                             { label: "Blocked", value: stats.blocks },
@@ -194,7 +194,7 @@ export function SandboxPage() {
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-5">
-                    <section className="flex min-h-[20rem] flex-1 flex-col rounded-[1.25rem] border border-border bg-card p-6 md:p-7">
+                    <section className="flex min-h-[20rem] flex-1 flex-col rounded-[1.25rem] glass p-6 md:p-7">
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                             <label htmlFor="sandbox-prompt" className="text-[1.0625rem]">
                                 Incoming request
@@ -218,7 +218,7 @@ export function SandboxPage() {
                     </section>
 
                     <div className="grid gap-5 md:grid-cols-2">
-                        <section className="flex h-64 min-w-0 flex-col rounded-[1.25rem] border border-border bg-surface p-6">
+                        <section className="flex h-64 min-w-0 flex-col rounded-[1.25rem] glass p-6">
                             <h2 className="mb-3 font-sans text-[0.9375rem] font-medium tracking-normal">Check log</h2>
                             <div ref={logRef} className="flex-1 space-y-1.5 overflow-y-auto font-mono text-xs leading-relaxed">
                                 {logs.length === 0 && <p className="text-subtle">Nothing has run yet</p>}

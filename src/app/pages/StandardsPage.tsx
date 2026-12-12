@@ -62,7 +62,7 @@ function CodeBlock({ file, code }: { file: string; code: string }) {
     };
 
     return (
-        <div className="overflow-hidden rounded-[1.25rem] border border-border bg-surface">
+        <div className="overflow-hidden rounded-[1.25rem] glass">
             <div className="flex items-center justify-between border-b border-border py-2 pl-6 pr-3">
                 <span className="font-mono text-xs text-muted-foreground">{file}</span>
                 <Button variant="ghost" size="sm" onClick={copyCode} className="text-muted-foreground">
@@ -109,7 +109,7 @@ export function StandardsPage() {
                         </section>
                     ))}
 
-                    <section id="enforcement-logic" className="scroll-mt-28 rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                    <section id="enforcement-logic" className="scroll-mt-28 rounded-[1.25rem] glass glass-dusk p-7 md:p-10">
                         <Eyebrow>Layers 4 to 7</Eyebrow>
                         <h2 className="text-[2rem]">Enforcement logic</h2>
                         <p className="mt-4 max-w-[38rem] text-[#c3cedd]">

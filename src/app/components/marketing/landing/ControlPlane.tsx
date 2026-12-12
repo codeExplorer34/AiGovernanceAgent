@@ -45,7 +45,7 @@ export function ControlPlane() {
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                     {CAPABILITIES.map(({ icon: Icon, title, text }) => (
-                        <div key={title} className="rounded-[1.25rem] border border-border bg-card p-7">
+                        <div key={title} className="rounded-[1.25rem] glass p-7">
                             <Icon className="size-[1.375rem] text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                             <h3 className="mt-6 font-sans text-[1.0625rem] font-medium tracking-normal">{title}</h3>
                             <p className="mt-2 text-sm text-muted-foreground">{text}</p>

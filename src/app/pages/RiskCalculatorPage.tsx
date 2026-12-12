@@ -82,12 +82,14 @@ export function RiskCalculatorPage() {
         <PageShell>
             <PageHero
                 eyebrow="Risk calculator"
+                image="/images/redesign/dune-arch.jpg"
+                imagePosition="center 58%"
                 title="Put a number on"
                 quiet="your AI exposure."
                 lead="Estimate the yearly liability of unmanaged LLM usage, and how much of it policy enforcement could take away."
             />
-            <Container className="grid items-start gap-5 pb-24 pt-4 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                <div className="space-y-11 rounded-[1.25rem] border border-border bg-card p-7 md:p-9">
+            <Container className="relative z-10 -mt-6 grid items-start gap-5 pb-24 md:-mt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+                <div className="space-y-11 rounded-[1.25rem] glass p-7 md:p-9">
                     <div>
                         <p id={industryLabelId} className="mb-4 text-[0.9375rem] text-muted-foreground">
                             Industry
@@ -131,7 +133,7 @@ export function RiskCalculatorPage() {
                     />
                 </div>
 
-                <div className="rounded-[1.25rem] border border-border bg-dusk-deep p-7 md:p-10">
+                <div className="glass glass-hot rounded-[1.25rem] p-7 md:p-10">
                     <p className="text-[0.9375rem] text-[#c3cedd]">Estimated exposure per year</p>
                     <p className="mt-2 font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-none tabular-nums" aria-live="polite">
                         {currency.format(totalRisk)}

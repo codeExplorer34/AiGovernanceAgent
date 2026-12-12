@@ -8,8 +8,8 @@ function TierCard({ tier }: { tier: PricingTier }) {
     return (
         <div
             className={cn(
-                "flex flex-col rounded-[1.25rem] border border-border p-7 md:p-9",
-                tier.highlight ? "bg-dusk-deep" : "bg-card"
+                "glass flex flex-col rounded-[1.25rem] p-7 md:p-9",
+                tier.highlight && "glass-hot"
             )}
         >
             <div className="flex items-center justify-between">

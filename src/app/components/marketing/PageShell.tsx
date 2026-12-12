@@ -10,8 +10,15 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
+            {/* Soft dusk and ember light behind the page, so glass panels have something to frost */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_55%_45%_at_12%_30%,rgb(47_102_168/0.16),transparent_70%),radial-gradient(ellipse_45%_40%_at_88%_75%,rgb(233_138_82/0.10),transparent_70%)]"
+            />
             <Navbar />
-            <main ref={mainRef}>{children}</main>
+            <main ref={mainRef} className="relative">
+                {children}
+            </main>
             <Footer />
         </div>
     );

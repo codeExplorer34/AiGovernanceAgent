@@ -8,7 +8,6 @@ import { LINKEDIN_URL } from "../components/marketing/site";
 import { Hero } from "../components/marketing/landing/Hero";
 import { WhyNow } from "../components/marketing/landing/WhyNow";
 import { GovernanceStack } from "../components/marketing/landing/GovernanceStack";
-import { VerbMarquee } from "../components/marketing/landing/VerbMarquee";
 import { Platform } from "../components/marketing/landing/Platform";
 import { AuditNarrative } from "../components/marketing/landing/AuditNarrative";
 import { ControlPlane } from "../components/marketing/landing/ControlPlane";
@@ -37,10 +36,27 @@ export function LandingPage() {
             <Platform />
             <AuditNarrative />
             <ControlPlane />
-            <VerbMarquee />
             <Comparison />
             <Personas />
-            <Section id="pricing" className="md:pt-40">
+            <Section
+                id="pricing"
+                className="md:py-40"
+                backdrop={
+                    <>
+                        <img
+                            src="/images/redesign/dune-lone.jpg"
+                            alt=""
+                            loading="lazy"
+                            data-parallax
+                            className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
+                        />
+                        <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-[linear-gradient(180deg,var(--background)_0%,rgb(10_13_19/0.35)_22%,rgb(10_13_19/0.45)_78%,var(--background)_100%)]"
+                        />
+                    </>
+                }
+            >
                 <SectionHeading eyebrow="Pricing" align="center" title="Start with a pilot." quiet="Scale to the enterprise." />
                 <div className="mt-14 md:mt-[4.5rem]">
                     <PricingTiers />
@@ -55,7 +71,7 @@ export function LandingPage() {
                 <Button asChild size="pill">
                     <Link to="/dashboard">View demo</Link>
                 </Button>
-                <Button asChild size="pill" variant="outline" className="border-white/35 hover:bg-white/10">
+                <Button asChild size="pill" variant="ghost" className="glass hover:bg-white/10">
                     <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                         Connect on LinkedIn
                     </a>

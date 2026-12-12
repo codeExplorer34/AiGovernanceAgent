@@ -56,7 +56,7 @@ export function AuditNarrative() {
                     </Button>
                 </div>
 
-                <figure ref={figureRef} data-no-reveal className="rounded-3xl border border-border bg-card/90 p-6 md:p-9">
+                <figure ref={figureRef} data-no-reveal className="rounded-3xl glass p-6 md:p-9">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="font-mono text-xs text-muted-foreground">EVT-48213 · 14:02:37</p>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-blocked/15 px-3 py-1 text-[0.8125rem] font-medium text-blocked-ink">

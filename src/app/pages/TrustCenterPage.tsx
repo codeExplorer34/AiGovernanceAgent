@@ -55,7 +55,7 @@ export function TrustCenterPage() {
             <Section>
                 <div className="grid gap-5 md:grid-cols-2">
                     {SECURITY_PILLARS.map(({ icon: Icon, title, text, specs }) => (
-                        <article key={title} className="flex flex-col rounded-[1.25rem] border border-border bg-card p-7 md:p-9">
+                        <article key={title} className="flex flex-col rounded-[1.25rem] glass p-7 md:p-9">
                             <Icon className="size-[1.375rem] text-ember" strokeWidth={1.5} aria-hidden="true" />
                             <h2 className="mt-10 text-[1.75rem]">{title}</h2>
                             <p className="mb-8 mt-3 text-[0.9375rem] text-muted-foreground">{text}</p>
