@@ -94,7 +94,21 @@ const textLinkClass =
 
 export function AboutPage() {
     return (
-        <PageShell>
+        <PageShell
+            closing={
+                <ClosingCta
+                    title="Let's build"
+                    quiet="something."
+                    text="I built SURO to explore what principled AI governance looks like when you actually implement it. If this resonates with the work you're doing, I'd love to connect."
+                >
+                    <Button asChild size="pill">
+                        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                            Connect on LinkedIn
+                        </a>
+                    </Button>
+                </ClosingCta>
+            }
+        >
             <PageHero
                 eyebrow="About SURO"
                 title="Pioneering"
@@ -255,17 +269,6 @@ export function AboutPage() {
                 </div>
             </Section>
 
-            <ClosingCta
-                title="Let's build"
-                quiet="something."
-                text="I built SURO to explore what principled AI governance looks like when you actually implement it. If this resonates with the work you're doing, I'd love to connect."
-            >
-                <Button asChild size="pill">
-                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                        Connect on LinkedIn
-                    </a>
-                </Button>
-            </ClosingCta>
         </PageShell>
     );
 }

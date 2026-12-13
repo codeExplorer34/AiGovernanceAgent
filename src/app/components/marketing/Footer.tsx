@@ -1,9 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { cn } from "../../lib/utils";
 import { Container } from "./Section";
 import { CONTACT_EMAIL, FOOTER_LINKS, GITHUB_URL, LINKEDIN_URL } from "./site";
 
-const linkClass = "rounded-sm text-muted-foreground transition-colors hover:text-foreground";
+const linkClass = "rounded-sm text-[#c3cbd6] transition-colors hover:text-foreground";
 
 const CONNECT_LINKS = [
     { href: LINKEDIN_URL, label: "LinkedIn" },
@@ -11,12 +12,35 @@ const CONNECT_LINKS = [
     { href: `mailto:${CONTACT_EMAIL}`, label: "Email" },
 ];
 
-export function Footer() {
+interface FooterProps {
+    /** Optional closing call to action, shown on the photo above the links */
+    closing?: React.ReactNode;
+}
+
+export function Footer({ closing }: FooterProps) {
     return (
-        <footer>
-            <Container className="pb-16">
+        <footer className="relative overflow-hidden">
+            <img
+                src="/images/redesign/hero-dusk-horizon.jpg"
+                alt=""
+                loading="lazy"
+                className={cn(
+                    "absolute inset-0 h-full w-full object-cover opacity-70",
+                    closing ? "object-[50%_72%]" : "object-[50%_60%]"
+                )}
+            />
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-background via-background/35 to-background/80"
+            />
+            {closing && (
+                <section aria-label="Get started" className="relative pt-28 md:pt-40">
+                    <Container>{closing}</Container>
+                </section>
+            )}
+            <Container className={closing ? "relative pb-16 pt-24 md:pt-32" : "relative pb-16 pt-48 md:pt-72"}>
                 <div className="flex flex-wrap justify-between gap-x-12 gap-y-10 border-t border-white/[0.12] pt-7 text-sm">
-                    <p className="text-muted-foreground">© 2026 SURO</p>
+                    <p className="text-[#c3cbd6]">© 2026 SURO</p>
                     <nav aria-label="Footer" className="flex flex-wrap gap-x-12 gap-y-8">
                         {FOOTER_LINKS.map((group) => (
                             <div key={group.title}>

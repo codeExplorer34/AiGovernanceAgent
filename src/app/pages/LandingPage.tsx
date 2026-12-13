@@ -29,7 +29,24 @@ export function LandingPage() {
     }, [hash, key, scrollTo]);
 
     return (
-        <PageShell>
+        <PageShell
+            closing={
+                <ClosingCta
+                    title="AI doesn't stop."
+                    quiet="Neither does oversight."
+                    text="From your first policy to every model call in the company, SURO keeps watch."
+                >
+                    <Button asChild size="pill">
+                        <Link to="/dashboard">Explore the live demo</Link>
+                    </Button>
+                    <Button asChild size="pill" variant="outline" className="border-white/30 bg-background/30 backdrop-blur-sm">
+                        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                            Connect on LinkedIn
+                        </a>
+                    </Button>
+                </ClosingCta>
+            }
+        >
             <Hero />
             <WhyNow />
             <GovernanceStack />
@@ -63,20 +80,6 @@ export function LandingPage() {
                 </div>
             </Section>
             <Faq />
-            <ClosingCta
-                title="AI doesn't stop."
-                quiet="Neither does oversight."
-                text="From your first policy to every model call in the company, SURO keeps watch."
-            >
-                <Button asChild size="pill">
-                    <Link to="/dashboard">View demo</Link>
-                </Button>
-                <Button asChild size="pill" variant="ghost" className="glass hover:bg-white/10">
-                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                        Connect on LinkedIn
-                    </a>
-                </Button>
-            </ClosingCta>
         </PageShell>
     );
 }

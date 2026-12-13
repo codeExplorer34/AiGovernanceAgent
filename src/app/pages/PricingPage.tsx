@@ -10,7 +10,19 @@ import { Button } from "../components/ui/button";
 
 export function PricingPage() {
     return (
-        <PageShell>
+        <PageShell
+            closing={
+                <ClosingCta
+                    title="Need a custom"
+                    quiet="deployment architecture?"
+                    text="Tell me about your cloud, your regions and your regulators, and we can work out what fits."
+                >
+                    <Button asChild size="pill">
+                        <a href={mailto("Custom deployment request")}>Discuss requirements</a>
+                    </Button>
+                </ClosingCta>
+            }
+        >
             <PageHero
                 eyebrow="Pricing"
                 title="Simple architecture,"
@@ -24,15 +36,6 @@ export function PricingPage() {
                 <PricingTiers />
             </Container>
             <Faq />
-            <ClosingCta
-                title="Need a custom"
-                quiet="deployment architecture?"
-                text="Tell me about your cloud, your regions and your regulators, and we can work out what fits."
-            >
-                <Button asChild size="pill">
-                    <a href={mailto("Custom deployment request")}>Discuss requirements</a>
-                </Button>
-            </ClosingCta>
         </PageShell>
     );
 }

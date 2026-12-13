@@ -4,7 +4,13 @@ import { Footer } from "./Footer";
 import { usePageMotion } from "./usePageMotion";
 
 /** Navbar, page body and footer, shared by every marketing page. */
-export function PageShell({ children }: { children: React.ReactNode }) {
+interface PageShellProps {
+    children: React.ReactNode;
+    /** Closing call to action rendered on the footer photo, usually a ClosingCta */
+    closing?: React.ReactNode;
+}
+
+export function PageShell({ children, closing }: PageShellProps) {
     const mainRef = useRef<HTMLElement>(null);
     usePageMotion(mainRef);
 
@@ -19,7 +25,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
             <main ref={mainRef} className="relative">
                 {children}
             </main>
-            <Footer />
+            <Footer closing={closing} />
         </div>
     );
 }
