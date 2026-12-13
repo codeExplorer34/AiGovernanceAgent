@@ -46,7 +46,7 @@ export function TrustCenterPage() {
                 title="Security at"
                 quiet="machine speed."
                 lead="Governance needs more than rules. SURO is built so your organization can work with LLMs while keeping full control of its data."
-                image="/images/redesign/dusk-valley-card.jpg"
+                image="dusk-valley-card"
                 imagePosition="center 45%"
             />
 

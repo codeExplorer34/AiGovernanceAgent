@@ -17,7 +17,13 @@ export const NAV_LINKS: readonly SiteLink[] = [
     { to: "/sandbox", label: "Sandbox" },
     { to: "/calculator", label: "Calculator" },
     { to: "/pricing", label: "Pricing" },
-    { to: "/about", label: "About" },
+];
+
+/** Grouped under "Company" in the navbar: the pages a compliance buyer checks before a call */
+export const COMPANY_LINKS: readonly (SiteLink & { text: string })[] = [
+    { to: "/trust", label: "Trust Center", text: "How your data is handled" },
+    { to: "/standards", label: "Standards", text: "How policies are written and logged" },
+    { to: "/about", label: "About", text: "Where the MVP stands, and who builds it" },
 ];
 
 export const FOOTER_LINKS: readonly { title: string; links: readonly SiteLink[] }[] = [

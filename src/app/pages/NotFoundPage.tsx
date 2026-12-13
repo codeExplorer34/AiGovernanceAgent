@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button";
 import { Container } from "../components/marketing/Section";
 import { PageShell } from "../components/marketing/PageShell";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { photo } from "../lib/photos";
 
 const POPULAR = [
     { to: "/dashboard", path: "/dashboard", label: "Live demo" },
@@ -24,7 +25,7 @@ export function NotFoundPage() {
         <PageShell>
             <section className="relative flex min-h-svh items-end overflow-hidden pb-20 pt-40 md:pb-28">
                 <img
-                    src="/images/redesign/dune-lone.jpg"
+                    {...photo("dune-lone")}
                     alt=""
                     className="absolute inset-0 h-full w-full object-cover object-[50%_60%] opacity-80"
                 />

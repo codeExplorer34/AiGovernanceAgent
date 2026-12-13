@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { Container } from "./Section";
 import { CONTACT_EMAIL, FOOTER_LINKS, GITHUB_URL, LINKEDIN_URL } from "./site";
+import { photo } from "../../lib/photos";
 
-const linkClass = "rounded-sm text-[#c3cbd6] transition-colors hover:text-foreground";
+const linkClass = "link-draw text-[#c3cbd6] transition-colors hover:text-foreground";
 
 const CONNECT_LINKS = [
     { href: LINKEDIN_URL, label: "LinkedIn" },
@@ -21,7 +22,7 @@ export function Footer({ closing }: FooterProps) {
     return (
         <footer className="relative overflow-hidden">
             <img
-                src="/images/redesign/hero-dusk-horizon.jpg"
+                {...photo("hero-dusk-horizon")}
                 alt=""
                 loading="lazy"
                 className={cn(

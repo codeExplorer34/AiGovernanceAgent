@@ -85,9 +85,12 @@ select:focus-visible {
 }
 
 /* Responsive image handling */
-img {
-    max-width: 100%;
-    height: auto;
+/* In the base layer, so utilities such as h-full win: full-bleed photos must fill their frame */
+@layer base {
+    img {
+        max-width: 100%;
+        height: auto;
+    }
 }
 
 /* Print styles */
@@ -256,5 +259,29 @@ img {
     to {
         opacity: 1;
         transform: none;
+    }
+}
+
+/* Links: an ember underline draws in from the left on hover and focus, and stays on the current page */
+.link-draw {
+    background-image: linear-gradient(var(--ember-soft), var(--ember-soft));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    padding-bottom: 3px;
+    transition:
+        background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.2s ease;
+}
+
+.link-draw:hover,
+.link-draw:focus-visible,
+.link-draw[aria-current="page"] {
+    background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link-draw {
+        transition: color 0.2s ease;
     }
 }

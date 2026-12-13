@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useMotion } from "../../../hooks/useMotion";
 import { Button } from "../../ui/button";
 import { Eyebrow, Section } from "../Section";
+import { photo } from "../../../lib/photos";
 
 const EVENT_DETAILS = [
     { label: "Team · App", value: "Customer Ops · Support copilot" },
@@ -34,7 +35,7 @@ export function AuditNarrative() {
             backdrop={
                 <>
                     <img
-                        src="/images/redesign/bento-canyon-dusk.jpg"
+                        {...photo("bento-canyon-dusk")}
                         alt=""
                         loading="lazy"
                         data-parallax

@@ -8,6 +8,7 @@ import { LINKEDIN_URL } from "../components/marketing/site";
 import { Hero } from "../components/marketing/landing/Hero";
 import { WhyNow } from "../components/marketing/landing/WhyNow";
 import { LiveDashboard } from "../components/marketing/landing/LiveDashboard";
+import { OneRequest } from "../components/marketing/landing/OneRequest";
 import { Platform } from "../components/marketing/landing/Platform";
 import { AuditNarrative } from "../components/marketing/landing/AuditNarrative";
 import { ControlPlane } from "../components/marketing/landing/ControlPlane";
@@ -17,6 +18,8 @@ import { Faq } from "../components/marketing/landing/Faq";
 import { useScrollControls } from "../components/ui/SmoothScrollProvider";
 import { Button } from "../components/ui/button";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { Magnetic } from "../components/ui/Magnetic";
+import { photo } from "../lib/photos";
 
 export function LandingPage() {
     usePageMeta({ description: "SURO watches every model call, enforces policy as code, and writes the audit narrative your regulator will ask for." });
@@ -38,9 +41,11 @@ export function LandingPage() {
                     quiet="Neither does oversight."
                     text="From your first policy to every model call in the company, SURO keeps watch."
                 >
-                    <Button asChild size="pill">
-                        <Link to="/dashboard">Explore the live demo</Link>
-                    </Button>
+                    <Magnetic>
+                        <Button asChild size="pill">
+                            <Link to="/dashboard">Explore the live demo</Link>
+                        </Button>
+                    </Magnetic>
                     <Button asChild size="pill" variant="outline" className="border-white/30 bg-background/30 backdrop-blur-sm">
                         <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                             Connect on LinkedIn
@@ -51,6 +56,7 @@ export function LandingPage() {
         >
             <Hero />
             <WhyNow />
+            <OneRequest />
             <LiveDashboard />
             <Platform />
             <AuditNarrative />
@@ -63,7 +69,7 @@ export function LandingPage() {
                 backdrop={
                     <>
                         <img
-                            src="/images/redesign/dune-lone.jpg"
+                            {...photo("dune-lone")}
                             alt=""
                             loading="lazy"
                             data-parallax

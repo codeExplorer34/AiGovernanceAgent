@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { useMotion } from "../../hooks/useMotion";
 import { cn } from "../../lib/utils";
+import { photo, type PhotoName } from "../../lib/photos";
 import LightRays from "../ui/LightRays";
 import { Container, Eyebrow } from "./Section";
 import { ShaderBackdrop } from "./ShaderBackdrop";
@@ -11,7 +12,7 @@ interface PageHeroProps {
     quiet: string;
     lead: string;
     /** Background photo. Leave out for tool pages, where the tool should start sooner */
-    image?: string;
+    image?: PhotoName;
     imagePosition?: string;
     /** Shorter photo hero, for tool pages where the tool should start sooner */
     compact?: boolean;
@@ -45,7 +46,8 @@ export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "
             {image && (
                 <>
                     <img
-                        src={image}
+                        {...photo(image)}
+                        {...{ fetchpriority: "high" }}
                         alt=""
                         data-parallax
                         className="absolute inset-0 h-full w-full object-cover"

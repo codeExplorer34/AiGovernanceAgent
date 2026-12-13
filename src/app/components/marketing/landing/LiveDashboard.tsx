@@ -66,7 +66,7 @@ export function LiveDashboard() {
     ];
 
     return (
-        <Section className="md:py-36">
+        <Section className="overflow-x-clip md:py-36">
             <div ref={sectionRef}>
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <div>

@@ -198,7 +198,7 @@ export function RiskCalculatorPage() {
             <PageHero
                 compact
                 eyebrow="Risk calculator"
-                image="/images/redesign/dune-arch.jpg"
+                image="dune-arch"
                 imagePosition="center 58%"
                 title="Put a number on"
                 quiet="your AI exposure."

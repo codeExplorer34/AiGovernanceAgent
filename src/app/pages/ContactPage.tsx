@@ -8,6 +8,7 @@ import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../components/marketing
 import { Button } from "../components/ui/button";
 import { ContactForm } from "../components/marketing/contact/ContactForm";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { photo } from "../lib/photos";
 
 const COPIED_MESSAGE_MS = 2000;
 
@@ -46,7 +47,7 @@ export function ContactPage() {
                 title="Let's build"
                 quiet="together."
                 lead="I'm Suhayb, a builder focused on AI governance, safety and infrastructure. SURO is my exploration of what responsible AI adoption looks like in practice."
-                image="/images/redesign/hero-dusk-horizon.jpg"
+                image="hero-dusk-horizon"
                 imagePosition="center 62%"
             >
                 <Button asChild size="pill">
@@ -64,7 +65,7 @@ export function ContactPage() {
                 backdrop={
                     <>
                         <img
-                            src="/images/redesign/dune-arch.jpg"
+                            {...photo("dune-arch")}
                             alt=""
                             data-parallax
                             className="absolute inset-0 h-full w-full object-cover object-[50%_55%] opacity-60"

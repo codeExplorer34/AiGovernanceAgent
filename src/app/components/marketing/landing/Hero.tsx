@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { useMotion } from "../../../hooks/useMotion";
 import { afterIntro } from "../../../lib/intro";
 import { Button } from "../../ui/button";
+import { Magnetic } from "../../ui/Magnetic";
 import { Container, Eyebrow } from "../Section";
+import { photo } from "../../../lib/photos";
 
-const HERO_IMAGE = "/images/redesign/hero-dusk-horizon.jpg";
+const HERO_IMAGE = photo("hero-dusk-horizon");
 
 /** Opening scene: a full-bleed dusk photo with the headline set low, drifting as you scroll away. */
 export function Hero() {
@@ -47,7 +49,7 @@ export function Hero() {
         <header ref={sceneRef} className="relative flex min-h-[44rem] flex-col overflow-hidden md:h-svh md:min-h-[46rem]">
             <div data-camera className="absolute inset-0 will-change-transform">
                 <div data-pointer className="absolute -inset-6">
-                    <img data-photo src={HERO_IMAGE} alt="" className="h-full w-full object-cover object-[60%_62%]" />
+                    <img data-photo {...HERO_IMAGE} {...{ fetchpriority: "high" }} alt="" className="h-full w-full object-cover object-[60%_62%]" />
                 </div>
             </div>
             <div
@@ -68,9 +70,11 @@ export function Hero() {
                         for.
                     </p>
                     <div data-intro className="mt-10 flex flex-wrap gap-3">
-                        <Button asChild size="pill" className="h-12 px-7 text-base">
-                            <Link to="/dashboard">View demo</Link>
-                        </Button>
+                        <Magnetic>
+                            <Button asChild size="pill" className="h-12 px-7 text-base">
+                                <Link to="/dashboard">View demo</Link>
+                            </Button>
+                        </Magnetic>
                         <Button asChild size="pill" variant="ghost" className="glass h-12 px-7 text-base hover:bg-white/10">
                             <Link to="/sandbox">Try the Policy Playground</Link>
                         </Button>

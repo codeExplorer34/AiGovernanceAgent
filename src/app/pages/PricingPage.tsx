@@ -30,7 +30,7 @@ export function PricingPage() {
                 title="Simple architecture,"
                 quiet="enterprise scale."
                 lead="Choose the level of enforcement that fits your organization's risk appetite and regulatory landscape."
-                image="/images/redesign/dune-lone.jpg"
+                image="dune-lone"
                 imagePosition="center 45%"
                 compact
             />

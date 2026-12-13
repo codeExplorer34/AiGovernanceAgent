@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef } from "react";
+import { useMotion } from "../../../hooks/useMotion";
 import { ArrowRight } from "lucide-react";
 import { LogoMark } from "../Logo";
 import { Section, SectionHeading } from "../Section";
@@ -14,6 +15,18 @@ const CHANGES = [
 ];
 
 export function Comparison() {
+    const listRef = useRef<HTMLUListElement>(null);
+
+    // Each row arrives once at full strength, then the old way is struck out. Text never sits dimmed mid-scroll.
+    useMotion(listRef, ({ gsap }, list) => {
+        gsap.utils.toArray<HTMLElement>("li", list).forEach((row) => {
+            gsap.timeline({ scrollTrigger: { trigger: row, start: "top 88%", once: true } })
+                .from(row, { autoAlpha: 0, y: 24, duration: 0.6, ease: "power3.out" })
+                .from(row.querySelector("[data-strike]"), { scaleX: 0, duration: 0.5, ease: "power2.inOut" }, "-=0.2")
+                .from(row.querySelector("[data-arrow]"), { x: -8, autoAlpha: 0, duration: 0.4, ease: "power2.out" }, "<");
+        });
+    });
+
     return (
         <Section className="md:py-40">
             <SectionHeading eyebrow="Why SURO" align="center" title="Static policies fall short." quiet="Here's what changes." />
@@ -26,14 +39,23 @@ export function Comparison() {
                         With SURO
                     </span>
                 </div>
-                <ul>
+                <ul ref={listRef} data-no-reveal>
                     {CHANGES.map((change) => (
                         <li
                             key={change.today}
                             className="grid gap-2 border-b border-white/[0.07] px-6 py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] md:items-center md:gap-0 md:px-8"
                         >
-                            <span className="text-[0.9375rem] text-subtle line-through decoration-white/20">{change.today}</span>
-                            <ArrowRight className="hidden size-4 text-ember md:block" strokeWidth={1.5} aria-hidden="true" />
+                            <span className="relative w-fit text-[0.9375rem] text-[#8f99a8]">
+                                {change.today}
+                                <span
+                                    data-strike
+                                    aria-hidden="true"
+                                    className="absolute inset-x-0 top-1/2 h-px origin-left bg-white/35"
+                                />
+                            </span>
+                            <span data-arrow className="hidden md:block">
+                                <ArrowRight className="size-4 text-ember" strokeWidth={1.5} aria-hidden="true" />
+                            </span>
                             <span className="font-serif text-[1.375rem] leading-snug md:text-2xl">{change.suro}</span>
                         </li>
                     ))}

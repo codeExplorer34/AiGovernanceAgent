@@ -2,12 +2,13 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { useScrollControls, useScrollState } from "../ui/SmoothScrollProvider";
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./site";
+import { CompanyMenu } from "./CompanyMenu";
+import { MobileMenu } from "./MobileMenu";
 
 const SCROLL_THRESHOLD = 50;
 
@@ -36,7 +37,7 @@ export function Navbar() {
     }, [mobileOpen, setLocked]);
 
     const linkClass = ({ isActive }: { isActive: boolean }) =>
-        cn("transition-colors hover:text-foreground", isActive ? "text-foreground" : "text-[#d3dae3]");
+        cn("link-draw transition-colors hover:text-foreground", isActive ? "text-foreground" : "text-[#d3dae3]");
 
     return (
         <>
@@ -64,6 +65,7 @@ export function Navbar() {
                                 </NavLink>
                             )
                         )}
+                        <CompanyMenu />
                     </div>
 
                     <div className="flex items-center gap-5">
@@ -82,6 +84,7 @@ export function Navbar() {
                             className="flex size-11 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10 lg:hidden"
                             onClick={() => setMobileOpen((open) => !open)}
                             aria-expanded={mobileOpen}
+                            aria-controls="mobile-menu"
                             aria-label={mobileOpen ? "Close menu" : "Open menu"}
                         >
                             {mobileOpen ? <X className="size-5" strokeWidth={1.5} /> : <Menu className="size-5" strokeWidth={1.5} />}
@@ -95,26 +98,7 @@ export function Navbar() {
                 />
             </nav>
 
-            <AnimatePresence>
-                {mobileOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background px-5 pb-8 pt-24 lg:hidden"
-                    >
-                        {[...NAV_LINKS, { to: "/contact", label: "Contact" }].map((link) => (
-                            <Link key={link.to} to={link.to} className="border-b border-border py-4 font-serif text-2xl">
-                                {link.label}
-                            </Link>
-                        ))}
-                        <Button asChild size="pill" className="mt-8">
-                            <Link to="/dashboard">View demo</Link>
-                        </Button>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <MobileMenu open={mobileOpen} />
         </>
     );
 }

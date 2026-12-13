@@ -124,7 +124,7 @@ export function AboutPage() {
                 title="AI governance,"
                 quiet="built in the open."
                 lead="SURO is an MVP. The governance console, Policy Playground and risk calculator work today on sample data. The gateway that enforces policy on real model traffic is what we're building next."
-                image="/images/redesign/dune-pair.jpg"
+                image="dune-pair"
                 imagePosition="center 62%"
             >
                 <Button asChild size="pill">
