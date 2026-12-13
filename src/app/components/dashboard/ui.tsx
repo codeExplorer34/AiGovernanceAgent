@@ -199,7 +199,7 @@ export function PageHeader({ title, lead, stats, children }: PageHeaderProps) {
                 <p className="mt-2 text-sm text-muted-foreground">{lead}</p>
             </div>
             {stats && stats.length > 0 && (
-                <dl className="flex flex-wrap gap-8">
+                <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:w-auto sm:flex-wrap">
                     {stats.map((stat) => (
                         <div key={stat.label}>
                             <dt className="text-xs text-muted-foreground">{stat.label}</dt>

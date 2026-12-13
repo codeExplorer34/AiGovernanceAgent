@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, Moon, Search, Sun } from "lucide-react";
+import { Bell, ChevronDown, Moon, Search, Sun, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { LogoMark } from "../marketing/Logo";
@@ -26,9 +27,73 @@ interface HeaderProps {
     pendingCount: number;
     theme: DashboardTheme;
     onToggleTheme: () => void;
+    live: boolean;
+    onToggleLive: () => void;
+    onOpenPalette: () => void;
+    searchRef: React.RefObject<HTMLInputElement>;
+    mobileSearchOpen: boolean;
+    onMobileSearchChange: (open: boolean) => void;
 }
 
-export function Header({ currentView, onNavigate, searchQuery, onSearchChange, pendingCount, theme, onToggleTheme }: HeaderProps) {
+const ROUND_BUTTON =
+    "relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--d-line-strong)] bg-card outline-none transition-colors hover:bg-[var(--d-surface)] focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]";
+
+/** Below 768px the search field becomes a full-width sheet that drops from the top */
+function MobileSearch({ open, onOpenChange, value, onChange }: { open: boolean; onOpenChange: (open: boolean) => void; value: string; onChange: (q: string) => void }) {
+    const [draft, setDraft] = useState(value);
+    return (
+        <DialogPrimitive.Root
+            open={open}
+            onOpenChange={(next) => {
+                if (next) setDraft(value);
+                onOpenChange(next);
+            }}
+        >
+            <DialogPrimitive.Trigger aria-label="Search events or policies" className={cn(ROUND_BUTTON, "md:hidden")}>
+                <Search className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            </DialogPrimitive.Trigger>
+            <DialogPrimitive.Portal>
+                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+                <DialogPrimitive.Content
+                    aria-describedby={undefined}
+                    className="fixed inset-x-0 top-0 z-50 border-b border-[var(--d-line-strong)] bg-card px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)] data-[state=open]:animate-in data-[state=open]:slide-in-from-top motion-reduce:animate-none"
+                >
+                    <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
+                    <form
+                        role="search"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            onChange(draft.trim());
+                            onOpenChange(false);
+                        }}
+                        className="flex items-center gap-2"
+                    >
+                        <label className="flex h-12 flex-1 items-center gap-2 rounded-full border border-[var(--d-line-strong)] bg-background pl-4 pr-3 focus-within:ring-2 focus-within:ring-[var(--d-focus)]">
+                            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            <input
+                                autoFocus
+                                type="search"
+                                enterKeyHint="search"
+                                value={draft}
+                                onChange={(event) => setDraft(event.target.value)}
+                                placeholder="Events, teams, models or policies"
+                                aria-label="Search events, teams or policies"
+                                className="suro-bare-input min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                            />
+                        </label>
+                        <DialogPrimitive.Close aria-label="Close search" className={ROUND_BUTTON}>
+                            <X className="size-[18px]" aria-hidden="true" />
+                        </DialogPrimitive.Close>
+                    </form>
+                    <p className="mt-2.5 px-1 text-xs text-muted-foreground">Press search to see matching AI activity.</p>
+                </DialogPrimitive.Content>
+            </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
+    );
+}
+
+export function Header(props: HeaderProps) {
+    const { currentView, onNavigate, searchQuery, onSearchChange, pendingCount, theme, onToggleTheme, live, onToggleLive, onOpenPalette, searchRef, mobileSearchOpen, onMobileSearchChange } = props;
     const nextTheme = theme === "dark" ? "light" : "dark";
     return (
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -67,14 +132,50 @@ export function Header({ currentView, onNavigate, searchQuery, onSearchChange, p
                 <label className="hidden h-11 w-[17.5rem] items-center gap-2 rounded-full border border-border bg-card pl-4 pr-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-[var(--d-focus)] md:flex">
                     <Search className="size-4 shrink-0" aria-hidden="true" />
                     <input
+                        ref={searchRef}
                         type="search"
                         value={searchQuery}
                         onChange={(event) => onSearchChange(event.target.value)}
                         placeholder="Search events or policies"
                         aria-label="Search events, teams or policies"
-                        className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+                        className="suro-bare-input min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
                     />
+                    <button
+                        type="button"
+                        onClick={onOpenPalette}
+                        aria-label="Open the command palette"
+                        title="Command palette (Ctrl K)"
+                        className="shrink-0 rounded-md border border-[var(--d-line-strong)] bg-[var(--d-surface)] px-1.5 py-0.5 font-mono text-[0.6875rem] text-[var(--d-text-2)] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
+                    >
+                        ⌘K
+                    </button>
                 </label>
+
+                <MobileSearch
+                    open={mobileSearchOpen}
+                    onOpenChange={onMobileSearchChange}
+                    value={searchQuery}
+                    onChange={(query) => {
+                        onSearchChange(query);
+                        // Only AI activity and the audit log filter by search, so results show there
+                        if (query && currentView !== "ai-activity" && currentView !== "audit-logs") onNavigate("ai-activity");
+                    }}
+                />
+
+                <button
+                    type="button"
+                    onClick={onToggleLive}
+                    aria-pressed={live}
+                    aria-label={live ? "Live events on. Pause them." : "Live events paused. Resume them."}
+                    title={live ? "Pause live events" : "Resume live events"}
+                    className={cn(ROUND_BUTTON, "w-auto gap-2 px-3.5 text-sm font-medium max-sm:w-11 max-sm:px-0")}
+                >
+                    <span className={cn("relative flex size-2.5")} aria-hidden="true">
+                        {live && <span className="absolute inset-0 animate-ping rounded-full bg-[#E98A52] opacity-60 motion-reduce:hidden" />}
+                        <span className={cn("relative size-2.5 rounded-full", live ? "bg-[#E98A52]" : "bg-muted-foreground")} />
+                    </span>
+                    <span className="max-sm:hidden">{live ? "Live" : "Paused"}</span>
+                </button>
 
                 <button
                     type="button"

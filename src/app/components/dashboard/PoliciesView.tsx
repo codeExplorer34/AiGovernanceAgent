@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import { useGovernance } from "../governance-context";
 import type { EnforcementMode, Policy } from "../types";
 import { EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH } from "./ui";
+import { EmptyState } from "./states";
 
 interface PoliciesViewProps {
     onViewEvents: () => void;
@@ -124,6 +125,13 @@ export function PoliciesView({ onViewEvents, onViewHistory }: PoliciesViewProps)
                                 </tr>
                             </thead>
                             <tbody>
+                                {sorted.length === 0 && (
+                                    <tr>
+                                        <td colSpan={5} className={TD}>
+                                            <EmptyState title="No policies yet" text="Policies you write or import will be listed here, with their enforcement mode and violations." />
+                                        </td>
+                                    </tr>
+                                )}
                                 {sorted.map((policy) => (
                                     <tr key={policy.policy_id} className={cn(policy.policy_id === selected?.policy_id && "bg-[var(--d-selected)]")}>
                                         <td className={TD}>

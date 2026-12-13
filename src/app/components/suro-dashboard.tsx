@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Header, type ViewId } from "./dashboard/Header";
 import { OverviewView } from "./dashboard/OverviewView";
@@ -10,6 +10,8 @@ import { AuditView } from "./dashboard/AuditView";
 import { SettingsView } from "./dashboard/SettingsView";
 import { EventDrawer } from "./dashboard/EventDetail";
 import { SkipLink } from "./ui/SkipLink";
+import { CommandPalette, ShortcutsDialog, useDashboardShortcuts } from "./dashboard/CommandPalette";
+import { ErrorBanner, ViewSkeleton } from "./dashboard/states";
 import { GovernanceProvider, useGovernance } from "./governance-context";
 import type { AIEvent, DecisionType } from "./types";
 import type { DashboardTheme } from "./dashboard/useDashboardTheme";
@@ -70,12 +72,31 @@ function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
 }
 
 function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
-    const { events, shadowAI } = useGovernance();
+    const { events, shadowAI, status, retry, live, setLive } = useGovernance();
     const { view: slug } = useParams();
     const routerNavigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const currentView = viewFromSlug(slug) ?? "dashboard";
     const setCurrentView = (view: ViewId) => routerNavigate(viewPath(view));
-    const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+    // The open event lives in the address (?event=evt_2026_003), so it can be shared and survives a reload
+    const selectedEventId = searchParams.get("event");
+    const setSelectedEventId = useCallback(
+        (id: string | null) =>
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    if (id) next.set("event", id);
+                    else next.delete("event");
+                    return next;
+                },
+                { replace: id === null }
+            ),
+        [setSearchParams]
+    );
+    const [paletteOpen, setPaletteOpen] = useState(false);
+    const [helpOpen, setHelpOpen] = useState(false);
+    const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+    const searchRef = useRef<HTMLInputElement>(null);
     const [timeFilter, setTimeFilter] = useState<TimeFilter>("7days");
     const [searchQuery, setSearchQuery] = useState("");
     const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
@@ -85,6 +106,16 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
         document.title = `${VIEW_TITLES[currentView]} · SURO demo`;
     }, [currentView]);
 
+    useDashboardShortcuts({
+        onPalette: () => setPaletteOpen((open) => !open),
+        onHelp: () => setHelpOpen(true),
+        onSearch: () => {
+            if (searchRef.current && searchRef.current.offsetParent !== null) searchRef.current.focus();
+            else setMobileSearchOpen(true);
+        },
+        onGo: (view) => navigate(view),
+    });
+
     const selectedEvent = useMemo(() => events.find((e) => e.event_id === selectedEventId) ?? null, [events, selectedEventId]);
 
     const pendingCount =
@@ -93,7 +124,6 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
 
     const navigate = (view: ViewId) => {
         if (view === "ai-activity") setDecisionFilter("all");
-        setSelectedEventId(null);
         setCurrentView(view);
     };
 
@@ -105,7 +135,6 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
     };
 
     const viewPolicy = (policyId: string) => {
-        setSelectedEventId(null);
         setCurrentView("policy-enforcement");
         toast.info(`Showing policy ${policyId}`);
     };
@@ -127,6 +156,7 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                         onCloseEvent={() => setSelectedEventId(null)}
                         onViewPolicy={viewPolicy}
                         showInlineDetail={isWide}
+                        onClearSearch={() => setSearchQuery("")}
                     />
                 );
             case "policy-enforcement":
@@ -166,10 +196,29 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                     pendingCount={pendingCount}
                     theme={theme}
                     onToggleTheme={onToggleTheme}
+                    live={live}
+                    onToggleLive={() => setLive(!live)}
+                    onOpenPalette={() => setPaletteOpen(true)}
+                    searchRef={searchRef}
+                    mobileSearchOpen={mobileSearchOpen}
+                    onMobileSearchChange={setMobileSearchOpen}
                 />
-                <main id="main" tabIndex={-1} className="flex flex-col gap-5 outline-none">{renderView()}</main>
+                <main id="main" tabIndex={-1} aria-busy={status === "loading"} className="flex flex-col gap-5 outline-none">
+                    {status === "error" && <ErrorBanner onRetry={retry} />}
+                    {status === "ready" ? renderView() : <ViewSkeleton view={currentView} />}
+                </main>
             </div>
-            {showDrawer && selectedEvent && (
+            <CommandPalette
+                open={paletteOpen}
+                onOpenChange={setPaletteOpen}
+                onGo={navigate}
+                onOpenEvent={(event) => routerNavigate(`${viewPath("ai-activity")}?event=${encodeURIComponent(event.event_id)}`)}
+                onViewPolicy={viewPolicy}
+                onToggleTheme={onToggleTheme}
+                onHelp={() => setHelpOpen(true)}
+            />
+            <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+            {status === "ready" && showDrawer && selectedEvent && (
                 <EventDrawer event={selectedEvent} onClose={() => setSelectedEventId(null)} onViewPolicy={viewPolicy} />
             )}
         </div>

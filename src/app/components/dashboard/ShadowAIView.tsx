@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useGovernance } from "../governance-context";
 import type { ShadowAIDetection, ShadowAIStatus } from "../types";
 import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, initialsOf, nameOf, statusTone } from "./ui";
+import { EmptyState } from "./states";
 
 const DETECTION_SOURCES = [
     { title: "01 BROWSER", text: "The extension spots AI sites and what is pasted into them." },
@@ -119,6 +120,13 @@ export function ShadowAIView() {
                                 </tr>
                             </thead>
                             <tbody>
+                                {tools.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className={TD}>
+                                            <EmptyState title="No shadow AI found" text="Every AI tool seen on the network is approved. New ones will appear here as SURO finds them." />
+                                        </td>
+                                    </tr>
+                                )}
                                 {tools.map((tool) => (
                                     <tr key={tool.detection_id}>
                                         <td className={TD}>

@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, ReviewStatus } from "../types";
 import { Chip, EMBER_PANEL, PillButton, nameOf, statusTone } from "./ui";
+import { RelativeTime } from "./RelativeTime";
 
 interface EventDetailProps {
     event: AIEvent;
@@ -79,7 +80,7 @@ export function EventDetail({ event, onClose, onViewPolicy, className }: EventDe
             <div className={cn("p-[22px]", EMBER_PANEL)}>
                 <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-[0.8125rem] opacity-90">
-                        {event.event_id} · {format(new Date(event.timestamp), "MMM d, HH:mm")}
+                        {event.event_id} · <RelativeTime iso={event.timestamp} />
                     </span>
                     <button
                         type="button"

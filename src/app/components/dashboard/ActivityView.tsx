@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import { format } from "date-fns";
 import { ArrowDownUp, Download } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
@@ -8,10 +7,11 @@ import type { AIEvent, RiskLevel } from "../types";
 import type { DecisionFilter, TimeFilter } from "../suro-dashboard";
 import { EventDetail } from "./EventDetail";
 import { Chip, DecisionChip, PageHeader, Panel, PanelHeader, PillButton, RiskChip, Segmented, TD, TH, nameOf } from "./ui";
+import { RelativeTime } from "./RelativeTime";
+import { DashSelect } from "./DashSelect";
+import { EmptyState } from "./states";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SELECT_CLASS =
-    "h-10 rounded-full border border-[var(--d-line-strong)] bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]";
 
 interface ActivityViewProps {
     searchQuery: string;
@@ -23,6 +23,7 @@ interface ActivityViewProps {
     onCloseEvent: () => void;
     onViewPolicy: (policyId: string) => void;
     showInlineDetail: boolean;
+    onClearSearch: () => void;
 }
 
 function matchesQuery(event: AIEvent, query: string): boolean {
@@ -34,8 +35,8 @@ function matchesQuery(event: AIEvent, query: string): boolean {
 }
 
 export function ActivityView(props: ActivityViewProps) {
-    const { searchQuery, timeFilter, decisionFilter, onDecisionFilterChange, selectedEvent, onEventClick, onCloseEvent, onViewPolicy, showInlineDetail } = props;
-    const { events } = useGovernance();
+    const { searchQuery, timeFilter, decisionFilter, onDecisionFilterChange, selectedEvent, onEventClick, onCloseEvent, onViewPolicy, showInlineDetail, onClearSearch } = props;
+    const { events, freshEventIds } = useGovernance();
     const [riskFilter, setRiskFilter] = useState<"all" | RiskLevel>("all");
     const [teamFilter, setTeamFilter] = useState("all");
     const [newestFirst, setNewestFirst] = useState(true);
@@ -93,18 +94,23 @@ export function ActivityView(props: ActivityViewProps) {
                 <Panel className="min-w-0 flex-[999_1_640px]">
                     <PanelHeader title="Events">
                         <div className="flex flex-wrap items-center gap-2">
-                            <select aria-label="Team" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className={SELECT_CLASS}>
-                                <option value="all">All teams</option>
-                                {teams.map((team) => (
-                                    <option key={team} value={team}>{team}</option>
-                                ))}
-                            </select>
-                            <select aria-label="Risk" value={riskFilter} onChange={(e) => setRiskFilter(e.target.value as "all" | RiskLevel)} className={SELECT_CLASS}>
-                                <option value="all">All risk levels</option>
-                                <option value="High">High risk</option>
-                                <option value="Medium">Medium risk</option>
-                                <option value="Low">Low risk</option>
-                            </select>
+                            <DashSelect
+                                label="Team"
+                                value={teamFilter}
+                                onChange={setTeamFilter}
+                                options={[{ value: "all", label: "All teams" }, ...teams.map((team) => ({ value: team, label: team }))]}
+                            />
+                            <DashSelect<"all" | RiskLevel>
+                                label="Risk"
+                                value={riskFilter}
+                                onChange={setRiskFilter}
+                                options={[
+                                    { value: "all", label: "All risk levels" },
+                                    { value: "High", label: "High risk" },
+                                    { value: "Medium", label: "Medium risk" },
+                                    { value: "Low", label: "Low risk" },
+                                ]}
+                            />
                             <PillButton variant="solid" onClick={exportCsv} disabled={rows.length === 0}>
                                 <Download aria-hidden="true" /> Export CSV
                             </PillButton>
@@ -130,14 +136,32 @@ export function ActivityView(props: ActivityViewProps) {
                             <tbody>
                                 {rows.length === 0 && (
                                     <tr>
-                                        <td colSpan={6} className={`${TD} py-10 text-center text-muted-foreground`}>No events match these filters.</td>
+                                        <td colSpan={6} className={TD}>
+                                            <EmptyState
+                                                title="No events match"
+                                                text={
+                                                    searchQuery
+                                                        ? `Nothing matches "${searchQuery}" with these filters. Try a team, app, model or event ID.`
+                                                        : "No requests fit this combination of team, risk and decision."
+                                                }
+                                                action={{
+                                                    label: "Clear filters",
+                                                    onClick: () => {
+                                                        setTeamFilter("all");
+                                                        setRiskFilter("all");
+                                                        onDecisionFilterChange("all");
+                                                        onClearSearch();
+                                                    },
+                                                }}
+                                            />
+                                        </td>
                                     </tr>
                                 )}
                                 {rows.map((event) => {
                                     const selected = selectedEvent?.event_id === event.event_id;
                                     return (
-                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-[var(--d-row-hover)]", selected && "bg-[var(--d-selected)]")}>
-                                            <td className={`${TD} font-mono text-[0.8125rem] text-[var(--d-text-2)]`}>{format(new Date(event.timestamp), "MMM d HH:mm")}</td>
+                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-[var(--d-row-hover)]", selected && "bg-[var(--d-selected)]", freshEventIds.has(event.event_id) && "suro-row-flash")}>
+                                            <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}><RelativeTime iso={event.timestamp} /></td>
                                             <td className={TD}>
                                                 <button
                                                     type="button"
@@ -170,7 +194,7 @@ export function ActivityView(props: ActivityViewProps) {
                         </table>
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                        Showing {rows.length} of {events.length} sample events
+                        Showing {rows.length} of {events.length} events
                     </p>
                 </Panel>
 

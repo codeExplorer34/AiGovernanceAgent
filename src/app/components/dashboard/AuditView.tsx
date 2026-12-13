@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { format } from "date-fns";
 import { Download, Search } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, AuditEventCategory, ControlAuditEntry } from "../types";
 import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, Segmented, TD, TH, statusTone, type Tone } from "./ui";
+import { RelativeTime } from "./RelativeTime";
+import { EmptyState } from "./states";
 
 const PAGE_SIZE = 8;
 type CategoryFilter = "all" | AuditEventCategory;
@@ -184,12 +185,24 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                             <tbody>
                                 {visible.length === 0 && (
                                     <tr>
-                                        <td colSpan={5} className={`${TD} py-10 text-center text-muted-foreground`}>No entries match.</td>
+                                        <td colSpan={5} className={TD}>
+                                            <EmptyState
+                                                title="No log entries match"
+                                                text="Every request and control change is in the log; none fit this search and category."
+                                                action={{
+                                                    label: "Show everything",
+                                                    onClick: () => {
+                                                        setCategory("all");
+                                                        setSearch("");
+                                                    },
+                                                }}
+                                            />
+                                        </td>
                                     </tr>
                                 )}
                                 {visible.map((row) => (
                                     <tr key={row.id} className={cn(row.event && "cursor-pointer hover:bg-[var(--d-row-hover)]")} onClick={row.event ? () => onEventClick(row.event as AIEvent) : undefined}>
-                                        <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}>{format(new Date(row.timestamp), "MMM d, HH:mm")}</td>
+                                        <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}><RelativeTime iso={row.timestamp} /></td>
                                         <td className={TD}><Chip tone={CATEGORY_TONE[row.category]}>{row.category}</Chip></td>
                                         <td className={TD}>
                                             {row.event ? (

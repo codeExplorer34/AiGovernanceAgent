@@ -95,3 +95,25 @@ html.suro-light {
     var(--background);
   background-attachment: fixed;
 }
+
+/* B8: a new live event lands with a short ember wash that fades out */
+@keyframes suro-row-flash {
+  0% { background-color: rgba(233, 138, 82, 0.28); }
+  100% { background-color: transparent; }
+}
+.suro-row-flash > td {
+  animation: suro-row-flash 1.8s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .suro-row-flash > td {
+    animation: none;
+  }
+  .suro-row-flash > td:first-child {
+    box-shadow: inset 2px 0 0 #e98a52;
+  }
+}
+
+/* Inputs that sit inside a ringed field (search, command palette): the field shows focus, so the input doesn't */
+.suro-bare-input:focus-visible {
+  outline: none;
+}

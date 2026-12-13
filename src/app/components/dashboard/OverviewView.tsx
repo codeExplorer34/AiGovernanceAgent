@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { format } from "date-fns";
-import { Download, Sparkles, ArrowUpRight, Send } from "lucide-react";
+import { Check, Download, Sparkles, ArrowUpRight, Send } from "lucide-react";
 import { toast } from "sonner";
-import { mockUsageTrends } from "../mock-data";
 import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, DecisionType, ShadowAIDetection } from "../types";
 import type { DecisionFilter, TimeFilter } from "../suro-dashboard";
 import type { ViewId } from "./Header";
 import { DailyVolume, OutcomeArcs } from "./OverviewCharts";
 import { Avatar, Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, nameOf, pct } from "./ui";
+import { RelativeTime } from "./RelativeTime";
+import { EmptyState } from "./states";
 
 // Week-on-week changes for the sample period; the sample data carries only the total's change
 const CHANGE = { flagged: 15.3, blocked: -5.4 } as const;
@@ -46,7 +47,7 @@ interface ReviewsProps {
 }
 
 function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps) {
-    const { reviewFlaggedEvent, updateShadowAIStatus } = useGovernance();
+    const { reviewFlaggedEvent, updateShadowAIStatus, freshEventIds } = useGovernance();
     const high = events.filter((e) => e.risk_level === "High").length + tools.filter((t) => t.risk_level === "High").length;
 
     const allow = (event: AIEvent) => {
@@ -67,7 +68,11 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
                 </button>
             </PanelHeader>
             {events.length + tools.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">Nothing is waiting. New flagged requests and tools will show up here.</p>
+                <EmptyState
+                    icon={<Check className="size-5" aria-hidden="true" />}
+                    title="All caught up"
+                    text="Nothing is waiting. New flagged requests and tools will show up here."
+                />
             ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] border-separate border-spacing-0">
@@ -82,7 +87,7 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
                         </thead>
                         <tbody>
                             {events.map((event) => (
-                                <tr key={event.event_id}>
+                                <tr key={event.event_id} className={freshEventIds.has(event.event_id) ? "suro-row-flash" : undefined}>
                                     <td className={TD}>
                                         <p className="font-medium">Flagged request</p>
                                         <Chip tone="flagged" className="mt-1 font-mono">{event.policy_triggered} · {event.event_id}</Chip>
@@ -96,7 +101,7 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
                                             <Avatar name={event.user ?? event.team} />
                                             <div>
                                                 <p>{event.user ? nameOf(event.user) : event.team}</p>
-                                                <p className="text-xs text-muted-foreground">{format(new Date(event.timestamp), "MMM d, HH:mm")}</p>
+                                                <p className="text-xs text-muted-foreground"><RelativeTime iso={event.timestamp} /></p>
                                             </div>
                                         </div>
                                     </td>
@@ -146,11 +151,11 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
 }
 
 export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onDrillDown, onNavigate, onSearch }: OverviewViewProps) {
-    const { metrics, events, shadowAI, settings } = useGovernance();
+    const { metrics, events, shadowAI, settings, usageTrends } = useGovernance();
     const [question, setQuestion] = useState("");
     const { total_requests: total, allowed_count: allowed, flagged_count: flagged, blocked_count: blocked } = metrics;
     const held = flagged + blocked;
-    const days = timeFilter === "today" ? mockUsageTrends.slice(-1) : mockUsageTrends;
+    const days = timeFilter === "today" ? usageTrends.slice(-1) : usageTrends;
     const periodLabel = PERIODS.find((p) => p.value === timeFilter)?.label ?? "Last 7 days";
 
     const pendingEvents = events.filter((e) => e.decision === "Flagged" && (e.review_status ?? "Pending") === "Pending");

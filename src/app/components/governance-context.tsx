@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useState, useMemo, useCallback, useEffect, useRef } from "react";
 import type {
   AIEvent,
   Policy,
@@ -16,8 +16,54 @@ import {
   mockShadowAI,
   mockControlAuditLogs,
   mockMetrics,
+  mockUsageTrends,
   defaultGovernanceSettings
 } from "./mock-data";
+import { anchorToNow, trendLabels } from "./dashboard/sampleTime";
+
+export type LoadStatus = "loading" | "ready" | "error";
+
+export interface DayVolume {
+  date: string;
+  allowed: number;
+  flagged: number;
+  blocked: number;
+}
+
+/** Simulated network latency, so loading states are seen as they would be against a real API */
+const LOAD_MS = 400;
+/** A new sample request arrives this often while live mode is on */
+const LIVE_INTERVAL_MS = 8000;
+/** Live events kept on top of the sample set, so a long session doesn't grow without end */
+const MAX_LIVE_EVENTS = 40;
+
+const SAMPLE_EVENTS = anchorToNow(mockEvents);
+
+/** `?demo=error` makes the first load fail, to show the error state and retry */
+const failFirstLoad = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "error";
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A fresh request modelled on one of the samples, stamped now and chained onto the log */
+function liveEventFrom(template: AIEvent, count: number, previous: AIEvent | undefined): AIEvent {
+  const timestamp = new Date().toISOString();
+  const event_id = `evt_live_${String(count).padStart(3, "0")}`;
+  const sequence_number = (previous?.sequence_number ?? 1000) + 1;
+  const previous_hash = previous?.integrity_hash ?? "0000000000000000";
+  return {
+    ...template,
+    event_id,
+    timestamp,
+    sequence_number,
+    previous_hash,
+    integrity_hash: computeIntegrityHash(JSON.stringify({ event_id, timestamp, sequence_number, previous_hash })),
+    review_status: template.decision === "Flagged" ? "Pending" : undefined,
+    reviewer: undefined,
+    reviewed_at: undefined,
+    reviewer_notes: undefined
+  };
+}
 
 interface GovernanceContextValue {
   events: AIEvent[];
@@ -31,6 +77,14 @@ interface GovernanceContextValue {
   updateShadowAIStatus: (detectionId: string, status: ShadowAIStatus, rationale?: string) => void;
   reviewFlaggedEvent: (eventId: string, reviewStatus: ReviewStatus, notes: string) => void;
   updateSettings: (nextSettings: GovernanceSettings) => { ok: boolean; warning?: string };
+  status: LoadStatus;
+  retry: () => void;
+  /** Requests per day for the last seven days, today last */
+  usageTrends: DayVolume[];
+  live: boolean;
+  setLive: (live: boolean) => void;
+  /** Events that arrived in this session, for a brief highlight */
+  freshEventIds: ReadonlySet<string>;
 }
 
 const GovernanceContext = createContext<GovernanceContextValue | null>(null);
@@ -64,10 +118,53 @@ export function downloadTextFile(filename: string, content: string, mimeType: st
 }
 
 export function GovernanceProvider({ children }: { children: React.ReactNode }) {
-  const [events, setEvents] = useState<AIEvent[]>(mockEvents);
-  const [policies, setPolicies] = useState<Policy[]>(mockPolicies);
-  const [shadowAI, setShadowAI] = useState<ShadowAIDetection[]>(mockShadowAI);
-  const [controlAuditLogs, setControlAuditLogs] = useState<ControlAuditEntry[]>(mockControlAuditLogs);
+  const [events, setEvents] = useState<AIEvent[]>(SAMPLE_EVENTS);
+  const [policies, setPolicies] = useState<Policy[]>(() => anchorToNow(mockPolicies));
+  const [shadowAI, setShadowAI] = useState<ShadowAIDetection[]>(() => anchorToNow(mockShadowAI));
+  const [controlAuditLogs, setControlAuditLogs] = useState<ControlAuditEntry[]>(() => anchorToNow(mockControlAuditLogs));
+  const [status, setStatus] = useState<LoadStatus>("loading");
+  const [attempt, setAttempt] = useState(0);
+  const [live, setLive] = useState(() => !prefersReducedMotion());
+  const [liveCount, setLiveCount] = useState(0);
+  const [liveTally, setLiveTally] = useState({ Allowed: 0, Flagged: 0, Blocked: 0 });
+  const [freshEventIds, setFreshEventIds] = useState<ReadonlySet<string>>(() => new Set());
+  const shouldFail = useRef(failFirstLoad());
+
+  // Stand-in for the API call: a short wait, then the data or an error
+  useEffect(() => {
+    setStatus("loading");
+    const timer = window.setTimeout(() => {
+      if (shouldFail.current) {
+        shouldFail.current = false;
+        setStatus("error");
+        return;
+      }
+      setStatus("ready");
+    }, LOAD_MS);
+    return () => window.clearTimeout(timer);
+  }, [attempt]);
+
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
+
+  // Live mode: one new sample request every few seconds while the data is on screen
+  useEffect(() => {
+    if (!live || status !== "ready") return;
+    const timer = window.setInterval(() => setLiveCount(count => count + 1), LIVE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [live, status]);
+
+  useEffect(() => {
+    if (liveCount === 0) return;
+    const template = SAMPLE_EVENTS[(liveCount - 1) % SAMPLE_EVENTS.length];
+    setEvents(prev => {
+      const next = liveEventFrom(template, liveCount, prev[0]);
+      const liveSoFar = prev.filter(e => e.event_id.startsWith("evt_live_"));
+      const trimmed = liveSoFar.length >= MAX_LIVE_EVENTS ? prev.filter(e => e.event_id !== liveSoFar[liveSoFar.length - 1].event_id) : prev;
+      return [next, ...trimmed];
+    });
+    setFreshEventIds(new Set([`evt_live_${String(liveCount).padStart(3, "0")}`]));
+    setLiveTally(tally => ({ ...tally, [template.decision]: tally[template.decision] + 1 }));
+  }, [liveCount]);
   const [settings, setSettings] = useState<GovernanceSettings>(defaultGovernanceSettings);
 
   const appendControlAudit = useCallback(
@@ -219,10 +316,25 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
     const unapprovedShadowCount = shadowAI.filter(s => s.status !== "Approved").length;
     return {
       ...mockMetrics,
+      total_requests: mockMetrics.total_requests + liveTally.Allowed + liveTally.Flagged + liveTally.Blocked,
+      allowed_count: mockMetrics.allowed_count + liveTally.Allowed,
+      flagged_count: mockMetrics.flagged_count + liveTally.Flagged,
+      blocked_count: mockMetrics.blocked_count + liveTally.Blocked,
       active_policies: activePoliciesCount,
       shadow_ai_incidents: unapprovedShadowCount
     };
-  }, [policies, shadowAI]);
+  }, [policies, shadowAI, liveTally]);
+
+  const usageTrends = useMemo<DayVolume[]>(() => {
+    const labels = trendLabels(mockUsageTrends.length);
+    const last = mockUsageTrends.length - 1;
+    return mockUsageTrends.map((day, index) => ({
+      date: labels[index],
+      allowed: day.allowed + (index === last ? liveTally.Allowed : 0),
+      flagged: day.flagged + (index === last ? liveTally.Flagged : 0),
+      blocked: day.blocked + (index === last ? liveTally.Blocked : 0)
+    }));
+  }, [liveTally]);
 
   const value = useMemo<GovernanceContextValue>(
     () => ({
@@ -236,9 +348,20 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
       updatePolicyMode,
       updateShadowAIStatus,
       reviewFlaggedEvent,
-      updateSettings
+      updateSettings,
+      status,
+      retry,
+      usageTrends,
+      live,
+      setLive,
+      freshEventIds
     }),
     [
+      status,
+      retry,
+      usageTrends,
+      live,
+      freshEventIds,
       events,
       policies,
       shadowAI,

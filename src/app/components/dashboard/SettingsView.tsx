@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { useGovernance } from "../governance-context";
 import type { GovernanceSettings, RiskLevel } from "../types";
 import { EmberPanel, PageHeader, Panel, PanelHeader, PillButton } from "./ui";
+import { DashSelect } from "./DashSelect";
 
 type Threshold = GovernanceSettings["default_risk_threshold"];
 type AlertKey = "high_risk_alerts" | "shadow_ai_alerts" | "policy_violation_alerts" | "daily_summary_report";
@@ -78,18 +79,17 @@ export function SettingsView() {
                                 Compliance contact
                                 <input type="email" value={draft.compliance_email} onChange={(e) => update("compliance_email", e.target.value)} className={FIELD} />
                             </label>
-                            <label className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[var(--d-text-2)]">
-                                Audit log retention
-                                <select
+                            <div className="flex flex-[1_1_240px] flex-col gap-1.5 text-[0.8125rem] text-[var(--d-text-2)]">
+                                <label htmlFor="retention-period">Audit log retention</label>
+                                <DashSelect<GovernanceSettings["retention_period"]>
+                                    id="retention-period"
+                                    label="Audit log retention"
+                                    look="field"
                                     value={draft.retention_period}
-                                    onChange={(e) => update("retention_period", e.target.value as GovernanceSettings["retention_period"])}
-                                    className={FIELD}
-                                >
-                                    {RETENTION.map((r) => (
-                                        <option key={r.value} value={r.value}>{r.label}</option>
-                                    ))}
-                                </select>
-                            </label>
+                                    onChange={(value) => update("retention_period", value)}
+                                    options={RETENTION}
+                                />
+                            </div>
                         </div>
                         <p className="mt-3 text-xs text-muted-foreground">While SOX or HIPAA policies are active, retention must stay at 7 years or more.</p>
                     </Panel>
