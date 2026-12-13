@@ -3,8 +3,8 @@ import { Section, SectionHeading } from "../Section";
 
 const PERSONAS = [
     { title: "Risk & compliance", text: "Continuous oversight and regulatory mapping, not quarterly spot checks." },
-    { title: "CISOs & security", text: "Real-time Shadow AI detection and data egress prevention." },
-    { title: "Auditors & regulators", text: "Traceable, non-technical narratives on an immutable trail." },
+    { title: "CISOs & security", text: "Shadow AI detection and checks on what data leaves for which model." },
+    { title: "Auditors & regulators", text: "Traceable, non-technical narratives on a trail that shows edits." },
     { title: "Engineering & product", text: "Clear guardrails that don't slow shipping down." },
 ];
 

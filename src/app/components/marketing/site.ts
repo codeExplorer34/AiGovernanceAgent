@@ -48,60 +48,63 @@ export const FOOTER_LINKS: readonly { title: string; links: readonly SiteLink[] 
     },
 ];
 
-export interface PricingTier {
+/** How someone can use SURO today. Only what exists or is plainly marked as planned; no invented prices. */
+export interface AccessPlan {
+    id: "demo" | "partner" | "production";
     name: string;
     price: string;
-    period?: string;
+    note: string;
     description: string;
-    features: readonly string[];
-    cta: string;
+    cta: { label: string; to: string };
     highlight?: boolean;
 }
 
-export const PRICING_TIERS: readonly PricingTier[] = [
+export const ACCESS_PLANS: readonly AccessPlan[] = [
     {
-        name: "Starter",
-        price: "$499",
-        period: "per month",
-        description: "For small teams auditing AI usage and setting a governance baseline.",
-        features: [
-            "Up to 50 monthly users",
-            "Core policy engine",
-            "Standard interceptors",
-            "Basic PII redaction",
-            "Web dashboard",
-            "Email support",
-        ],
-        cta: "Start a pilot",
+        id: "demo",
+        name: "Demo",
+        price: "Free",
+        note: "Open now",
+        description: "Everything on this site, on sample data. No sign-up.",
+        cta: { label: "Explore the demo", to: "/dashboard" },
     },
     {
-        name: "Enterprise",
-        price: "Custom",
-        description: "For growing companies that need full control of the infrastructure.",
-        features: [
-            "Unlimited monthly users",
-            "Custom policy YAML schema",
-            "VPC-native deployment",
-            "SSO and SCIM",
-            "Air-gapped metadata engine",
-            "Behavioral anomaly scoring",
-            "24/7 priority SLA",
-        ],
-        cta: "Request a demo",
+        id: "partner",
+        name: "Design partner",
+        price: "Free",
+        note: "During the MVP",
+        description: "Shape the gateway with us and pilot it on your own traffic as it's built.",
+        cta: { label: "Become a design partner", to: "/contact" },
         highlight: true,
     },
     {
-        name: "Sovereign",
-        price: "Custom",
-        description: "For governments and regulated sectors that need strict isolation.",
-        features: [
-            "On-prem and air-gapped support",
-            "Custom regulatory templates",
-            "Dedicated security engineer",
-            "White-box protocol access",
-            "Regional data residency",
-            "Deterministic logic verification",
-        ],
-        cta: "Talk to us",
+        id: "production",
+        name: "Production",
+        price: "Not priced",
+        note: "When the gateway ships",
+        description: "Paid plans will be set once SURO enforces policy on real traffic.",
+        cta: { label: "Ask to be told", to: "/contact" },
     },
 ];
+
+/** A cell is included, planned (with when), or not part of the plan */
+export type AccessCell = true | false | string;
+
+export interface AccessRow {
+    feature: string;
+    detail: string;
+    cells: Record<AccessPlan["id"], AccessCell>;
+}
+
+export const ACCESS_ROWS: readonly AccessRow[] = [
+    { feature: "Governance console", detail: "Overview, AI activity, policies, Shadow AI and the audit log", cells: { demo: "Sample data", partner: true, production: true } },
+    { feature: "Audit narratives", detail: "A plain-language reason for every decision", cells: { demo: true, partner: true, production: true } },
+    { feature: "Policy Playground", detail: "Test a prompt against the policies", cells: { demo: true, partner: true, production: true } },
+    { feature: "Risk calculator", detail: "Estimate exposure from your own numbers", cells: { demo: true, partner: true, production: true } },
+    { feature: "Your policies, reviewed together", detail: "Map your rules and regulators with us", cells: { demo: false, partner: true, production: true } },
+    { feature: "Governance gateway", detail: "Enforces policy on real model traffic", cells: { demo: false, partner: "Early access, building next", production: "Planned" } },
+    { feature: "Policy as code", detail: "Versioned YAML policies with a tamper-evident trail", cells: { demo: false, partner: "Early access, building next", production: "Planned" } },
+    { feature: "Integrations", detail: "Report exports, SIEM and Slack alerts, role-based access", cells: { demo: false, partner: false, production: "Later" } },
+    { feature: "Support", detail: "How you reach us", cells: { demo: "Email", partner: "Direct with the founders", production: "To be set" } },
+];
+

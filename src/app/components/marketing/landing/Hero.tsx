@@ -72,7 +72,7 @@ export function Hero() {
                     <div data-intro className="mt-10 flex flex-wrap gap-3">
                         <Magnetic>
                             <Button asChild size="pill" className="h-12 px-7 text-base">
-                                <Link to="/dashboard">View demo</Link>
+                                <Link to="/dashboard">Explore the demo</Link>
                             </Button>
                         </Magnetic>
                         <Button asChild size="pill" variant="ghost" className="glass h-12 px-7 text-base hover:bg-white/10">

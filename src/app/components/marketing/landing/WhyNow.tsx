@@ -25,14 +25,14 @@ const FACTS: readonly Fact[] = [
     },
     {
         value: 5,
-        text: "Frameworks mapped out of the box:",
-        point: "GDPR, SOX, HIPAA, GLBA and your internal IP controls.",
+        text: "Frameworks the sample policies map to:",
+        point: "GDPR, SOX, HIPAA, GLBA and internal IP controls.",
     },
 ];
 
 const COUNT_DURATION = 1.4;
 
-/** Three numbers that frame the product, as compact cards that count up once they scroll into view. */
+/** Three numbers that frame the product, set as editorial lines: a large serif numeral beside the sentence it supports, counting up once in view. */
 export function WhyNow() {
     const listRef = useRef<HTMLDListElement>(null);
 
@@ -57,22 +57,22 @@ export function WhyNow() {
     });
 
     return (
-        <Section className="py-14 md:py-20">
-            <dl ref={listRef} aria-label="SURO in numbers" className="grid gap-4 md:grid-cols-3">
+        <Section className="py-14 md:py-24">
+            <dl ref={listRef} aria-label="SURO in numbers" className="border-b border-white/[0.12]">
                 {FACTS.map((fact) => (
                     <div
                         key={fact.value}
-                        className="flex items-center gap-5 rounded-[1.25rem] border border-white/[0.1] bg-card/70 px-6 py-5"
+                        className="grid grid-cols-[minmax(5.5rem,auto)_1fr] items-baseline gap-x-6 border-t border-white/[0.12] py-7 sm:gap-x-12 md:grid-cols-[14rem_1fr] md:py-9"
                     >
                         <dt
                             data-count={fact.value}
                             data-suffix={fact.suffix}
-                            className={`min-w-[3.5rem] font-serif text-[3.5rem] leading-none tracking-tight tabular-nums ${fact.accent ? "min-w-[6.5rem] text-ember-soft" : ""}`}
+                            className={`font-serif text-[clamp(4rem,9vw,7.5rem)] font-light leading-[0.85] tracking-[-0.04em] tabular-nums ${fact.accent ? "text-ember-soft" : "text-foreground"}`}
                         >
                             {fact.value}
                             {fact.suffix}
                         </dt>
-                        <dd className="text-sm text-muted-foreground">
+                        <dd className="max-w-[34rem] text-[clamp(1.125rem,1.8vw,1.5rem)] leading-snug text-muted-foreground">
                             {fact.text} <span className="text-foreground">{fact.point}</span>
                         </dd>
                     </div>

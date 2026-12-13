@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { format } from "date-fns";
-import { Check, Download, Sparkles, ArrowUpRight, Send } from "lucide-react";
+import { Check, Download, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, DecisionType, ShadowAIDetection } from "../types";
@@ -26,7 +26,6 @@ interface OverviewViewProps {
     onEventClick: (event: AIEvent) => void;
     onDrillDown: (filter: DecisionFilter) => void;
     onNavigate: (view: ViewId) => void;
-    onSearch: (query: string) => void;
 }
 
 const signed = (value: number) => `${value > 0 ? "+" : "−"}${Math.abs(value)}%`;
@@ -150,9 +149,8 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
     );
 }
 
-export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onDrillDown, onNavigate, onSearch }: OverviewViewProps) {
+export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onDrillDown, onNavigate }: OverviewViewProps) {
     const { metrics, events, shadowAI, settings, usageTrends } = useGovernance();
-    const [question, setQuestion] = useState("");
     const { total_requests: total, allowed_count: allowed, flagged_count: flagged, blocked_count: blocked } = metrics;
     const held = flagged + blocked;
     const days = timeFilter === "today" ? usageTrends.slice(-1) : usageTrends;
@@ -268,27 +266,6 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                 </EmberPanel>
             </div>
 
-            <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    if (question.trim()) onSearch(question.trim());
-                }}
-                className="flex w-full max-w-[720px] items-center gap-2 self-center rounded-full border border-border bg-card p-1.5"
-            >
-                <label className="flex h-10 flex-1 items-center gap-2.5 rounded-full bg-[#D9622B] px-4 text-sm text-white focus-within:ring-2 focus-within:ring-white">
-                    <Sparkles className="size-4 shrink-0" aria-hidden="true" />
-                    <input
-                        value={question}
-                        onChange={(e) => setQuestion(e.target.value)}
-                        placeholder="Find an event by team, app, model or policy"
-                        aria-label="Find an event by team, app, model or policy"
-                        className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-white/75"
-                    />
-                </label>
-                <button type="submit" aria-label="Search" className="flex size-10 items-center justify-center rounded-full bg-white text-[#15171B] outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]">
-                    <Send className="size-4" aria-hidden="true" />
-                </button>
-            </form>
         </>
     );
 }

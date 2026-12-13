@@ -2,9 +2,11 @@ import React, { useRef } from "react";
 import { useMotion } from "../../hooks/useMotion";
 import { cn } from "../../lib/utils";
 import { photo, type PhotoName } from "../../lib/photos";
-import LightRays from "../ui/LightRays";
 import { Container, Eyebrow } from "./Section";
 import { ShaderBackdrop } from "./ShaderBackdrop";
+
+/** The WebGL rays (and the ogl library under them) load on their own, after the page has painted */
+const LightRays = React.lazy(() => import("../ui/LightRays"));
 
 interface PageHeroProps {
     eyebrow: string;
@@ -61,6 +63,7 @@ export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "
             )}
             {!image && (
                 <ShaderBackdrop className="bottom-auto h-[52rem] [mask-image:linear-gradient(black_40%,transparent)]">
+                    <React.Suspense fallback={null}>
                     <LightRays
                         raysOrigin="top-right"
                         raysColor="#e98a52"
@@ -70,6 +73,7 @@ export function PageHero({ eyebrow, title, quiet, lead, image, imagePosition = "
                         mouseInfluence={0.12}
                         noiseAmount={0.06}
                     />
+                    </React.Suspense>
                 </ShaderBackdrop>
             )}
             <Container className="relative">

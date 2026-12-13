@@ -4,32 +4,32 @@ import { PageHero } from "../components/marketing/PageHero";
 import { PricingTiers } from "../components/marketing/PricingTiers";
 import { ClosingCta } from "../components/marketing/ClosingCta";
 import { Container } from "../components/marketing/Section";
-import { mailto } from "../components/marketing/site";
+import { Link } from "react-router-dom";
 import { Faq } from "../components/marketing/landing/Faq";
 import { Button } from "../components/ui/button";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 export function PricingPage() {
-    usePageMeta({ title: "Pricing", description: "Simple pricing for AI governance, from a free pilot to dedicated, in-region deployments." });
+    usePageMeta({ title: "Pricing", description: "SURO is an MVP: the demo is free and open, design partners pilot it free, and paid plans come when the gateway ships." });
     return (
         <PageShell
             closing={
                 <ClosingCta
-                    title="Need a custom"
-                    quiet="deployment architecture?"
-                    text="Tell me about your cloud, your regions and your regulators, and we can work out what fits."
+                    title="Want SURO on"
+                    quiet="your own traffic?"
+                    text="Tell us about your models, your data and your regulators. Design partners shape what the gateway enforces first."
                 >
                     <Button asChild size="pill">
-                        <a href={mailto("Custom deployment request")}>Discuss requirements</a>
+                        <Link to="/contact">Become a design partner</Link>
                     </Button>
                 </ClosingCta>
             }
         >
             <PageHero
                 eyebrow="Pricing"
-                title="Simple architecture,"
-                quiet="enterprise scale."
-                lead="Choose the level of enforcement that fits your organization's risk appetite and regulatory landscape."
+                title="Free while it's"
+                quiet="being built."
+                lead="SURO is an MVP. Try the demo today, pilot the gateway with us as a design partner, and paid plans will follow once it runs on real traffic."
                 image="dune-lone"
                 imagePosition="center 45%"
                 compact

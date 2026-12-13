@@ -1,7 +1,7 @@
 @layer base {
     :root {
-        --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-        --font-body: 'Onest', system-ui, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+        --font-body: 'Onest Variable', 'Onest', system-ui, 'Segoe UI', Roboto, sans-serif;
         --font-sans: var(--font-body);
         --font-serif: var(--font-display);
         --font-mono: 'JetBrains Mono', 'SF Mono', Monaco, monospace;

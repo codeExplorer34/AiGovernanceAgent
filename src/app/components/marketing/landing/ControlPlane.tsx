@@ -8,7 +8,7 @@ const CAPABILITIES = [
     { title: "Audit narratives", text: "Plain-language reasoning for every allowed, flagged or blocked event." },
     { title: "Policy enforcement", text: "Rules mapped to GDPR, SOX, HIPAA and GLBA, with violation tracking." },
     { title: "Shadow AI detection", text: "Unapproved tools, extensions and API keys, attributed to a person." },
-    { title: "Audit logs & reports", text: "An immutable trail with retention rules and one-click framework reports." },
+    { title: "Audit logs & reports", text: "A hash-chained trail that shows edits, with retention settings and CSV export." },
     { title: "Risk calculator", text: "Estimate liability and risk reduction, weighted for your industry." },
 ];
 

@@ -12,6 +12,8 @@ import { EventDrawer } from "./dashboard/EventDetail";
 import { SkipLink } from "./ui/SkipLink";
 import { CommandPalette, ShortcutsDialog, useDashboardShortcuts } from "./dashboard/CommandPalette";
 import { ErrorBanner, ViewSkeleton } from "./dashboard/states";
+import { AssistantBar } from "./dashboard/assistant/AssistantBar";
+import type { AssistantAction } from "./dashboard/assistant/answer";
 import { GovernanceProvider, useGovernance } from "./governance-context";
 import type { AIEvent, DecisionType } from "./types";
 import type { DashboardTheme } from "./dashboard/useDashboardTheme";
@@ -139,6 +141,26 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
         toast.info(`Showing policy ${policyId}`);
     };
 
+    const runAssistantAction = (action: AssistantAction) => {
+        switch (action.kind) {
+            case "event":
+                routerNavigate(`${viewPath("ai-activity")}?event=${encodeURIComponent(action.eventId)}`);
+                return;
+            case "policy":
+                viewPolicy(action.policyId);
+                return;
+            case "decision":
+                drillDown(action.decision);
+                return;
+            case "search":
+                setSearchQuery(action.query);
+                drillDown("all");
+                return;
+            default:
+                navigate(action.view);
+        }
+    };
+
     // On AI activity at wide widths the detail sits beside the table, so no drawer is needed there
     const showDrawer = selectedEvent !== null && !(currentView === "ai-activity" && isWide);
 
@@ -175,17 +197,13 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                         onEventClick={openEvent}
                         onDrillDown={drillDown}
                         onNavigate={navigate}
-                        onSearch={(query) => {
-                            setSearchQuery(query);
-                            drillDown("all");
-                        }}
                     />
                 );
         }
     };
 
     return (
-        <div className="min-h-screen suro-dash-bg px-4 pb-7 pt-5 text-foreground md:px-6">
+        <div className="min-h-screen suro-dash-bg px-4 pb-32 pt-5 text-foreground md:px-6">
             <SkipLink />
             <div className="mx-auto flex max-w-[1392px] flex-col gap-5">
                 <Header
@@ -218,6 +236,7 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                 onHelp={() => setHelpOpen(true)}
             />
             <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+            {status === "ready" && <AssistantBar onAction={runAssistantAction} />}
             {status === "ready" && showDrawer && selectedEvent && (
                 <EventDrawer event={selectedEvent} onClose={() => setSelectedEventId(null)} onViewPolicy={viewPolicy} />
             )}

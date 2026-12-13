@@ -77,7 +77,7 @@ export function Navbar() {
                             size="pill"
                             className="hidden sm:inline-flex"
                         >
-                            <Link to="/dashboard">View demo</Link>
+                            <Link to="/dashboard">Explore the demo</Link>
                         </Button>
                         <button
                             type="button"

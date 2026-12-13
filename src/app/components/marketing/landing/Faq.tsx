@@ -4,28 +4,28 @@ import { Eyebrow, Section } from "../Section";
 
 const FAQS = [
     {
+        question: "Is SURO live today?",
+        answer: "SURO is an MVP. The governance console, Policy Playground and risk calculator work today on sample data. The gateway that enforces policy on real model traffic is what we're building next.",
+    },
+    {
         question: "How is SURO different from a model provider's safety settings?",
-        answer: "Provider settings cover one vendor. SURO sits across every model and app your teams use, applies your own policies consistently, and records why each decision was made.",
+        answer: "Provider settings cover one vendor. SURO is designed to sit across every model and app your teams use, apply your own policies the same way everywhere, and record why each decision was made.",
     },
     {
-        question: "Does SURO slow down our AI applications?",
-        answer: "Policy checks run inline and are designed to add minimal latency. Engineering teams get predictable guardrails without changing their workflow.",
+        question: "Which regulations does it map to?",
+        answer: "The sample policies map to GDPR, SOX, HIPAA and GLBA, plus internal IP controls. The EU AI Act, NIST AI RMF and ISO 42001 are on the roadmap.",
     },
     {
-        question: "Which regulations does SURO map to?",
-        answer: "GDPR, SOX, HIPAA and GLBA out of the box, plus internal IP and privilege controls you define.",
+        question: "Does the demo use real data?",
+        answer: "No. Every request, team and tool in the demo is sample data, and it runs in your browser. Nothing you type in the dashboard or the Policy Playground is sent to us.",
     },
     {
-        question: "How does Shadow AI detection work?",
-        answer: "SURO surfaces AI tools, browser extensions and direct API usage outside approved workflows, attributed to the source app and user, so you can approve or block them.",
+        question: "Can auditors read the decisions?",
+        answer: "Yes. Every event in the demo has a plain-language audit narrative naming the triggered policy and regulation, and the audit log chains each entry to the one before it so edits show.",
     },
     {
-        question: "Can auditors use SURO directly?",
-        answer: "Yes. Every event has a plain-language audit narrative with the triggered policy and regulation, written for non-technical readers.",
-    },
-    {
-        question: "Where is our data stored?",
-        answer: "Deploy SURO in your own VPC on AWS or Azure, or pin data to a region (EU, US or APAC) to meet residency requirements.",
+        question: "How do I get involved?",
+        answer: "Explore the demo, then get in touch. We're looking for a few design partners to shape the gateway and pilot it on real traffic.",
     },
 ];
 

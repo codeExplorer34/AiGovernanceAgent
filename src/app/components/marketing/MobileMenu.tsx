@@ -15,7 +15,7 @@ const PRIMARY = [...NAV_LINKS, { to: "/contact", label: "Contact" }];
 
 /**
  * Full-screen menu below the lg breakpoint. Dark strips sweep in like the page transition,
- * the links rise line by line, and the ember "View demo" arrives last.
+ * the links rise line by line, and the ember "Explore the demo" arrives last.
  */
 export function MobileMenu({ open }: MobileMenuProps) {
     const rootRef = useRef<HTMLDivElement>(null);
@@ -36,7 +36,9 @@ export function MobileMenu({ open }: MobileMenuProps) {
                 .fromTo("[data-menu-line]", { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power4.out", stagger: 0.045 }, 0.3)
                 .fromTo("[data-menu-fade]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.55);
         }
-        tl.eventCallback("onReverseComplete", () => gsap.set(root, { autoAlpha: 0 }));
+        tl.eventCallback("onReverseComplete", () => {
+            gsap.set(root, { autoAlpha: 0 });
+        });
         gsap.set(root, { autoAlpha: 0 });
         timeline.current = tl;
         return () => {
@@ -100,7 +102,7 @@ export function MobileMenu({ open }: MobileMenuProps) {
                 </nav>
                 <div data-menu-fade className="mt-auto pt-10">
                     <Button asChild size="pill" className="h-14 w-full text-base">
-                        <Link to="/dashboard">View demo</Link>
+                        <Link to="/dashboard">Explore the demo</Link>
                     </Button>
                 </div>
             </div>
