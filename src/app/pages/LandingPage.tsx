@@ -7,7 +7,7 @@ import { ClosingCta } from "../components/marketing/ClosingCta";
 import { LINKEDIN_URL } from "../components/marketing/site";
 import { Hero } from "../components/marketing/landing/Hero";
 import { WhyNow } from "../components/marketing/landing/WhyNow";
-import { GovernanceStack } from "../components/marketing/landing/GovernanceStack";
+import { LiveDashboard } from "../components/marketing/landing/LiveDashboard";
 import { Platform } from "../components/marketing/landing/Platform";
 import { AuditNarrative } from "../components/marketing/landing/AuditNarrative";
 import { ControlPlane } from "../components/marketing/landing/ControlPlane";
@@ -49,7 +49,7 @@ export function LandingPage() {
         >
             <Hero />
             <WhyNow />
-            <GovernanceStack />
+            <LiveDashboard />
             <Platform />
             <AuditNarrative />
             <ControlPlane />
