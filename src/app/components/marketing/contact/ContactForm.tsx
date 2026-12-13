@@ -10,6 +10,7 @@ import {
     TEAM_SIZES,
     TIMING_OPTIONS,
     WALKTHROUGH_STEPS,
+    openInEmailApp,
     submitContact,
     validateStep,
     type ContactDetails,
@@ -197,9 +198,16 @@ export function ContactForm() {
                 </div>
 
                 {status.state === "failed" && (
-                    <p role="alert" className="mt-6 rounded-xl bg-[#d94c50]/15 px-4 py-3 text-sm text-[#f0898c]">
-                        That didn't send. Try again, or write to {CONTACT_EMAIL}.
-                    </p>
+                    <div role="alert" className="mt-6 rounded-xl bg-[#d94c50]/15 px-4 py-3 text-sm text-[#f0898c]">
+                        <p>That didn't send. Try again, or send it from your email app with everything filled in.</p>
+                        <button
+                            type="button"
+                            onClick={() => setStatus({ state: "done", result: openInEmailApp(intent, details) })}
+                            className="mt-2 font-medium text-[#ffd9cc] underline underline-offset-4"
+                        >
+                            Open in my email app
+                        </button>
+                    </div>
                 )}
 
                 <div className="mt-8 flex items-center justify-between gap-3">

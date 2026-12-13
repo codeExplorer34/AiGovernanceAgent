@@ -84,23 +84,63 @@ export function composeMessage(intent: ContactIntent, details: ContactDetails): 
 export type SubmitResult = { sent: "endpoint" } | { sent: "email-app" };
 
 /**
- * Posts to VITE_CONTACT_ENDPOINT when one is configured (a form service such as Formspree).
- * Without one, opens the visitor's email app with the request filled in.
+ * FormSubmit emails each submission to the address in the URL; no account or key is needed.
+ * VITE_CONTACT_ENDPOINT overrides it, for example with FormSubmit's private alias or a Formspree URL.
  */
-export async function submitContact(intent: ContactIntent, details: ContactDetails): Promise<SubmitResult> {
-    const { subject, body } = composeMessage(intent, details);
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+const DEFAULT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+const REQUEST_TIMEOUT_MS = 12000;
 
-    if (endpoint) {
-        const response = await fetch(endpoint, {
+function contactEndpoint(): string {
+    const configured = (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim();
+    return configured || DEFAULT_ENDPOINT;
+}
+
+/** Fields the email shows, in order, plus FormSubmit's own settings */
+function payload(intent: ContactIntent, details: ContactDetails, subject: string): Record<string, string> {
+    const list = (items: readonly string[]) => items.join(", ") || "—";
+    const shared = { name: details.name.trim(), email: details.email.trim() };
+    const fields =
+        intent === "question"
+            ? { ...shared, message: details.message.trim() }
+            : {
+                  ...shared,
+                  company: details.company.trim(),
+                  role: details.role.trim() || "—",
+                  team_size: details.teamSize || "—",
+                  wants_to_govern: list(details.govern),
+                  regulations: list(details.regulations),
+                  timing: details.timing,
+                  message: details.message.trim() || "—",
+              };
+    return { ...fields, _subject: `SURO · ${subject}`, _template: "table", _captcha: "false" };
+}
+
+/** Sends the request to the form service. Throws when it can't be delivered, so the form can offer the email app instead. */
+export async function submitContact(intent: ContactIntent, details: ContactDetails): Promise<SubmitResult> {
+    const { subject } = composeMessage(intent, details);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+        const response = await fetch(contactEndpoint(), {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ intent, subject, ...details, _replyto: details.email.trim() }),
+            body: JSON.stringify(payload(intent, details, subject)),
+            signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`The form service answered ${response.status}`);
+        const data: unknown = await response.json().catch(() => null);
+        // FormSubmit answers 200 with success "false" when the form isn't activated yet
+        const refused = typeof data === "object" && data !== null && "success" in data && String(data.success) === "false";
+        if (!response.ok || refused) throw new Error(`The form service didn't accept the request (${response.status})`);
         return { sent: "endpoint" };
+    } finally {
+        window.clearTimeout(timer);
     }
+}
 
+/** Fallback: opens the visitor's email app with the request already written. */
+export function openInEmailApp(intent: ContactIntent, details: ContactDetails): SubmitResult {
+    const { subject, body } = composeMessage(intent, details);
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     return { sent: "email-app" };
 }
