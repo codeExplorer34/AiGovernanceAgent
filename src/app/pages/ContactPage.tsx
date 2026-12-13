@@ -6,6 +6,8 @@ import { PageHero } from "../components/marketing/PageHero";
 import { Section, SectionHeading } from "../components/marketing/Section";
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../components/marketing/site";
 import { Button } from "../components/ui/button";
+import { ContactForm } from "../components/marketing/contact/ContactForm";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const COPIED_MESSAGE_MS = 2000;
 
@@ -19,13 +21,12 @@ const INTERESTS = [
 ];
 
 const PROFILES = [
-    { href: LINKEDIN_URL, title: "LinkedIn", text: "The best place to connect. See what I'm working on and building.", action: "Connect" },
-    { href: GITHUB_URL, title: "GitHub", text: "The source code behind SURO and my other projects.", action: "View source" },
+    { href: LINKEDIN_URL, title: "LinkedIn", text: "what I'm building" },
+    { href: GITHUB_URL, title: "GitHub", text: "the source code" },
 ];
 
-const rowClass = "flex flex-col gap-5 border-b border-border py-8 sm:flex-row sm:items-center sm:justify-between";
-
 export function ContactPage() {
+    usePageMeta({ title: "Contact", description: "Book a SURO pilot walkthrough or send a question. Replies within two working days." });
     const [copied, setCopied] = useState(false);
 
     const copyEmail = async () => {
@@ -49,53 +50,68 @@ export function ContactPage() {
                 imagePosition="center 62%"
             >
                 <Button asChild size="pill">
+                    <a href="#book">Book a walkthrough</a>
+                </Button>
+                <Button asChild size="pill" variant="ghost" className="glass hover:bg-white/10">
                     <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                         Connect on LinkedIn
                     </a>
                 </Button>
             </PageHero>
 
-            <Section>
-                <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
+            <Section
+                id="book"
+                backdrop={
+                    <>
+                        <img
+                            src="/images/redesign/dune-arch.jpg"
+                            alt=""
+                            data-parallax
+                            className="absolute inset-0 h-full w-full object-cover object-[50%_55%] opacity-60"
+                        />
+                        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-background via-background/30 to-background" />
+                    </>
+                }
+            >
+                <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start lg:gap-20">
                     <div>
-                        <SectionHeading title="Reach out." quiet="I read every message." />
-                        <p className="mt-6 text-muted-foreground">
-                            If you're working on something in this space, researching AI governance, or just want to talk, get in touch.
+                        <SectionHeading eyebrow="Get in touch" title="See SURO on your use case." quiet="Or just ask." />
+                        <p className="mt-6 max-w-[28rem] text-[#d3dae3]">
+                            A walkthrough is 30 minutes on a call: the live demo, then your models, teams and regulations. SURO is an MVP, so your
+                            feedback shapes what gets built next.
                         </p>
-                    </div>
-                    <div className="border-t border-border">
-                        <div className="border-b border-border pb-10 pt-8">
-                            <h3 className="text-sm font-medium text-muted-foreground">Email</h3>
-                            <a
-                                href={`mailto:${CONTACT_EMAIL}`}
-                                className="mt-3 inline-block break-all font-serif text-[clamp(1.75rem,3.4vw,2.75rem)] leading-tight transition-colors hover:text-ember-soft"
-                            >
-                                {CONTACT_EMAIL}
-                            </a>
-                            <div className="mt-6 flex flex-wrap gap-3">
-                                <Button asChild size="pill">
-                                    <a href={`mailto:${CONTACT_EMAIL}`}>Write an email</a>
-                                </Button>
-                                <Button variant="ghost" size="pill" onClick={copyEmail} className="glass hover:bg-white/10">
-                                    {copied ? <Check strokeWidth={1.5} /> : <Copy strokeWidth={1.5} />}
-                                    {copied ? "Copied" : "Copy address"}
-                                </Button>
-                            </div>
-                        </div>
-                        {PROFILES.map((profile) => (
-                            <div key={profile.title} className={rowClass}>
-                                <div>
-                                    <h3>{profile.title}</h3>
-                                    <p className="mt-1.5 text-muted-foreground">{profile.text}</p>
-                                </div>
-                                <Button asChild variant="ghost" size="pill" className="glass self-start hover:bg-white/10 sm:self-auto">
-                                    <a href={profile.href} target="_blank" rel="noopener noreferrer">
-                                        {profile.action} <ArrowUpRight strokeWidth={1.5} />
+                        <ul className="mt-10 border-t border-white/[0.14]">
+                            <li className="flex items-center justify-between gap-4 border-b border-white/[0.14] py-4">
+                                <a href={`mailto:${CONTACT_EMAIL}`} className="min-w-0 truncate transition-colors hover:text-ember-soft">
+                                    {CONTACT_EMAIL}
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={copyEmail}
+                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm text-[#d3dae3] transition-colors hover:bg-white/10"
+                                >
+                                    {copied ? <Check className="size-4" strokeWidth={1.5} /> : <Copy className="size-4" strokeWidth={1.5} />}
+                                    {copied ? "Copied" : "Copy"}
+                                </button>
+                            </li>
+                            {PROFILES.map((profile) => (
+                                <li key={profile.title} className="border-b border-white/[0.14]">
+                                    <a
+                                        href={profile.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center justify-between gap-4 py-4 transition-colors hover:text-ember-soft"
+                                    >
+                                        <span>
+                                            {profile.title} <span className="text-muted-foreground">· {profile.text}</span>
+                                        </span>
+                                        <ArrowUpRight className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     </a>
-                                </Button>
-                            </div>
-                        ))}
+                                </li>
+                            ))}
+                        </ul>
                     </div>
+                    <ContactForm />
                 </div>
             </Section>
 

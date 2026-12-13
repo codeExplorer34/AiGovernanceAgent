@@ -7,85 +7,94 @@ import { ClosingCta } from "../components/marketing/ClosingCta";
 import { ProblemStatements } from "../components/marketing/about/ProblemStatements";
 import { PromptJourney } from "../components/marketing/about/PromptJourney";
 import { Section, SectionHeading } from "../components/marketing/Section";
-import { LINKEDIN_URL, mailto } from "../components/marketing/site";
+import { LINKEDIN_URL } from "../components/marketing/site";
+import { cn } from "../lib/utils";
 import { Button } from "../components/ui/button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
-const CAPABILITIES = [
-    { title: "Behavioral oversight", text: "Intent scoring for autonomous agent actions." },
-    { title: "Meta-security layer", text: "Oversight of security vaults and firewalls." },
-    { title: "Audit persistence", text: "A compliance data lake across the whole ecosystem." },
-    { title: "Governance gateway", text: "Every packet analyzed for PII, malicious intent and policy violations in under 180ms." },
-    { title: "Proactive detection", text: "Finds unauthorized API calls and the Shadow AI that firewalls ignore." },
+type Status = "Working today" | "Building next" | "Later";
+
+const STATUS_TONE: Record<Status, string> = {
+    "Working today": "bg-dusk/15 text-[#a9c4e8]",
+    "Building next": "bg-ember/15 text-ember-soft",
+    Later: "bg-white/[0.06] text-muted-foreground",
+};
+
+const CAPABILITIES: readonly { title: string; text: string; status: Status }[] = [
+    { title: "Governance console", text: "Overview, AI activity, policies, Shadow AI and audit log, on sample data.", status: "Working today" },
+    { title: "Audit narratives", text: "A plain-language reason for every allowed, flagged or blocked request.", status: "Working today" },
+    { title: "Policy Playground", text: "Type a prompt and see the sample policies allow, redact, flag or block it.", status: "Working today" },
+    { title: "Governance gateway", text: "Sits between your apps and model vendors and enforces policy on real traffic.", status: "Building next" },
+    { title: "Policy as code", text: "Policies written in YAML, versioned, and stored with a tamper-evident audit trail.", status: "Building next" },
+    { title: "Integrations", text: "Report exports, SIEM and Slack alerts, role-based access.", status: "Later" },
 ];
 
-const MILESTONES = [
+const MILESTONES: readonly { stage: string; title: string; text: string }[] = [
     {
-        year: "2023",
-        title: "Inception & charter",
-        text: "Formation of the SURO governance core and the first deterministic governance protocols for enterprise AI.",
+        stage: "Now",
+        title: "The MVP",
+        text: "A working governance console, Policy Playground and risk calculator. Every number you see comes from sample data.",
     },
     {
-        year: "2024",
-        title: "Enterprise pilot",
-        text: "First pilot with a Tier-1 financial institution, under NDA. 5M governance requests processed with zero-failure compliance.",
+        stage: "Next",
+        title: "The gateway",
+        text: "A Python and FastAPI gateway that applies YAML policies to live model calls and stores each decision with its narrative.",
     },
     {
-        year: "2025",
-        title: "Protocol V2",
-        text: "Scaling to 15M monthly requests across a Fortune 500 footprint, with human-readable audit narratives built in.",
-    },
-    {
-        year: "2026",
-        title: "Behavioral standard",
-        text: "Establishing the standard for intent alignment, with SURO as the oversight layer for autonomous agents.",
+        stage: "Later",
+        title: "Pilots and integrations",
+        text: "First design-partner pilots, report exports, SIEM and Slack integrations, and role-based access.",
     },
 ];
 
-const STATS = [
-    { value: "73%", text: "Enterprises lacking real-time AI usage visibility.", source: "Gartner, 2024" },
-    { value: "3.2x", text: "Return on automated regulatory interception.", source: "Forrester Alpha" },
-    { value: "95%", text: "Reduction in PII exfiltration via LLM prompts.", source: "Internal pilot" },
-    { value: "<200ms", text: "Real-time governance enforcement threshold.", source: "SURO Core" },
+const MVP_FACTS = [
+    { value: "6", text: "Views in the governance console, from Overview to Settings." },
+    { value: "3", text: "Outcomes for every request: allowed, flagged or blocked, each with a reason." },
+    { value: "5", text: "Frameworks the sample policies map to: GDPR, SOX, HIPAA, GLBA and internal IP." },
+    { value: "0", text: "Real customer data. The demo runs entirely on sample requests." },
 ];
 
 const PRINCIPLES = [
-    { value: "100%", label: "Explainable decisions" },
-    { value: "<30s", label: "Escalation SLA" },
+    { value: "100%", label: "Of decisions come with a written reason" },
+    { value: "<30s", label: "Design target to answer a regulator's why" },
 ];
 
 const TEAM = [
     {
         name: "Suhayb Muzammil Shaik",
-        role: "Founder & CEO",
-        bio: "Visionary leader focused on aligning machine intent with human values. Previously Lead Architect in mission-critical autonomous systems at Scale AI.",
+        role: "Co-founder",
+        bio: "Focused on aligning machine intent with human values. Previously Lead Architect in mission-critical autonomous systems at Scale AI.",
         linkedin: LINKEDIN_URL,
     },
     {
         name: "Rohan Rao",
-        role: "Founder & CTO",
-        bio: "Specialist in distributed governance and high-performance interceptors. Leading the technical evolution of the SURO Core.",
+        role: "Co-founder",
+        bio: "Specialist in distributed governance and high-performance interceptors, leading the design of the SURO gateway.",
         linkedin: "https://www.linkedin.com/in/rohanrao2/",
     },
 ];
 
-const STANDARDS = ["GDPR", "SOX", "HIPAA", "NIST AI RMF", "EU AI Act", "PCI DSS", "ISO 27001", "CCPA"];
-const STACK = ["OpenAI", "Python", "FastAPI", "LangChain", "PostgreSQL", "GitHub", "TypeScript", "React"];
+const MAPPED = ["GDPR", "SOX", "HIPAA", "GLBA", "Internal IP"];
+const ROADMAP_FRAMEWORKS = ["EU AI Act", "NIST AI RMF", "ISO 42001"];
 
 const CORPORATE = [
     {
-        title: "Partners & investors",
-        text: "Backed by leading venture capital firms focused on the future of secure AI infrastructure.",
-        action: "Investor enquiries",
+        title: "Design partners",
+        text: "We're looking for a few teams to shape the gateway and pilot it on real traffic.",
+        action: "Become a design partner",
+        to: "/contact",
     },
     {
-        title: "Press & media",
-        text: "For inquiries about SURO Core developments and AI governance regulation.",
-        action: "Media enquiries",
+        title: "Feedback",
+        text: "Spotted something wrong in the demo, or a policy you'd want? Tell us.",
+        action: "Send feedback",
+        to: "/contact",
     },
     {
-        title: "Careers",
-        text: "Join a team of engineers and policy experts building the control layer for machine intent.",
-        action: "Ask about open roles",
+        title: "Build with us",
+        text: "SURO is a two-person team. If governance is your kind of problem, say hello.",
+        action: "Get in touch",
+        to: "/contact",
     },
 ];
 
@@ -93,6 +102,7 @@ const textLinkClass =
     "inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-ember transition-colors hover:text-ember-soft";
 
 export function AboutPage() {
+    usePageMeta({ title: "About", description: "Why SURO exists, where the MVP stands today, and who is building it." });
     return (
         <PageShell
             closing={
@@ -111,19 +121,17 @@ export function AboutPage() {
         >
             <PageHero
                 eyebrow="About SURO"
-                title="Pioneering"
-                quiet="AI governance."
-                lead="SURO was founded to solve the enterprise AI governance crisis before it becomes a regulatory catastrophe. We build the control layer that stands between your AI tools and your liability."
+                title="AI governance,"
+                quiet="built in the open."
+                lead="SURO is an MVP. The governance console, Policy Playground and risk calculator work today on sample data. The gateway that enforces policy on real model traffic is what we're building next."
                 image="/images/redesign/dune-pair.jpg"
                 imagePosition="center 62%"
             >
                 <Button asChild size="pill">
-                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                        Connect on LinkedIn
-                    </a>
+                    <Link to="/dashboard">Explore the live demo</Link>
                 </Button>
                 <Button asChild size="pill" variant="ghost" className="glass hover:bg-white/10">
-                    <a href={mailto("Whitepaper request")}>Request the whitepaper</a>
+                    <Link to="/contact">Book a walkthrough</Link>
                 </Button>
             </PageHero>
 
@@ -133,20 +141,28 @@ export function AboutPage() {
                 <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
                     <div>
                         <SectionHeading
-                            eyebrow="The solution"
+                            eyebrow="What exists today"
                             title="Infrastructure secures the gate."
                             quiet="SURO governs the behavior."
                         />
                         <p className="mt-6 max-w-[32rem] text-[1.0625rem] text-muted-foreground">
-                            One governance brain that monitors intent alignment, detects behavioral drift, and keeps every autonomous agent in
-                            your ecosystem compliant.
+                            Here is exactly what works in the MVP, and what is still being built. No feature on this site is claimed as live
+                            unless you can try it.
                         </p>
                     </div>
                     <dl className="border-t border-border">
                         {CAPABILITIES.map((capability) => (
-                            <div key={capability.title} className="grid gap-1 border-b border-border py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                            <div
+                                key={capability.title}
+                                className="grid gap-x-6 gap-y-1.5 border-b border-border py-5 sm:grid-cols-[11rem_1fr_auto] sm:items-baseline"
+                            >
                                 <dt className="font-medium">{capability.title}</dt>
                                 <dd className="text-[0.9375rem] text-muted-foreground">{capability.text}</dd>
+                                <dd className="sm:order-none">
+                                    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${STATUS_TONE[capability.status]}`}>
+                                        {capability.status}
+                                    </span>
+                                </dd>
                             </div>
                         ))}
                     </dl>
@@ -156,14 +172,14 @@ export function AboutPage() {
             <PromptJourney />
 
             <Section tone="raised">
-                <SectionHeading eyebrow="Timeline" title="How SURO" quiet="got here." />
+                <SectionHeading eyebrow="Roadmap" title="Where SURO is," quiet="and where it's going." />
                 <ol className="mt-14 border-t border-border">
                     {MILESTONES.map((milestone) => (
                         <li
-                            key={milestone.year}
+                            key={milestone.stage}
                             className="grid gap-x-10 gap-y-2 border-b border-border py-7 md:grid-cols-[7rem_16rem_1fr] md:items-baseline"
                         >
-                            <span className="font-serif text-2xl text-ember tabular-nums">{milestone.year}</span>
+                            <span className="font-serif text-2xl text-ember">{milestone.stage}</span>
                             <h3>{milestone.title}</h3>
                             <p className="text-[0.9375rem] text-muted-foreground">{milestone.text}</p>
                         </li>
@@ -199,7 +215,7 @@ export function AboutPage() {
                     <div>
                         <SectionHeading eyebrow="Leadership" title="Who builds" quiet="SURO." />
                         <p className="mt-6 text-muted-foreground">
-                            The founding team brings together expertise in AI safety, distributed systems and enterprise risk management.
+                            Two co-founders building SURO in the open, from the first policy to the first pilot.
                         </p>
                     </div>
                     <div className="grid gap-x-12 md:grid-cols-2">
@@ -218,13 +234,12 @@ export function AboutPage() {
             </Section>
 
             <Section>
-                <SectionHeading eyebrow="Assessment" title="The case for governance," quiet="in four numbers." />
+                <SectionHeading eyebrow="The MVP" title="What you can try today," quiet="in four numbers." />
                 <dl className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 md:mt-[4.5rem] lg:grid-cols-4">
-                    {STATS.map((stat) => (
-                        <div key={stat.value} className="flex flex-col border-t border-border pt-6">
-                            <dd className="order-first font-serif text-5xl leading-none">{stat.value}</dd>
-                            <dt className="mt-5 text-[0.9375rem]">{stat.text}</dt>
-                            <dd className="mt-2 text-sm text-muted-foreground">{stat.source}</dd>
+                    {MVP_FACTS.map((fact) => (
+                        <div key={fact.text} className="flex flex-col border-t border-border pt-6">
+                            <dd className="order-first font-serif text-5xl leading-none">{fact.value}</dd>
+                            <dt className="mt-5 text-[0.9375rem]">{fact.text}</dt>
                         </div>
                     ))}
                 </dl>
@@ -236,22 +251,20 @@ export function AboutPage() {
             <Section tone="raised">
                 <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
                     <div>
-                        <SectionHeading eyebrow="Compliance" title="Built for" quiet="regulated industries." />
+                        <SectionHeading eyebrow="Compliance" title="Designed for" quiet="regulated industries." />
                         <p className="mt-6 max-w-[32rem] text-muted-foreground">
-                            Pre-configured policies map to the major frameworks, with a direct translation layer for the EU AI Act and the NIST
-                            AI Risk Management Framework. Every generative interaction keeps its full lineage.
+                            The sample policies map each decision to the regulation behind it. SURO is not certified against any of these
+                            frameworks; the mappings show how a decision would be explained to an auditor.
                         </p>
                     </div>
-                    <ul className="grid grid-cols-2 self-end border-t border-border">
-                        {STANDARDS.map((standard) => (
-                            <li key={standard} className="border-b border-border py-4 font-serif text-xl">
-                                {standard}
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="self-end">
+                        <FrameworkList label="Mapped in the sample policies" items={MAPPED} />
+                        <FrameworkList label="On the roadmap" items={ROADMAP_FRAMEWORKS} muted className="mt-8" />
+                    </div>
                 </div>
                 <p className="mt-16 border-t border-border pt-8 text-[0.9375rem] text-muted-foreground">
-                    <span className="text-foreground">Built with</span> {STACK.join(", ")}
+                    <span className="text-foreground">Built with</span> React, TypeScript, Vite, Tailwind and GSAP. The gateway is planned in
+                    Python and FastAPI.
                 </p>
             </Section>
 
@@ -261,14 +274,36 @@ export function AboutPage() {
                         <div key={item.title}>
                             <h3>{item.title}</h3>
                             <p className="mb-4 mt-2.5 text-[0.9375rem] text-muted-foreground">{item.text}</p>
-                            <a href={mailto(item.action)} className={textLinkClass}>
+                            <Link to={item.to} className={textLinkClass}>
                                 {item.action} <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                            </a>
+                            </Link>
                         </div>
                     ))}
                 </div>
             </Section>
 
         </PageShell>
+    );
+}
+
+interface FrameworkListProps {
+    label: string;
+    items: readonly string[];
+    muted?: boolean;
+    className?: string;
+}
+
+function FrameworkList({ label, items, muted = false, className }: FrameworkListProps) {
+    return (
+        <div className={className}>
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-subtle">{label}</p>
+            <ul className="mt-3 grid grid-cols-2 border-t border-border">
+                {items.map((item) => (
+                    <li key={item} className={cn("border-b border-border py-4 font-serif text-xl", muted && "text-muted-foreground")}>
+                        {item}
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }
