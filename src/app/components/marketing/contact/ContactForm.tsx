@@ -10,13 +10,11 @@ import {
     TEAM_SIZES,
     TIMING_OPTIONS,
     WALKTHROUGH_STEPS,
-    openInEmailApp,
-    submitContact,
+    openEmailDraft,
     validateStep,
     type ContactDetails,
     type ContactIntent,
     type FieldErrors,
-    type SubmitResult,
 } from "./contactRequest";
 
 const INTENTS: readonly { id: ContactIntent; label: string; short: string }[] = [
@@ -24,7 +22,7 @@ const INTENTS: readonly { id: ContactIntent; label: string; short: string }[] = 
     { id: "question", label: "Ask a question", short: "Question" },
 ];
 
-type Status = { state: "editing" } | { state: "sending" } | { state: "done"; result: SubmitResult } | { state: "failed" };
+type Status = "editing" | "drafted";
 
 /** A frosted card with two paths: a three-step walkthrough request, or a one-step question. */
 export function ContactForm() {
@@ -32,7 +30,7 @@ export function ContactForm() {
     const [step, setStep] = useState(0);
     const [details, setDetails] = useState<ContactDetails>(EMPTY_DETAILS);
     const [errors, setErrors] = useState<FieldErrors>({});
-    const [status, setStatus] = useState<Status>({ state: "editing" });
+    const [status, setStatus] = useState<Status>("editing");
     const headingRef = useRef<HTMLHeadingElement>(null);
     const firstRender = useRef(true);
 
@@ -45,7 +43,7 @@ export function ContactForm() {
             return;
         }
         headingRef.current?.focus();
-    }, [step, intent, status.state]);
+    }, [step, intent, status]);
 
     const update = <K extends keyof ContactDetails>(key: K, value: ContactDetails[K]) => {
         setDetails((previous) => ({ ...previous, [key]: value }));
@@ -58,7 +56,7 @@ export function ContactForm() {
         setErrors({});
     };
 
-    const handleSubmit = async (event: React.FormEvent) => {
+    const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
         const found = validateStep(intent, step, details);
         setErrors(found);
@@ -67,47 +65,40 @@ export function ContactForm() {
             setStep(step + 1);
             return;
         }
-        setStatus({ state: "sending" });
-        try {
-            setStatus({ state: "done", result: await submitContact(intent, details) });
-        } catch {
-            setStatus({ state: "failed" });
-        }
+        openEmailDraft(intent, details);
+        setStatus("drafted");
     };
 
-    if (status.state === "done") {
+    if (status === "drafted") {
         return (
             <GlassCard>
                 <div className="flex size-12 items-center justify-center rounded-full bg-ember/20 text-ember-soft">
                     <Check className="size-6" strokeWidth={1.75} />
                 </div>
                 <h3 ref={headingRef} tabIndex={-1} className="mt-6 text-[1.75rem] outline-none">
-                    {status.result.sent === "endpoint" ? "Thanks, it's on its way." : "Your email is ready to send."}
+                    Your email is written.
                 </h3>
                 <p className="mt-3 text-[#d3dae3]">
-                    {status.result.sent === "endpoint"
-                        ? "We reply within two working days."
-                        : "Your email app should have opened with everything filled in. Press send there, and we'll reply within two working days."}
+                    It should now be open in your email app, addressed to {CONTACT_EMAIL}. Give it a read and press send. We reply within two
+                    working days.
                 </p>
-                <p className="mt-6 text-sm text-muted-foreground">
-                    Nothing opened? Write to{" "}
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-ember-soft underline-offset-4 hover:underline">
-                        {CONTACT_EMAIL}
-                    </a>
-                    .
-                </p>
-                <Button
-                    variant="ghost"
-                    size="pill"
-                    className="mt-8 border border-white/20 hover:bg-white/10"
-                    onClick={() => {
-                        setDetails(EMPTY_DETAILS);
-                        setStep(0);
-                        setStatus({ state: "editing" });
-                    }}
-                >
-                    Start another
-                </Button>
+                <div className="mt-8 flex flex-wrap gap-3">
+                    <Button size="pill" onClick={() => openEmailDraft(intent, details)}>
+                        Open the email again
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="pill"
+                        className="border border-white/20 hover:bg-white/10"
+                        onClick={() => {
+                            setDetails(EMPTY_DETAILS);
+                            setStep(0);
+                            setStatus("editing");
+                        }}
+                    >
+                        Start over
+                    </Button>
+                </div>
             </GlassCard>
         );
     }
@@ -151,17 +142,7 @@ export function ContactForm() {
 
                 <div className="mt-6 grid gap-5">
                     {(intent === "question" || step === 0) && (
-                        <div className="grid gap-5 sm:grid-cols-2">
-                            <TextField label="Name" value={details.name} error={errors.name} autoComplete="name" onChange={(v) => update("name", v)} />
-                            <TextField
-                                label="Work email"
-                                type="email"
-                                value={details.email}
-                                error={errors.email}
-                                autoComplete="email"
-                                onChange={(v) => update("email", v)}
-                            />
-                        </div>
+                        <TextField label="Your name" value={details.name} error={errors.name} autoComplete="name" onChange={(v) => update("name", v)} />
                     )}
                     {intent === "walkthrough" && step === 0 && (
                         <div className="grid gap-5 sm:grid-cols-2">
@@ -197,29 +178,16 @@ export function ContactForm() {
                     )}
                 </div>
 
-                {status.state === "failed" && (
-                    <div role="alert" className="mt-6 rounded-xl bg-[#d94c50]/15 px-4 py-3 text-sm text-[#f0898c]">
-                        <p>That didn't send. Try again, or send it from your email app with everything filled in.</p>
-                        <button
-                            type="button"
-                            onClick={() => setStatus({ state: "done", result: openInEmailApp(intent, details) })}
-                            className="mt-2 font-medium text-[#ffd9cc] underline underline-offset-4"
-                        >
-                            Open in my email app
-                        </button>
-                    </div>
-                )}
-
                 <div className="mt-8 flex items-center justify-between gap-3">
                     {step > 0 ? (
                         <Button type="button" variant="ghost" size="pill" className="hover:bg-white/10" onClick={() => setStep(step - 1)}>
                             <ArrowLeft strokeWidth={1.5} /> Back
                         </Button>
                     ) : (
-                        <span className="text-xs text-muted-foreground">Replies within two working days.</span>
+                        <span className="text-xs text-muted-foreground">Opens in your email app, ready to send.</span>
                     )}
-                    <Button type="submit" size="pill" disabled={status.state === "sending"}>
-                        {isLast ? (status.state === "sending" ? "Sending…" : intent === "walkthrough" ? "Request walkthrough" : "Send question") : "Continue"}
+                    <Button type="submit" size="pill">
+                        {isLast ? "Write my email" : "Continue"}
                         {!isLast && <ArrowRight strokeWidth={1.5} />}
                     </Button>
                 </div>
