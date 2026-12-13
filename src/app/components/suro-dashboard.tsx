@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Header, type ViewId } from "./dashboard/Header";
 import { OverviewView } from "./dashboard/OverviewView";
@@ -8,9 +9,37 @@ import { ShadowAIView } from "./dashboard/ShadowAIView";
 import { AuditView } from "./dashboard/AuditView";
 import { SettingsView } from "./dashboard/SettingsView";
 import { EventDrawer } from "./dashboard/EventDetail";
+import { SkipLink } from "./ui/SkipLink";
 import { GovernanceProvider, useGovernance } from "./governance-context";
 import type { AIEvent, DecisionType } from "./types";
 import type { DashboardTheme } from "./dashboard/useDashboardTheme";
+
+/** Each view's address under /dashboard; Overview is /dashboard itself */
+const VIEW_SLUGS: Record<ViewId, string> = {
+    dashboard: "",
+    "ai-activity": "activity",
+    "policy-enforcement": "policies",
+    "shadow-ai": "shadow-ai",
+    "audit-logs": "audit",
+    settings: "settings",
+};
+
+const viewFromSlug = (slug: string | undefined): ViewId | null => {
+    if (!slug) return "dashboard";
+    const match = (Object.keys(VIEW_SLUGS) as ViewId[]).find((view) => VIEW_SLUGS[view] === slug);
+    return match ?? null;
+};
+
+const viewPath = (view: ViewId): string => (VIEW_SLUGS[view] ? `/dashboard/${VIEW_SLUGS[view]}` : "/dashboard");
+
+const VIEW_TITLES: Record<ViewId, string> = {
+    dashboard: "Overview",
+    "ai-activity": "AI activity",
+    "policy-enforcement": "Policies",
+    "shadow-ai": "Shadow AI",
+    "audit-logs": "Audit log",
+    settings: "Settings",
+};
 
 export type TimeFilter = "today" | "7days" | "30days";
 export type DecisionFilter = "all" | DecisionType;
@@ -35,13 +64,26 @@ interface ThemeProps {
 }
 
 function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
+    const { view: requested } = useParams();
+    if (viewFromSlug(requested) === null) return <Navigate to="/dashboard" replace />;
+    return <DashboardBody theme={theme} onToggleTheme={onToggleTheme} />;
+}
+
+function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
     const { events, shadowAI } = useGovernance();
-    const [currentView, setCurrentView] = useState<ViewId>("dashboard");
+    const { view: slug } = useParams();
+    const routerNavigate = useNavigate();
+    const currentView = viewFromSlug(slug) ?? "dashboard";
+    const setCurrentView = (view: ViewId) => routerNavigate(viewPath(view));
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
     const [timeFilter, setTimeFilter] = useState<TimeFilter>("7days");
     const [searchQuery, setSearchQuery] = useState("");
     const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
     const isWide = useIsWide();
+
+    useEffect(() => {
+        document.title = `${VIEW_TITLES[currentView]} · SURO demo`;
+    }, [currentView]);
 
     const selectedEvent = useMemo(() => events.find((e) => e.event_id === selectedEventId) ?? null, [events, selectedEventId]);
 
@@ -53,7 +95,6 @@ function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
         if (view === "ai-activity") setDecisionFilter("all");
         setSelectedEventId(null);
         setCurrentView(view);
-        window.scrollTo({ top: 0 });
     };
 
     const openEvent = (event: AIEvent) => setSelectedEventId(event.event_id);
@@ -115,6 +156,7 @@ function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
 
     return (
         <div className="min-h-screen suro-dash-bg px-4 pb-7 pt-5 text-foreground md:px-6">
+            <SkipLink />
             <div className="mx-auto flex max-w-[1392px] flex-col gap-5">
                 <Header
                     currentView={currentView}
@@ -125,7 +167,7 @@ function SURODashboardContent({ theme, onToggleTheme }: ThemeProps) {
                     theme={theme}
                     onToggleTheme={onToggleTheme}
                 />
-                <main className="flex flex-col gap-5">{renderView()}</main>
+                <main id="main" tabIndex={-1} className="flex flex-col gap-5 outline-none">{renderView()}</main>
             </div>
             {showDrawer && selectedEvent && (
                 <EventDrawer event={selectedEvent} onClose={() => setSelectedEventId(null)} onViewPolicy={viewPolicy} />

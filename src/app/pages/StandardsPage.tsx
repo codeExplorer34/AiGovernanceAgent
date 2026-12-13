@@ -7,6 +7,7 @@ import { PageHero } from "../components/marketing/PageHero";
 import { Container } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
 import { Button } from "../components/ui/button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const PROTOCOL_SPECS = [
     {
@@ -131,6 +132,7 @@ function CodeBlock({ file, code }: { file: string; code: string }) {
 const SECTION_IDS = CONTENTS.map((item) => item.id);
 
 export function StandardsPage() {
+    usePageMeta({ title: "Technical standards", description: "The SURO standard: how policies are written, evaluated, logged and explained." });
     const active = useActiveSection(SECTION_IDS);
 
     return (

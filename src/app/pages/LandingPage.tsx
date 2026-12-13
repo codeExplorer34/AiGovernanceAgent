@@ -16,8 +16,10 @@ import { Personas } from "../components/marketing/landing/Personas";
 import { Faq } from "../components/marketing/landing/Faq";
 import { useScrollControls } from "../components/ui/SmoothScrollProvider";
 import { Button } from "../components/ui/button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export function LandingPage() {
+    usePageMeta({ description: "SURO watches every model call, enforces policy as code, and writes the audit narrative your regulator will ask for." });
     const { hash, key } = useLocation();
     const { scrollTo } = useScrollControls();
 

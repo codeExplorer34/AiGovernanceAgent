@@ -67,11 +67,21 @@ body {
     background: var(--subtle);
 }
 
-/* Focus states for accessibility */
+/* Focus states for accessibility. Outlines follow border-radius, so pills get a pill-shaped ring. */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+[role="tab"]:focus-visible,
+summary:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
+}
+
+/* Inputs show focus as a ring inside their own border, so the outline would double up */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 0;
 }
 
 /* Responsive image handling */

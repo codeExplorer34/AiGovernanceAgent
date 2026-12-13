@@ -7,8 +7,10 @@ import { Container } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
 import { Faq } from "../components/marketing/landing/Faq";
 import { Button } from "../components/ui/button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export function PricingPage() {
+    usePageMeta({ title: "Pricing", description: "Simple pricing for AI governance, from a free pilot to dedicated, in-region deployments." });
     return (
         <PageShell
             closing={

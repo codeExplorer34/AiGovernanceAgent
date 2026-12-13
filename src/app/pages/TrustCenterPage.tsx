@@ -4,6 +4,7 @@ import { PageShell } from "../components/marketing/PageShell";
 import { PageHero } from "../components/marketing/PageHero";
 import { Section, SectionHeading } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const SECURITY_PILLARS = [
     {
@@ -37,6 +38,7 @@ const RESOURCES = [
 ];
 
 export function TrustCenterPage() {
+    usePageMeta({ title: "Trust Center", description: "How SURO handles your data: your keys, your region, and the frameworks it is designed to align with." });
     return (
         <PageShell>
             <PageHero

@@ -11,6 +11,7 @@ const RiskCalculatorPage = lazy(() => import("./pages/RiskCalculatorPage").then(
 const TrustCenterPage = lazy(() => import("./pages/TrustCenterPage").then(m => ({ default: m.TrustCenterPage })));
 const StandardsPage = lazy(() => import("./pages/StandardsPage").then(m => ({ default: m.StandardsPage })));
 const PricingPage = lazy(() => import("./pages/PricingPage").then(m => ({ default: m.PricingPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then(m => ({ default: m.NotFoundPage })));
 
 import { PageLoader } from "./components/ui/PageLoader";
 import { SmoothScrollProvider } from "./components/ui/SmoothScrollProvider";
@@ -26,7 +27,7 @@ export default function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard/:view?" element={<DashboardPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/sandbox" element={<SandboxPage />} />
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="/trust" element={<TrustCenterPage />} />
             <Route path="/standards" element={<StandardsPage />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </SmoothScrollProvider>

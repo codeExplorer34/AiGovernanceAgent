@@ -6,6 +6,7 @@ import { Container, Eyebrow } from "../components/marketing/Section";
 import { mailto } from "../components/marketing/site";
 import { Button } from "../components/ui/button";
 import { Slider } from "../components/ui/slider";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 interface Industry {
     name: string;
@@ -178,6 +179,7 @@ function Breakdown({ industry, employees, aiAdoption, totalRisk }: { industry: I
 }
 
 export function RiskCalculatorPage() {
+    usePageMeta({ title: "Risk calculator", description: "Put a number on unmonitored AI use: estimate your exposure from teams, tools and regulations." });
     const [employees, setEmployees] = useState(500);
     const [industryIndex, setIndustryIndex] = useState(DEFAULT_INDUSTRY);
     const [aiAdoption, setAiAdoption] = useState(40);

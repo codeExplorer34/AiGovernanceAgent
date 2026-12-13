@@ -30,7 +30,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const lenisRef = useRef<Lenis | null>(null);
   const [state, setState] = useState<ScrollState>({ y: 0, progress: 0, direction: null });
 
-  const isSmooth = !prefersReducedMotion && !NATIVE_SCROLL_PATHS.includes(pathname);
+  const isSmooth = !prefersReducedMotion && !NATIVE_SCROLL_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   useEffect(() => {
     const { gsap, ScrollTrigger } = registerGsap();
