@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Button } from "../../ui/button";
+import { cn } from "../../../lib/utils";
 import { Section, SectionHeading } from "../Section";
 
 const CAPABILITIES = [
@@ -12,45 +12,47 @@ const CAPABILITIES = [
     { title: "Risk calculator", text: "Estimate liability and risk reduction, weighted for your industry." },
 ];
 
+const COLUMNS = 3;
+
 export function ControlPlane() {
     return (
-        <Section tone="raised">
-            <SectionHeading
-                eyebrow="One control plane"
-                title="Risk, security and audit."
-                quiet="Finally looking at the same screen."
-            />
-            <div className="mt-14 grid gap-10 md:mt-[4.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
-                <div className="relative flex min-h-[28rem] flex-col justify-end overflow-hidden rounded-[1.25rem] p-7 md:p-9 lg:min-h-full">
-                    <img
-                        src="/images/redesign/bento-canyon-dusk.jpg"
-                        alt=""
-                        data-parallax
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-background/90" />
-                    <p className="relative font-serif text-4xl leading-[1.15]">
-                        Every team.
-                        <br />
-                        One source of truth.
-                    </p>
-                    <Button asChild size="pill" className="relative mt-7 self-start">
-                        <Link to="/dashboard">View demo</Link>
-                    </Button>
-                </div>
-                <ol className="grid content-start sm:grid-cols-2 sm:gap-x-10">
-                    {CAPABILITIES.map(({ title, text }, index) => (
-                        <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] border-t border-white/[0.12] py-7">
-                            <span className="pt-1 font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</span>
-                            <div>
-                                <h3 className="font-sans text-lg font-medium tracking-normal">{title}</h3>
-                                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{text}</p>
-                            </div>
-                        </li>
-                    ))}
-                </ol>
+        <Section>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+                <SectionHeading
+                    eyebrow="One control plane"
+                    title="Risk, security and audit."
+                    quiet="Finally looking at the same screen."
+                />
+                <Link
+                    to="/dashboard"
+                    className="rounded-sm text-[0.9375rem] text-ember-soft underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                    Every team. One source of truth. Explore the live demo <span aria-hidden="true">→</span>
+                </Link>
             </div>
+            <ol className="mt-12 grid border-t border-white/[0.14] sm:grid-cols-2 lg:grid-cols-3">
+                {CAPABILITIES.map(({ title, text }, index) => {
+                    const firstInRow = index % COLUMNS === 0;
+                    return (
+                        <li
+                            key={title}
+                            className={cn(
+                                "border-white/[0.08] py-6 lg:px-6",
+                                index < CAPABILITIES.length - 1 && "border-b",
+                                index >= CAPABILITIES.length - 2 && "sm:border-b-0",
+                                index >= COLUMNS && "lg:border-b-0",
+                                index % 2 === 1 ? "sm:border-l sm:pl-6" : "sm:pr-6",
+                                firstInRow ? "lg:border-l-0 lg:pl-0" : "lg:border-l",
+                                (index + 1) % COLUMNS === 0 && "lg:pr-0"
+                            )}
+                        >
+                            <span className="font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</span>
+                            <h3 className="mt-1.5 font-sans text-lg font-medium tracking-normal">{title}</h3>
+                            <p className="mt-1.5 text-sm text-muted-foreground">{text}</p>
+                        </li>
+                    );
+                })}
+            </ol>
         </Section>
     );
 }
