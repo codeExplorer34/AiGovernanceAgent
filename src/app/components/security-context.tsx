@@ -26,7 +26,7 @@ interface SecurityContextValue {
     /** Runs the canary probe for a vendor. Simulated in the demo: the result is the sample result. */
     probeVendor: (vendorId: string) => AiVendor["canary"]["result"];
     /** Moves a deletion request to its next step */
-    advanceDeletion: (requestId: string) => void;
+    advanceDeletion: (requestId: string, note?: string) => void;
     /** Opens a deletion request for a vendor, with the method that fits where the data sits */
     requestDeletion: (vendorId: string, location: DataLocation) => string;
 }
@@ -139,7 +139,7 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
     );
 
     const advanceDeletion = useCallback(
-        (requestId: string) => {
+        (requestId: string, note?: string) => {
             const request = deletions.find((d) => d.request_id === requestId);
             if (!request || request.step >= DELETION_STEPS.length - 1) return;
             setDeletions((prev) => prev.map((d) => (d.request_id === requestId ? { ...d, step: d.step + 1 } : d)));
@@ -150,7 +150,7 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
                 action: `Marked ${request.request_id} as ${DELETION_STEPS[request.step + 1].toLowerCase()}`,
                 previous_state: DELETION_STEPS[request.step],
                 new_state: DELETION_STEPS[request.step + 1],
-                rationale: request.method,
+                rationale: note ? `${note} (method: ${request.method})` : request.method,
             });
         },
         [deletions, recordControlChange]

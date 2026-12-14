@@ -6,6 +6,7 @@ import { useGovernance } from "../governance-context";
 import type { EnforcementMode, Policy } from "../types";
 import { EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH } from "./ui";
 import { EmptyState } from "./states";
+import { useReason } from "./ReasonDialog";
 
 interface PoliciesViewProps {
     onViewEvents: () => void;
@@ -28,6 +29,7 @@ function ruleText(policy: Policy): string {
 
 function ModeSwitch({ policy }: { policy: Policy }) {
     const { updatePolicyMode } = useGovernance();
+    const askReason = useReason();
     const current = policy.enforcement_mode ?? "Enforce";
     return (
         <div role="group" aria-label={`${policy.name} mode`} className="inline-flex rounded-full bg-[var(--d-surface)] p-[3px]">
@@ -38,10 +40,20 @@ function ModeSwitch({ policy }: { policy: Policy }) {
                         key={mode}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => {
+                        onClick={async () => {
                             if (active) return;
-                            updatePolicyMode(policy.policy_id, mode);
-                            toast.info(`${policy.policy_id} set to ${mode}.`);
+                            const reason = await askReason({
+                                title: `Set ${policy.policy_id} to ${mode === "Enforce" ? "enforce" : "audit only"}`,
+                                detail:
+                                    mode === "Audit Only"
+                                        ? `${policy.name} will log matches but stop blocking or redacting them.`
+                                        : `${policy.name} will start blocking and redacting matches.`,
+                                confirmLabel: mode === "Enforce" ? "Enforce" : "Switch to audit only",
+                                tone: mode === "Audit Only" ? "danger" : "default",
+                            });
+                            if (!reason) return;
+                            updatePolicyMode(policy.policy_id, mode, reason);
+                            toast.info(`${policy.policy_id} set to ${mode.toLowerCase()} and logged.`);
                         }}
                         className={cn(
                             "h-[34px] rounded-full px-3.5 text-[0.8125rem] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
@@ -58,6 +70,7 @@ function ModeSwitch({ policy }: { policy: Policy }) {
 
 function ActiveSwitch({ policy }: { policy: Policy }) {
     const { togglePolicy } = useGovernance();
+    const askReason = useReason();
     const on = policy.status === "Active";
     return (
         <button
@@ -65,9 +78,18 @@ function ActiveSwitch({ policy }: { policy: Policy }) {
             role="switch"
             aria-checked={on}
             aria-label={`${policy.name} active`}
-            onClick={() => {
-                togglePolicy(policy.policy_id);
-                toast[on ? "warning" : "success"](`${policy.policy_id} ${on ? "disabled" : "enabled"} and written to the audit log.`);
+            onClick={async () => {
+                const reason = await askReason({
+                    title: `${on ? "Turn off" : "Turn on"} ${policy.policy_id}`,
+                    detail: on
+                        ? `${policy.name} will stop checking requests until someone turns it back on. It covers ${policy.regulation}.`
+                        : `${policy.name} will start checking every request again.`,
+                    confirmLabel: on ? "Turn off policy" : "Turn on policy",
+                    tone: on ? "danger" : "default",
+                });
+                if (!reason) return;
+                togglePolicy(policy.policy_id, reason);
+                toast[on ? "warning" : "success"](`${policy.policy_id} ${on ? "turned off" : "turned on"} and logged.`);
             }}
             className={cn(
                 "flex h-7 w-12 shrink-0 rounded-full p-[3px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
@@ -176,20 +198,20 @@ export function PoliciesView({ onViewEvents, onViewHistory }: PoliciesViewProps)
                             </span>
                         </div>
                         <div>
-                            <p className="text-[2rem] font-semibold leading-[1.08] tracking-[-0.02em]">{selected.name}</p>
+                            <p className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">{selected.name}</p>
                             <p className="mt-2.5 text-sm leading-relaxed opacity-90">{selected.description}</p>
                         </div>
                         <div className="flex gap-7">
                             <div>
-                                <p className="text-[2.5rem] font-semibold leading-none">{selected.violation_count}</p>
+                                <p className="text-[2rem] font-semibold leading-none tabular-nums">{selected.violation_count}</p>
                                 <p className="mt-1.5 text-xs opacity-85">violations, 7 days</p>
                             </div>
                             <div>
-                                <p className="text-[2.5rem] font-semibold leading-none">{selected.risk_level}</p>
+                                <p className="text-[2rem] font-semibold leading-none tabular-nums">{selected.risk_level}</p>
                                 <p className="mt-1.5 text-xs opacity-85">risk level</p>
                             </div>
                         </div>
-                        <pre className="whitespace-pre-wrap rounded-[18px] border border-white/20 bg-[rgba(21,23,27,0.22)] p-4 font-mono text-[0.78rem] leading-[1.7]">
+                        <pre className="whitespace-pre-wrap rounded-[18px] border border-white/20 bg-white/[0.05] p-4 font-mono text-[0.78rem] leading-[1.7]">
                             {ruleText(selected)}
                         </pre>
                         <dl className="grid grid-cols-2 gap-3 text-[0.8125rem]">

@@ -6,7 +6,9 @@ import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, RiskLevel } from "../types";
 import type { DecisionFilter, TimeFilter } from "../suro-dashboard";
 import { EventDetail } from "./EventDetail";
-import { Chip, DecisionChip, PageHeader, Panel, PanelHeader, PillButton, RiskChip, Segmented, TD, TH, nameOf } from "./ui";
+import { DecisionChip, PageHeader, Panel, PanelHeader, PillButton, RiskChip, Segmented, TD, TH, fmt, nameOf } from "./ui";
+import { useHeldList } from "./useHeldList";
+import { NewItemsBar } from "./NewItemsBar";
 import { RelativeTime } from "./RelativeTime";
 import { DashSelect } from "./DashSelect";
 import { EmptyState } from "./states";
@@ -36,7 +38,9 @@ function matchesQuery(event: AIEvent, query: string): boolean {
 
 export function ActivityView(props: ActivityViewProps) {
     const { searchQuery, timeFilter, decisionFilter, onDecisionFilterChange, selectedEvent, onEventClick, onCloseEvent, onViewPolicy, showInlineDetail, onClearSearch } = props;
-    const { events, freshEventIds } = useGovernance();
+    const { events: liveEvents, metrics } = useGovernance();
+    // New live events wait behind a bar, so rows never move while someone is clicking
+    const { visible: events, pending, release } = useHeldList(liveEvents, (e) => e.event_id);
     const [riskFilter, setRiskFilter] = useState<"all" | RiskLevel>("all");
     const [teamFilter, setTeamFilter] = useState("all");
     const [newestFirst, setNewestFirst] = useState(true);
@@ -77,7 +81,7 @@ export function ActivityView(props: ActivityViewProps) {
 
     return (
         <>
-            <PageHeader title="AI activity" lead="Every model call SURO checked. Select a row to see why it was decided.">
+            <PageHeader title="AI activity" lead="The latest requests SURO checked, on sample data. Select a row to see why it was decided.">
                 <Segmented<DecisionFilter>
                     label="Decision"
                     value={decisionFilter}
@@ -116,27 +120,54 @@ export function ActivityView(props: ActivityViewProps) {
                             </PillButton>
                         </div>
                     </PanelHeader>
-                    <div className="overflow-x-auto">
+                    <NewItemsBar count={pending} noun="event" onShow={release} />
+                    {/* Phones get one card per event, so the decision is never off-screen */}
+                    <ul className="flex flex-col md:hidden">
+                        {rows.map((event) => (
+                            <li key={event.event_id} className="border-t border-[var(--d-line)] first:border-t-0">
+                                <button
+                                    type="button"
+                                    onClick={() => onEventClick(event)}
+                                    className={cn("flex w-full flex-col gap-1.5 px-1 py-3 text-left outline-none focus-visible:bg-[var(--d-row-hover)]", selectedEvent?.event_id === event.event_id && "bg-[var(--d-selected)]")}
+                                >
+                                    <span className="flex items-center justify-between gap-3">
+                                        <span className="font-medium">{event.app}</span>
+                                        <DecisionChip decision={event.decision} />
+                                    </span>
+                                    <span className="flex items-center justify-between gap-3 text-[0.8125rem] text-muted-foreground">
+                                        <span>{event.team} · {event.model}</span>
+                                        <RiskChip risk={event.risk_level} />
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        <RelativeTime iso={event.timestamp} /> · {event.data_type}
+                                        {event.policy_triggered ? ` · ${event.policy_triggered}` : ""}
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="hidden overflow-x-auto md:block">
                         <table className="w-full min-w-[780px] border-separate border-spacing-0">
                             <thead>
                                 <tr>
-                                    <th scope="col" className={`${TH} w-[13%]`}>
+                                    <th scope="col" className={`${TH} w-[11%]`}>
                                         <button type="button" onClick={() => setNewestFirst((v) => !v)} className="inline-flex items-center gap-1 hover:text-foreground">
                                             Time <ArrowDownUp className="size-3" aria-hidden="true" />
                                             <span className="sr-only">{newestFirst ? "newest first" : "oldest first"}</span>
                                         </button>
                                     </th>
-                                    <th scope="col" className={`${TH} w-[27%]`}>Team / app</th>
-                                    <th scope="col" className={`${TH} w-[18%]`}>Model</th>
+                                    <th scope="col" className={`${TH} w-[24%]`}>Team / app</th>
+                                    <th scope="col" className={`${TH} w-[15%]`}>Model</th>
                                     <th scope="col" className={`${TH} w-[16%]`}>Data</th>
+                                    <th scope="col" className={`${TH} w-[10%]`}>Policy</th>
                                     <th scope="col" className={`${TH} w-[14%]`}>Decision</th>
-                                    <th scope="col" className={`${TH} w-[12%]`}>Risk</th>
+                                    <th scope="col" className={`${TH} w-[10%]`}>Risk</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {rows.length === 0 && (
                                     <tr>
-                                        <td colSpan={6} className={TD}>
+                                        <td colSpan={7} className={TD}>
                                             <EmptyState
                                                 title="No events match"
                                                 text={
@@ -160,7 +191,7 @@ export function ActivityView(props: ActivityViewProps) {
                                 {rows.map((event) => {
                                     const selected = selectedEvent?.event_id === event.event_id;
                                     return (
-                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-[var(--d-row-hover)]", selected && "bg-[var(--d-selected)]", freshEventIds.has(event.event_id) && "suro-row-flash")}>
+                                        <tr key={event.event_id} onClick={() => onEventClick(event)} className={cn("cursor-pointer transition-colors hover:bg-[var(--d-row-hover)]", selected && "bg-[var(--d-selected)]")}>
                                             <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}><RelativeTime iso={event.timestamp} /></td>
                                             <td className={TD}>
                                                 <button
@@ -180,10 +211,11 @@ export function ActivityView(props: ActivityViewProps) {
                                             </td>
                                             <td className={TD}>{event.model}</td>
                                             <td className={`${TD} text-[var(--d-text-2)]`}>{event.data_type}</td>
+                                            <td className={`${TD} font-mono text-[0.8125rem] text-[var(--d-text-2)]`}>{event.policy_triggered ?? "—"}</td>
                                             <td className={TD}>
                                                 <DecisionChip decision={event.decision} />
                                                 {event.decision === "Flagged" && (
-                                                    <span className="mt-1 block text-[0.6875rem] text-muted-foreground">Review: {event.review_status ?? "Pending"}</span>
+                                                    <span className="mt-1 block text-xs text-muted-foreground">Review: {(event.review_status ?? "Pending").toLowerCase()}</span>
                                                 )}
                                             </td>
                                             <td className={TD}><RiskChip risk={event.risk_level} /></td>
@@ -194,20 +226,14 @@ export function ActivityView(props: ActivityViewProps) {
                         </table>
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                        Showing {rows.length} of {events.length} events
+                        Showing {rows.length} of the {events.length} latest sample events. The overview counts {fmt(metrics.total_requests)} requests checked in 7 days.
                     </p>
                 </Panel>
 
-                {showInlineDetail && (
+                {/* The table uses the full width until a row is picked */}
+                {showInlineDetail && selectedEvent && (
                     <aside aria-label="Event detail" className="max-w-full flex-[1_1_380px]">
-                        {selectedEvent ? (
-                            <EventDetail event={selectedEvent} onClose={onCloseEvent} onViewPolicy={onViewPolicy} />
-                        ) : (
-                            <Panel as="div" className="flex min-h-[18rem] flex-col items-center justify-center gap-3 rounded-[28px] text-center">
-                                <Chip tone="ember">No event selected</Chip>
-                                <p className="max-w-[16rem] text-sm text-muted-foreground">Pick a row to see why SURO allowed, flagged or blocked it.</p>
-                            </Panel>
-                        )}
+                        <EventDetail event={selectedEvent} onClose={onCloseEvent} onViewPolicy={onViewPolicy} />
                     </aside>
                 )}
             </div>

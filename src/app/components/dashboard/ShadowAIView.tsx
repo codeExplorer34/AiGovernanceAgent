@@ -5,6 +5,7 @@ import { useGovernance } from "../governance-context";
 import type { ShadowAIDetection, ShadowAIStatus } from "../types";
 import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, initialsOf, nameOf, statusTone } from "./ui";
 import { EmptyState } from "./states";
+import { useReason } from "./ReasonDialog";
 import { useSearchParams } from "react-router-dom";
 import { useSecurity } from "../security-context";
 import { SubTabs, Toolbar } from "./kit";
@@ -18,24 +19,32 @@ const DETECTION_SOURCES = [
 
 function Actions({ tool }: { tool: ShadowAIDetection }) {
     const { updateShadowAIStatus } = useGovernance();
-    const set = (status: ShadowAIStatus, rationale: string, message: string) => {
-        updateShadowAIStatus(tool.detection_id, status, rationale);
+    const askReason = useReason();
+    const set = async (status: ShadowAIStatus, title: string, message: string) => {
+        const reason = await askReason({
+            title,
+            detail: `${tool.tool_name}, used by ${tool.user} from ${tool.source_app}.`,
+            confirmLabel: status === "Approved" ? "Approve" : status === "Unapproved" ? "Block" : "Move to review",
+            tone: status === "Unapproved" ? "danger" : "default",
+        });
+        if (!reason) return;
+        updateShadowAIStatus(tool.detection_id, status, reason);
         toast.success(message);
     };
     return (
         <div className="inline-flex gap-2">
             {tool.status === "Unapproved" && (
-                <PillButton size="sm" onClick={() => set("Under Review", `Placed ${tool.tool_name} under review.`, `${tool.tool_name} moved to review.`)}>
+                <PillButton size="sm" onClick={() => set("Under Review", `Move ${tool.tool_name} to review`, `${tool.tool_name} moved to review.`)}>
                     Review
                 </PillButton>
             )}
             {tool.status !== "Unapproved" && (
-                <PillButton size="sm" onClick={() => set("Unapproved", `Blocked ${tool.tool_name} across ${tool.source_app}.`, `${tool.tool_name} blocked and logged.`)}>
+                <PillButton size="sm" onClick={() => set("Unapproved", `Block ${tool.tool_name}`, `${tool.tool_name} blocked and logged.`)}>
                     Block
                 </PillButton>
             )}
             {tool.status !== "Approved" && (
-                <PillButton size="sm" variant="solid" onClick={() => set("Approved", `Approved ${tool.tool_name} for ${tool.source_app}.`, `${tool.tool_name} approved and logged.`)}>
+                <PillButton size="sm" variant="solid" onClick={() => set("Approved", `Approve ${tool.tool_name}`, `${tool.tool_name} approved and logged.`)}>
                     Approve
                 </PillButton>
             )}
@@ -81,7 +90,7 @@ export function ShadowAIView() {
                     lead="MCP servers your people's AI tools connect to, found on laptops and in repos. Allowlist the ones you trust behind the gateway."
                     stats={[
                         { label: "Servers found", value: mcpServers.length },
-                        { label: "Not allowlisted", value: openMcp.length, note: <Chip tone="blocked">{openMcp.filter((s) => s.risk === "High").length} high</Chip> },
+                        { label: "Not allowlisted", value: openMcp.length, note: <span className="text-xs font-medium text-[var(--d-bad-fg)]">{openMcp.filter((s) => s.risk === "High").length} high</span> },
                         { label: "Endpoints", value: endpoints },
                         { label: "MDM locked", value: `${mcpServers.filter((s) => s.mdm_locked).length}/${mcpServers.length}` },
                     ]}
@@ -93,8 +102,10 @@ export function ShadowAIView() {
     }
     const tools = [...shadowAI].sort((a, b) => b.request_count - a.request_count);
     const unapproved = tools.filter((t) => t.status === "Unapproved");
-    const unapprovedRequests = unapproved.reduce((sum, t) => sum + t.request_count, 0);
-    const peak = Math.max(1, ...tools.map((t) => t.request_count));
+    // The card counts only tools without approval, so its total and its bars always agree
+    const notApproved = tools.filter((t) => t.status !== "Approved");
+    const notApprovedRequests = notApproved.reduce((sum, t) => sum + t.request_count, 0);
+    const peak = Math.max(1, ...notApproved.map((t) => t.request_count));
     const busiestUnapproved = unapproved[0];
 
     return (
@@ -106,36 +117,26 @@ export function ShadowAIView() {
                     { label: "Tools detected", value: tools.length, note: <span className="text-xs text-muted-foreground">{tools.filter((t) => t.is_new).length} new</span> },
                     { label: "Unapproved", value: unapproved.length },
                     { label: "Under review", value: tools.filter((t) => t.status === "Under Review").length },
-                    {
-                        label: "Not yet approved",
-                        value: metrics.shadow_ai_incidents,
-                        note: (
-                            <Chip tone={metrics.shadow_ai_incidents_change <= 0 ? "allowed" : "blocked"}>
-                                {metrics.shadow_ai_incidents_change > 0 ? "+" : "−"}
-                                {Math.abs(metrics.shadow_ai_incidents_change)}%
-                            </Chip>
-                        ),
-                    },
                 ]}
             />
             {tabs}
 
             <div className="flex flex-wrap items-stretch gap-4">
-                <EmberPanel aria-label="Unapproved usage" className="max-w-full flex-[1_1_360px]">
-                    <p className="text-[0.9375rem] font-semibold">Requests to unapproved tools</p>
+                <EmberPanel aria-label="Requests to tools without approval" className="order-last max-w-full flex-[1_1_360px]">
+                    <p className="text-[0.9375rem] font-semibold">Requests to tools without approval</p>
                     <div>
-                        <p className="text-[4.5rem] font-semibold leading-[0.95] tracking-[-0.03em]">{fmt(unapprovedRequests)}</p>
-                        <p className="mt-2 text-[0.8125rem] opacity-90">
-                            this week, from {unapproved.length} {unapproved.length === 1 ? "tool" : "tools"} still in use
+                        <p className="text-[3rem] font-semibold leading-none tracking-[-0.02em] tabular-nums">{fmt(notApprovedRequests)}</p>
+                        <p className="mt-2 text-[0.8125rem] opacity-80">
+                            this week, from {notApproved.length} {notApproved.length === 1 ? "tool" : "tools"} that are unapproved or in review
                         </p>
                     </div>
                     <ul className="flex flex-col gap-3" aria-label="Requests by tool">
-                        {tools.map((tool) => (
+                        {notApproved.map((tool) => (
                             <li key={tool.detection_id} className="grid grid-cols-[8.25rem_minmax(0,1fr)_3.25rem] items-center gap-2.5 text-[0.8125rem]">
                                 <span className="truncate">{tool.tool_name}</span>
                                 <span aria-hidden="true" className="h-2.5 rounded-full bg-white/20">
                                     <span
-                                        className={`block h-2.5 rounded-full ${tool.status === "Unapproved" ? "bg-white" : "bg-white/45"}`}
+                                        className="block h-2.5 rounded-full bg-white/80"
                                         style={{ width: `${Math.max(3, (tool.request_count / peak) * 100)}%` }}
                                     />
                                 </span>
@@ -143,10 +144,9 @@ export function ShadowAIView() {
                             </li>
                         ))}
                     </ul>
-                    <p className="text-xs opacity-85">Solid bars are tools that are not approved.</p>
                     {busiestUnapproved && (
-                        <div className="mt-auto rounded-[18px] border border-white/25 bg-[rgba(21,23,27,0.16)] p-4">
-                            <p className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] opacity-90">SURO NOTE</p>
+                        <div className="mt-auto rounded-[18px] border border-white/25 bg-white/[0.05] p-4">
+                            <p className="font-mono text-xs font-semibold tracking-[0.08em] opacity-90">SURO NOTE</p>
                             <p className="mt-2 text-sm leading-snug">
                                 {busiestUnapproved.tool_name} in {busiestUnapproved.source_app} is the busiest unapproved tool, with {fmt(busiestUnapproved.request_count)} requests. Routing it through the approved gateway would bring them under policy.
                             </p>
@@ -188,9 +188,9 @@ export function ShadowAIView() {
                                                 <div>
                                                     <p className="flex items-center gap-2 font-medium">
                                                         {tool.tool_name}
-                                                        {tool.is_new && <Chip tone="ember">New</Chip>}
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
+                                                        {tool.is_new && <span className="font-medium text-[var(--d-ember-text)]">New · </span>}
                                                         {nameOf(tool.user)} · last seen {formatDistanceToNow(new Date(tool.last_seen), { addSuffix: true })}
                                                     </p>
                                                 </div>
@@ -209,7 +209,7 @@ export function ShadowAIView() {
                     <ol className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 border-t border-[var(--d-line)] pt-[18px]">
                         {DETECTION_SOURCES.map((source) => (
                             <li key={source.title}>
-                                <p className="font-mono text-[0.6875rem] font-semibold text-[var(--d-ember-text)]">{source.title}</p>
+                                <p className="font-mono text-xs font-semibold text-[var(--d-ember-text)]">{source.title}</p>
                                 <p className="mt-1.5 text-[0.8125rem] leading-snug text-[var(--d-text-2)]">{source.text}</p>
                             </li>
                         ))}

@@ -6,10 +6,12 @@ import { toast } from "sonner";
 import { useGovernance } from "../governance-context";
 import type { AIEvent } from "../types";
 import { NAV_ITEMS, type ViewId } from "./Header";
+import { useReason } from "./ReasonDialog";
 
 /** The second key of each "g then …" shortcut */
 export const GO_KEYS: Record<string, ViewId> = {
     o: "dashboard",
+    i: "triage",
     a: "ai-activity",
     p: "policy-enforcement",
     s: "shadow-ai",
@@ -77,7 +79,7 @@ export function useDashboardShortcuts({ onPalette, onHelp, onSearch, onGo }: Sho
 
 function Kbd({ children }: { children: React.ReactNode }) {
     return (
-        <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-[var(--d-line-strong)] bg-[var(--d-surface)] px-1.5 font-mono text-[0.6875rem] text-[var(--d-text-2)]">
+        <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-[var(--d-line-strong)] bg-[var(--d-surface)] px-1.5 font-mono text-xs text-[var(--d-text-2)]">
             {children}
         </kbd>
     );
@@ -108,6 +110,7 @@ export function CommandPalette({ open, onOpenChange, onGo, onOpenEvent, onViewPo
         if (!open) setQuery("");
     }, [open]);
 
+    const askReason = useReason();
     const run = (action: () => void) => {
         onOpenChange(false);
         action();
@@ -152,9 +155,15 @@ export function CommandPalette({ open, onOpenChange, onGo, onOpenEvent, onViewPo
                                             key={`allow-${event.event_id}`}
                                             value={`allow approve ${event.event_id} ${event.app}`}
                                             onSelect={() =>
-                                                run(() => {
-                                                    reviewFlaggedEvent(event.event_id, "Approved", "Allowed from the command palette.");
-                                                    toast.success(`${event.event_id} allowed and written to the audit log.`);
+                                                run(async () => {
+                                                    const reason = await askReason({
+                                                        title: `Allow ${event.event_id}`,
+                                                        detail: `${event.app} sent ${event.data_type.toLowerCase()} to ${event.model}. Allowing it releases the request.`,
+                                                        confirmLabel: "Allow request",
+                                                    });
+                                                    if (!reason) return;
+                                                    reviewFlaggedEvent(event.event_id, "Approved", reason);
+                                                    toast.success(`${event.event_id} allowed and logged.`);
                                                 })
                                             }
                                             className={ITEM}
@@ -169,9 +178,15 @@ export function CommandPalette({ open, onOpenChange, onGo, onOpenEvent, onViewPo
                                             key={`approve-${tool.detection_id}`}
                                             value={`approve ${tool.detection_id} ${tool.tool_name}`}
                                             onSelect={() =>
-                                                run(() => {
-                                                    updateShadowAIStatus(tool.detection_id, "Approved", `Approved ${tool.tool_name} from the command palette.`);
-                                                    toast.success(`${tool.tool_name} approved and written to the audit log.`);
+                                                run(async () => {
+                                                    const reason = await askReason({
+                                                        title: `Approve ${tool.tool_name}`,
+                                                        detail: `Approving lets ${tool.user} keep using it from ${tool.source_app}.`,
+                                                        confirmLabel: "Approve tool",
+                                                    });
+                                                    if (!reason) return;
+                                                    updateShadowAIStatus(tool.detection_id, "Approved", reason);
+                                                    toast.success(`${tool.tool_name} approved and logged.`);
                                                 })
                                             }
                                             className={ITEM}

@@ -2,9 +2,11 @@ import React from "react";
 import { cn } from "../../lib/utils";
 import type { DecisionType, RiskLevel } from "../types";
 
-/** The one ember focus card each page carries */
-export const EMBER_PANEL =
-    "bg-[radial-gradient(120%_70%_at_80%_0%,#E9773F_0%,#D9622B_45%,#C2501F_100%)] text-[#FFF6EE]";
+/**
+ * The one dark focus card a page may carry. It used to be ember; ember now means "act on this",
+ * so a summary card stays neutral and a real alert can stand out.
+ */
+export const EMBER_PANEL = "bg-[var(--d-ink)] text-[#F3F4F6] border border-white/[0.06]";
 
 /** Shared table cell styles, so every table reads the same */
 export const TH = "px-3 pb-2.5 text-left text-xs font-medium text-muted-foreground";
@@ -62,13 +64,19 @@ export function DecisionChip({ decision }: { decision: DecisionType }) {
     );
 }
 
+/** Risk as a dot and a word, not a badge: it describes the row, it isn't something to act on */
 export function RiskChip({ risk }: { risk: RiskLevel }) {
     return (
-        <Chip>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-[var(--d-text-2)]">
             <span aria-hidden="true" className={cn("size-2 rounded-full", RISK_DOT[risk])} />
             {risk}
-        </Chip>
+        </span>
     );
+}
+
+/** A change figure beside a stat, as coloured text rather than a badge */
+export function Delta({ value, good }: { value: string; good: boolean }) {
+    return <span className={cn("text-xs font-medium tabular-nums", good ? "text-[var(--d-ok-fg)]" : "text-[var(--d-warn-fg)]")}>{value}</span>;
 }
 
 interface PanelProps extends React.HTMLAttributes<HTMLElement> {
@@ -154,7 +162,7 @@ interface SegmentedProps<T extends string> {
 /** A pill row of mutually exclusive filters, as in the top nav */
 export function Segmented<T extends string>({ options, value, onChange, label, className }: SegmentedProps<T>) {
     return (
-        <div role="group" aria-label={label} className={cn("flex flex-wrap gap-1 rounded-full border border-border bg-card p-1", className)}>
+        <div role="group" aria-label={label} className={cn("flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 [scrollbar-width:none]", className)}>
             {options.map((option) => {
                 const active = option.value === value;
                 return (
@@ -164,7 +172,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
                         aria-pressed={active}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
+                            "flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
                             "outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
                             active ? "bg-foreground text-background" : "text-[var(--d-text-2)] hover:bg-[var(--d-hover)] hover:text-foreground"
                         )}
@@ -211,7 +219,7 @@ export function PageHeader({ title, lead, stats, children }: PageHeaderProps) {
                     ))}
                 </dl>
             )}
-            {children && <div className="flex flex-wrap gap-2.5">{children}</div>}
+            {children && <div className="flex min-w-0 max-w-full flex-wrap gap-2.5">{children}</div>}
         </section>
     );
 }

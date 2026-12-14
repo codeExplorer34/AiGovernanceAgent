@@ -7,6 +7,7 @@ import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, ReviewStatus } from "../types";
 import { Chip, EMBER_PANEL, PillButton, nameOf, statusTone } from "./ui";
 import { RelativeTime } from "./RelativeTime";
+import { useReason } from "./ReasonDialog";
 
 interface EventDetailProps {
     event: AIEvent;
@@ -28,9 +29,21 @@ function ReviewBox({ event }: { event: AIEvent }) {
 
     useEffect(() => setNotes(event.reviewer_notes ?? ""), [event.event_id, event.reviewer_notes]);
 
-    const decide = (next: ReviewStatus) => {
-        reviewFlaggedEvent(event.event_id, next, notes);
-        toast.success(`${event.event_id} marked ${next} and written to the audit log.`);
+    const askReason = useReason();
+    const decide = async (next: ReviewStatus) => {
+        const typed = notes.trim();
+        const reason =
+            typed.length >= 8
+                ? typed
+                : await askReason({
+                      title: `${next === "Approved" ? "Allow" : next === "Escalated" ? "Escalate" : "Close"} ${event.event_id}`,
+                      detail: `${event.app} → ${event.model}, ${event.data_type.toLowerCase()}. The reason is written to the audit log with your name.`,
+                      confirmLabel: next === "Approved" ? "Allow request" : next === "Escalated" ? "Escalate" : "Mark remediated",
+                  });
+        if (!reason) return;
+        reviewFlaggedEvent(event.event_id, next, reason);
+        setNotes(reason);
+        toast.success(`${event.event_id} marked ${next.toLowerCase()} and logged.`);
     };
 
     return (
@@ -51,7 +64,7 @@ function ReviewBox({ event }: { event: AIEvent }) {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add a note for the audit log"
+                placeholder="Reason for the audit log (required)"
                 className="resize-none rounded-xl border border-[var(--d-line-strong)] bg-background px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
             />
             <div className="flex flex-wrap gap-2">
@@ -91,7 +104,7 @@ export function EventDetail({ event, onClose, onViewPolicy, className }: EventDe
                         <X className="size-4" aria-hidden="true" />
                     </button>
                 </div>
-                <p className="mt-[18px] text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.02em]">{event.decision}</p>
+                <p className="mt-[18px] text-[2rem] font-semibold leading-none tracking-[-0.02em]">{event.decision}</p>
                 <p className="mt-1.5 text-sm opacity-90">
                     {event.app} → {event.model}
                 </p>
@@ -110,12 +123,12 @@ export function EventDetail({ event, onClose, onViewPolicy, className }: EventDe
 
             <div className="flex flex-col gap-[18px] p-5 md:px-[22px]">
                 <section>
-                    <h3 className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground">WHY SURO DECIDED</h3>
+                    <h3 className="font-mono text-xs font-semibold tracking-[0.08em] text-muted-foreground">WHY SURO DECIDED</h3>
                     <p className="mt-2 text-[0.9375rem] leading-relaxed">{event.explanation ?? "No explanation was recorded for this event."}</p>
                 </section>
 
                 <section>
-                    <h3 className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground">DETECTED IN THE PROMPT</h3>
+                    <h3 className="font-mono text-xs font-semibold tracking-[0.08em] text-muted-foreground">DETECTED IN THE PROMPT</h3>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                         {entities.length === 0 ? (
                             <span className="text-sm text-muted-foreground">Nothing sensitive found.</span>

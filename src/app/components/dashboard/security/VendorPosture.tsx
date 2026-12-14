@@ -6,7 +6,7 @@ import { useSecurity } from "../../security-context";
 import type { AiVendor, ControlState, DataLocation } from "../../security-types";
 import { RelativeTime } from "../RelativeTime";
 import { Panel, PillButton, fmt, type Tone } from "../ui";
-import { Breakdown, DetailPanel, IdChip, InsightNote, LIST_TD, LIST_TH, SectionLabel, SplitLayout, StackedBar, StatTiles, StatusDot, rowClass } from "../kit";
+import { Breakdown, DetailPanel, DotText, IdChip, InsightNote, LIST_TD, LIST_TH, SectionLabel, SplitLayout, StackedBar, StatTiles, StatusDot, rowClass } from "../kit";
 
 export const CONTROLS = [
     { key: "minimise", label: "Minimise", text: "PII is redacted or tokenised before it leaves" },
@@ -22,6 +22,11 @@ export const trainingTone = (v: AiVendor): Tone =>
     v.training === "Off by contract and setting" ? "allowed" : v.training === "Off by setting only" ? "flagged" : "blocked";
 
 export const canaryTone = (result: AiVendor["canary"]["result"]): Tone => (result === "Clean" ? "allowed" : result === "Hit" ? "blocked" : "neutral");
+
+/** A hit is the one canary result that needs action, so only a hit gets a badge */
+export function CanaryResult({ result }: { result: AiVendor["canary"]["result"] }) {
+    return result === "Hit" ? <StatusDot tone="blocked">Hit</StatusDot> : <DotText tone={canaryTone(result)}>{result}</DotText>;
+}
 
 const DEFAULT_LOCATION: Record<AiVendor["account"], DataLocation> = {
     Enterprise: "RAG index",
@@ -91,7 +96,7 @@ function VendorDetail({ vendor, onClose, onOpenDeletion }: { vendor: AiVendor; o
                                 <p className="text-sm font-medium">{c.label}</p>
                                 <p className="text-xs text-muted-foreground">{c.text}</p>
                             </div>
-                            <StatusDot tone={CONTROL_TONE[vendor.controls[c.key]]}>{vendor.controls[c.key]}</StatusDot>
+                            <DotText tone={CONTROL_TONE[vendor.controls[c.key]]}>{vendor.controls[c.key]}</DotText>
                         </li>
                     ))}
                 </ul>
@@ -108,7 +113,7 @@ function VendorDetail({ vendor, onClose, onOpenDeletion }: { vendor: AiVendor; o
                             label: "Last probe",
                             value: vendor.canary.last_probe ? (
                                 <span className="inline-flex items-center gap-2">
-                                    <StatusDot tone={canaryTone(vendor.canary.result)}>{vendor.canary.result}</StatusDot>
+                                    <CanaryResult result={vendor.canary.result} />
                                     <RelativeTime iso={vendor.canary.last_probe} className="text-xs text-muted-foreground" />
                                 </span>
                             ) : (
@@ -172,12 +177,12 @@ export function VendorPosture({ onOpenDeletion }: { onOpenDeletion: (id: string)
                                             </div>
                                         </td>
                                         <td className={LIST_TD}>
-                                            <StatusDot tone={trainingTone(vendor)}>{vendor.training}</StatusDot>
-                                            <span className="mt-1 block text-[0.6875rem] text-muted-foreground">Retention: {vendor.retention}</span>
+                                            <DotText tone={trainingTone(vendor)}>{vendor.training}</DotText>
+                                            <span className="mt-1 block text-xs text-muted-foreground">Retention: {vendor.retention}</span>
                                         </td>
                                         <td className={`${LIST_TD} text-right tabular-nums`}>{fmt(vendor.requests_30d)}</td>
                                         <td className={LIST_TD}><ControlDots vendor={vendor} /></td>
-                                        <td className={LIST_TD}><StatusDot tone={canaryTone(vendor.canary.result)}>{vendor.canary.result}</StatusDot></td>
+                                        <td className={LIST_TD}><CanaryResult result={vendor.canary.result} /></td>
                                     </tr>
                                 ))}
                             </tbody>

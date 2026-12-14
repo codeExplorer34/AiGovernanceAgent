@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
-import { Activity, Bell, Building2, ChevronDown, LayoutGrid, Moon, Radar, ScrollText, Search, Settings, ShieldCheck, Sun, X, type LucideIcon } from "lucide-react";
+import { Activity, Bell, Building2, Inbox, ChevronDown, LayoutGrid, Moon, Radar, ScrollText, Search, Settings, ShieldCheck, Sun, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { LogoMark } from "../marketing/Logo";
 import type { DashboardTheme } from "./useDashboardTheme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
-export type ViewId = "dashboard" | "ai-activity" | "policy-enforcement" | "shadow-ai" | "vendors" | "audit-logs" | "settings";
+export type ViewId = "dashboard" | "triage" | "ai-activity" | "policy-enforcement" | "shadow-ai" | "vendors" | "audit-logs" | "settings";
 
 export const NAV_ITEMS: readonly { id: ViewId; label: string; icon: LucideIcon }[] = [
     { id: "dashboard", label: "Overview", icon: LayoutGrid },
+    { id: "triage", label: "Triage", icon: Inbox },
     { id: "ai-activity", label: "AI activity", icon: Activity },
     { id: "policy-enforcement", label: "Policies", icon: ShieldCheck },
     { id: "shadow-ai", label: "Shadow AI", icon: Radar },
@@ -148,7 +149,7 @@ export function Header(props: HeaderProps) {
                         onClick={onOpenPalette}
                         aria-label="Open the command palette"
                         title="Command palette (Ctrl K)"
-                        className="shrink-0 rounded-md border border-[var(--d-line-strong)] bg-[var(--d-surface)] px-1.5 py-0.5 font-mono text-[0.6875rem] text-[var(--d-text-2)] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
+                        className="shrink-0 rounded-md border border-[var(--d-line-strong)] bg-[var(--d-surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--d-text-2)] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
                     >
                         ⌘K
                     </button>
@@ -192,8 +193,8 @@ export function Header(props: HeaderProps) {
 
                 <button
                     type="button"
-                    onClick={() => onNavigate("dashboard")}
-                    aria-label={`${pendingCount} items waiting for review`}
+                    onClick={() => onNavigate("triage")}
+                    aria-label={`${pendingCount} items waiting in triage`}
                     className="relative flex size-11 items-center justify-center rounded-full border border-[var(--d-line-strong)] bg-card outline-none transition-colors hover:bg-[var(--d-surface)] focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
                 >
                     <Bell className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />

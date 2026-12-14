@@ -7,7 +7,10 @@ import { ActivityView } from "./dashboard/ActivityView";
 import { PoliciesView } from "./dashboard/PoliciesView";
 import { ShadowAIView } from "./dashboard/ShadowAIView";
 import { VendorsView } from "./dashboard/security/VendorsView";
-import { SecurityProvider } from "./security-context";
+import { SecurityProvider, useSecurity } from "./security-context";
+import { TriageView } from "./dashboard/triage/TriageView";
+import { buildQueue } from "./dashboard/triage/queue";
+import { ReasonProvider } from "./dashboard/ReasonDialog";
 import { AuditView } from "./dashboard/AuditView";
 import { SettingsView } from "./dashboard/SettingsView";
 import { EventDrawer } from "./dashboard/EventDetail";
@@ -23,6 +26,7 @@ import type { DashboardTheme } from "./dashboard/useDashboardTheme";
 /** Each view's address under /dashboard; Overview is /dashboard itself */
 const VIEW_SLUGS: Record<ViewId, string> = {
     dashboard: "",
+    triage: "triage",
     "ai-activity": "activity",
     "policy-enforcement": "policies",
     "shadow-ai": "shadow-ai",
@@ -41,6 +45,7 @@ const viewPath = (view: ViewId): string => (VIEW_SLUGS[view] ? `/dashboard/${VIE
 
 const VIEW_TITLES: Record<ViewId, string> = {
     dashboard: "Overview",
+    triage: "Triage",
     "ai-activity": "AI activity",
     "policy-enforcement": "Policies",
     "shadow-ai": "Shadow AI",
@@ -124,9 +129,12 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
 
     const selectedEvent = useMemo(() => events.find((e) => e.event_id === selectedEventId) ?? null, [events, selectedEventId]);
 
-    const pendingCount =
-        events.filter((e) => e.decision === "Flagged" && (e.review_status ?? "Pending") === "Pending").length +
-        shadowAI.filter((s) => s.status === "Under Review").length;
+    // The bell counts the same queue Triage shows
+    const { mcpServers, vendors, deletions } = useSecurity();
+    const pendingCount = useMemo(
+        () => buildQueue({ events, shadowAI, mcpServers, vendors, deletions, local: {} }).length,
+        [events, shadowAI, mcpServers, vendors, deletions]
+    );
 
     const navigate = (view: ViewId) => {
         if (view === "ai-activity") setDecisionFilter("all");
@@ -187,6 +195,13 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                 );
             case "policy-enforcement":
                 return <PoliciesView onViewEvents={() => drillDown("all")} onViewHistory={() => navigate("audit-logs")} />;
+            case "triage":
+                return (
+                    <TriageView
+                        onOpenEvent={openEvent}
+                        onOpenView={(view, tab) => routerNavigate(`${viewPath(view)}${tab ? `?tab=${encodeURIComponent(tab)}` : ""}`)}
+                    />
+                );
             case "shadow-ai":
                 return <ShadowAIView />;
             case "vendors":
@@ -254,7 +269,9 @@ export function SURODashboard({ theme, onToggleTheme }: ThemeProps) {
     return (
         <GovernanceProvider>
             <SecurityProvider>
-                <SURODashboardContent theme={theme} onToggleTheme={onToggleTheme} />
+                <ReasonProvider>
+                    <SURODashboardContent theme={theme} onToggleTheme={onToggleTheme} />
+                </ReasonProvider>
             </SecurityProvider>
         </GovernanceProvider>
     );

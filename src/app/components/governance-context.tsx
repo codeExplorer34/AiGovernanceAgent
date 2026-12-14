@@ -72,8 +72,8 @@ interface GovernanceContextValue {
   controlAuditLogs: ControlAuditEntry[];
   settings: GovernanceSettings;
   metrics: DashboardMetrics;
-  togglePolicy: (policyId: string) => void;
-  updatePolicyMode: (policyId: string, mode: EnforcementMode) => void;
+  togglePolicy: (policyId: string, rationale?: string) => void;
+  updatePolicyMode: (policyId: string, mode: EnforcementMode, rationale?: string) => void;
   updateShadowAIStatus: (detectionId: string, status: ShadowAIStatus, rationale?: string) => void;
   reviewFlaggedEvent: (eventId: string, reviewStatus: ReviewStatus, notes: string) => void;
   updateSettings: (nextSettings: GovernanceSettings) => { ok: boolean; warning?: string };
@@ -193,7 +193,7 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
   );
 
   const togglePolicy = useCallback(
-    (policyId: string) => {
+    (policyId: string, rationale?: string) => {
       setPolicies(prev =>
         prev.map(p => {
           if (p.policy_id !== policyId) return p;
@@ -205,7 +205,7 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
             action: `${nextStatus === "Active" ? "Enabled" : "Disabled"} policy ${p.policy_id}`,
             previous_state: p.status,
             new_state: nextStatus,
-            rationale: `Policy ${p.policy_id} (${p.version ?? "v1.0"}) status changed via Policy Enforcement console.`
+            rationale: rationale ?? `Policy ${p.policy_id} (${p.version ?? "v1.0"}) status changed via Policy Enforcement console.`
           });
           return { ...p, status: nextStatus };
         })
@@ -215,7 +215,7 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
   );
 
   const updatePolicyMode = useCallback(
-    (policyId: string, mode: EnforcementMode) => {
+    (policyId: string, mode: EnforcementMode, rationale?: string) => {
       setPolicies(prev =>
         prev.map(p => {
           if (p.policy_id !== policyId || p.enforcement_mode === mode) return p;
@@ -225,7 +225,8 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
             target_name: p.name,
             action: `Changed enforcement mode for ${p.policy_id}`,
             previous_state: p.enforcement_mode ?? "Enforce",
-            new_state: mode
+            new_state: mode,
+            rationale
           });
           return { ...p, enforcement_mode: mode };
         })

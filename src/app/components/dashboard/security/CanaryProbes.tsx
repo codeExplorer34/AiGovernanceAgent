@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { useSecurity } from "../../security-context";
 import { RelativeTime } from "../RelativeTime";
 import { Panel, PillButton, TD, TH, fmt } from "../ui";
-import { InsightNote, StatusDot } from "../kit";
-import { canaryTone } from "./VendorPosture";
+import { InsightNote } from "../kit";
+import { CanaryResult } from "./VendorPosture";
 
 /** Seeded fake records per vendor and the probes that look for them: the "Verify" control */
 export function CanaryProbes() {
@@ -41,7 +41,7 @@ export function CanaryProbes() {
                                 <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}><RelativeTime iso={vendor.canary.seeded_at} /></td>
                                 <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}>{vendor.canary.last_probe ? <RelativeTime iso={vendor.canary.last_probe} /> : "Never"}</td>
                                 <td className={`${TD} text-right tabular-nums`}>{fmt(vendor.canary.prompts_tried)}</td>
-                                <td className={TD}><StatusDot tone={canaryTone(vendor.canary.result)}>{vendor.canary.result}</StatusDot></td>
+                                <td className={TD}><CanaryResult result={vendor.canary.result} /></td>
                                 <td className={`${TD} text-right`}>
                                     <PillButton
                                         size="sm"

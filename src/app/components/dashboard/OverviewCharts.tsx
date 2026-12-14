@@ -35,11 +35,7 @@ function ChartTip({ x, y, title, rows }: ChartTipProps) {
     );
 }
 
-const BASE_Y = 190;
-const START_X = 20;
-const WIDTH = 560;
-
-interface OutcomeArcsProps {
+interface OutcomeBarProps {
     total: number;
     allowed: number;
     flagged: number;
@@ -47,119 +43,49 @@ interface OutcomeArcsProps {
     onSelect: (decision: DecisionType) => void;
 }
 
-interface Arc {
-    from: number;
-    to: number;
-    ry: number;
-}
+/** Decision colours, shared by both charts: neutral for routine, amber for held, red for stopped */
+const DECISION_SWATCH: Record<DecisionType, string> = {
+    Allowed: "bg-[var(--d-mark)]",
+    Flagged: "bg-[#D99A1E]",
+    Blocked: "bg-[#E5603F]",
+};
 
-const centre = (arc: Arc) => (arc.from + arc.to) / 2;
-const arcPath = ({ from, to, ry }: Arc) => `M${from} ${BASE_Y} A${(to - from) / 2} ${ry} 0 0 1 ${to} ${BASE_Y}`;
-const heightFor = (span: number) => Math.min(122, Math.max(30, span * 0.56));
+const DECISIONS: readonly DecisionType[] = ["Allowed", "Flagged", "Blocked"];
 
-/** Half-ellipse arcs sized by share of requests, read left to right along one axis */
-export function OutcomeArcs({ total, allowed, flagged, blocked, onSelect }: OutcomeArcsProps) {
-    const allowedEnd = START_X + (WIDTH * allowed) / total;
-    const flaggedEnd = allowedEnd + (WIDTH * flagged) / total;
-    const end = START_X + WIDTH;
-    const arcs = {
-        Allowed: { from: START_X, to: allowedEnd, ry: heightFor(allowedEnd - START_X) },
-        Flagged: { from: allowedEnd, to: flaggedEnd, ry: heightFor(flaggedEnd - allowedEnd) },
-        Blocked: { from: flaggedEnd, to: end, ry: heightFor(end - flaggedEnd) },
-    } satisfies Record<DecisionType, Arc>;
+/** One bar split by decision, then a row per decision you can open */
+export function OutcomeBar({ total, allowed, flagged, blocked, onSelect }: OutcomeBarProps) {
     const counts: Record<DecisionType, number> = { Allowed: allowed, Flagged: flagged, Blocked: blocked };
-    const [active, setActive] = useState<DecisionType | null>(null);
-    const activeArc = active ? arcs[active] : null;
-
+    const safeTotal = Math.max(1, total);
     return (
-        <div className="relative">
-            {active && activeArc && (
-                <ChartTip
-                    x={(centre(activeArc) / 600) * 100}
-                    y={((BASE_Y - activeArc.ry) / 226) * 100}
-                    title={active}
-                    rows={[
-                        { label: "Requests", value: fmt(counts[active]) },
-                        { label: "Share", value: pct(counts[active], total) },
-                    ]}
-                />
-            )}
-            <svg
-                viewBox="0 0 600 226"
+        <div className="flex flex-col gap-4">
+            <div
                 role="img"
                 aria-label={`Of ${fmt(total)} requests, ${fmt(allowed)} were allowed, ${fmt(flagged)} flagged and ${fmt(blocked)} blocked`}
-                className="h-auto w-full text-foreground"
+                className="flex h-3 w-full gap-[2px] overflow-hidden rounded"
             >
-                <path d={`M${START_X} ${BASE_Y} A${WIDTH / 2} 150 0 0 1 ${end} ${BASE_Y}`} fill="none" style={{ stroke: "var(--d-mark)" }} strokeWidth="1.5" strokeDasharray="4 5" />
-                <path d={arcPath(arcs.Allowed)} fill="none" stroke="currentColor" strokeWidth="2" />
-                <path d={arcPath(arcs.Flagged)} fill="none" stroke="currentColor" strokeWidth="2" />
-                <path d={`${arcPath(arcs.Blocked)} Z`} fill="rgba(233,138,82,0.16)" stroke="#E98A52" strokeWidth="2" />
-                {(Object.keys(arcs) as DecisionType[]).map((decision) => (
-                    <path
-                        key={decision}
-                        d={`${arcPath(arcs[decision])} Z`}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`${decision}: ${fmt(counts[decision])} requests, ${pct(counts[decision], total)}. Press Enter to see them.`}
-                        fill="transparent"
-                        stroke={active === decision ? "var(--d-focus)" : "transparent"}
-                        strokeWidth="3"
-                        className="cursor-pointer outline-none"
-                        onPointerEnter={() => setActive(decision)}
-                        onPointerLeave={() => setActive(null)}
-                        onFocus={() => setActive(decision)}
-                        onBlur={() => setActive(null)}
-                        onClick={() => onSelect(decision)}
-                        onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                onSelect(decision);
-                            }
-                        }}
-                    />
-                ))}
-                <line x1="12" y1={BASE_Y} x2="590" y2={BASE_Y} style={{ stroke: "var(--d-line-strong)" }} strokeWidth="1.5" />
-                <g fontSize="12" textAnchor="middle" style={{ fill: "var(--muted-foreground)" }} fontFamily="inherit">
-                    <text x="300" y="14">All requests</text>
-                    <text x="300" y="30" fill="currentColor" fontWeight="600">{fmt(total)}</text>
-                    {(Object.keys(arcs) as DecisionType[]).map((decision) => {
-                        const arc = arcs[decision];
-                        const top = BASE_Y - arc.ry;
-                        const ember = decision === "Blocked";
-                        // The widest arc is labelled inside, so its label never meets the dashed total arc
-                        const inside = arc.ry >= 90;
-                        const labelY = inside ? top + 28 : top - 24;
-                        return (
-                            <g key={decision}>
-                                <text x={centre(arc)} y={labelY} style={{ fill: ember ? "var(--d-ember-text)" : "var(--muted-foreground)" }}>{decision}</text>
-                                <text x={centre(arc)} y={labelY + 16} style={{ fill: ember ? "var(--d-ember-text)" : "currentColor" }} fontWeight="600">{fmt(counts[decision])}</text>
-                            </g>
-                        );
-                    })}
-                    <text x={START_X} y="214">0</text>
-                    <text x={allowedEnd} y="214">{pct(allowed, total)}</text>
-                    {end - flaggedEnd > 56 && <text x={flaggedEnd} y="214">{pct(allowed + flagged, total)}</text>}
-                    <text x={end} y="214">100%</text>
-                </g>
-                <g fill="currentColor">
-                    <circle cx={START_X} cy={BASE_Y} r="4" />
-                    <circle cx={allowedEnd} cy={BASE_Y} r="4" />
-                    <circle cx={flaggedEnd} cy={BASE_Y} r="4" />
-                    <circle cx={end} cy={BASE_Y} r="4" fill="#E98A52" />
-                </g>
-            </svg>
-            <div className="mt-2 flex flex-wrap gap-2">
-                {(Object.keys(counts) as DecisionType[]).map((decision) => (
-                    <button
-                        key={decision}
-                        type="button"
-                        onClick={() => onSelect(decision)}
-                        className="h-9 rounded-full border border-[var(--d-line-strong)] px-3.5 text-[0.8125rem] font-medium text-[var(--d-text-2)] outline-none transition-colors hover:bg-[var(--d-surface)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
-                    >
-                        See {decision.toLowerCase()} →
-                    </button>
+                {DECISIONS.map((decision) => (
+                    <span key={decision} className={cn("h-full min-w-[3px]", DECISION_SWATCH[decision])} style={{ flexGrow: counts[decision], flexBasis: 0 }} />
                 ))}
             </div>
+            <ul className="flex flex-col">
+                {DECISIONS.map((decision) => (
+                    <li key={decision}>
+                        <button
+                            type="button"
+                            onClick={() => onSelect(decision)}
+                            className="grid w-full grid-cols-[minmax(0,1fr)_auto_4rem_1rem] items-center gap-3 border-t border-[var(--d-line)] py-2.5 text-left text-sm outline-none transition-colors hover:bg-[var(--d-row-hover)] focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]"
+                        >
+                            <span className="flex items-center gap-2">
+                                <span aria-hidden="true" className={cn("size-2.5 rounded-sm", DECISION_SWATCH[decision])} />
+                                {decision}
+                            </span>
+                            <span className="font-semibold tabular-nums">{fmt(counts[decision])}</span>
+                            <span className="text-right text-[0.8125rem] tabular-nums text-muted-foreground">{pct(counts[decision], safeTotal)}</span>
+                            <span aria-hidden="true" className="text-muted-foreground">→</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }
@@ -172,9 +98,9 @@ export interface DayVolume {
 }
 
 const SEGMENTS = [
-    { key: "allowed", label: "Allowed", swatch: "bg-[var(--d-mark)]" },
-    { key: "flagged", label: "Flagged", swatch: "bg-foreground" },
-    { key: "blocked", label: "Blocked", swatch: "bg-[#E98A52]" },
+    { key: "allowed", label: "Allowed", swatch: DECISION_SWATCH.Allowed },
+    { key: "flagged", label: "Flagged", swatch: DECISION_SWATCH.Flagged },
+    { key: "blocked", label: "Blocked", swatch: DECISION_SWATCH.Blocked },
 ] as const;
 
 /** Stacked daily bars with a 2px gap between segments. Hover or arrow through the bars for exact counts. */

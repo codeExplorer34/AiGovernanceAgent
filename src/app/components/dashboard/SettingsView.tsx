@@ -26,9 +26,9 @@ const ALERTS: readonly { key: AlertKey; label: string; hint: string }[] = [
 ];
 
 const INTEGRATIONS = [
-    { mark: "Si", name: "SIEM", hint: "Forward every audit entry to your SIEM", cta: "Configure", note: "SIEM forwarding needs the backend gateway." },
-    { mark: "Sl", name: "Slack", hint: "Send review requests to a channel", cta: "Connect", note: "Slack sign-in needs the backend gateway." },
-    { mark: "Ap", name: "API access", hint: "Read-only keys for your own reports", cta: "Manage keys", note: "Key management comes with an enterprise deployment." },
+    { mark: "Si", name: "SIEM", hint: "Forward every audit entry to your SIEM", state: "Building next" },
+    { mark: "Sl", name: "Slack", hint: "Send review requests to a channel", state: "Building next" },
+    { mark: "Ap", name: "API access", hint: "Read-only keys for your own reports", state: "Later" },
 ] as const;
 
 const RETENTION: readonly { value: GovernanceSettings["retention_period"]; label: string }[] = [
@@ -137,7 +137,8 @@ export function SettingsView() {
                                             <p className="text-sm font-medium">{item.name}</p>
                                             <p className="mt-0.5 text-xs text-muted-foreground">{item.hint}</p>
                                         </div>
-                                        <PillButton size="sm" onClick={() => toast.info(item.note)}>{item.cta}</PillButton>
+                                        {/* Not built yet, so no button pretends it can be configured */}
+                                        <span className="shrink-0 text-xs font-medium text-muted-foreground">{item.state}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -148,7 +149,7 @@ export function SettingsView() {
                 <EmberPanel aria-label="Default risk threshold" className="max-w-full flex-[1_1_360px]">
                     <p className="text-[0.9375rem] font-semibold">Default risk threshold</p>
                     <div>
-                        <p className="text-[4.5rem] font-semibold leading-[0.95] tracking-[-0.03em]">
+                        <p className="text-[3rem] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                             {THRESHOLDS.find((t) => t.value === draft.default_risk_threshold)?.label}
                         </p>
                         <p className="mt-2 text-[0.8125rem] opacity-90">{THRESHOLDS.find((t) => t.value === draft.default_risk_threshold)?.hint}</p>
@@ -173,8 +174,8 @@ export function SettingsView() {
                             );
                         })}
                     </div>
-                    <div className="rounded-[18px] border border-white/25 bg-[rgba(21,23,27,0.16)] p-4">
-                        <p className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] opacity-90">AT THIS SETTING</p>
+                    <div className="rounded-[18px] border border-white/25 bg-white/[0.05] p-4">
+                        <p className="font-mono text-xs font-semibold tracking-[0.08em] opacity-90">AT THIS SETTING</p>
                         <p className="mt-2.5 text-[1.625rem] font-semibold">
                             {held} of {events.length}
                         </p>

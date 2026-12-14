@@ -24,6 +24,7 @@ import {
     rowClass,
 } from "../kit";
 import { McpRequestDialog } from "./McpRequestDialog";
+import { useReason } from "../ReasonDialog";
 
 type StatusFilter = "open" | "all" | "Approved";
 
@@ -31,8 +32,17 @@ const STATUS_LABEL: Record<ShadowAIStatus, string> = { Unapproved: "Not allowlis
 
 function McpDetail({ server, onClose }: { server: McpServer; onClose: () => void }) {
     const { decideMcp } = useSecurity();
-    const decide = (status: ShadowAIStatus, message: string) => {
-        decideMcp(server.server_id, status, message);
+    const askReason = useReason();
+    const decide = async (status: ShadowAIStatus, message: string) => {
+        const verb = status === "Approved" ? "Allowlist" : status === "Unapproved" ? "Block" : "Send back";
+        const reason = await askReason({
+            title: `${verb} ${server.name}`,
+            detail: `${server.client} on ${server.endpoints} endpoints; reaches ${server.data_scope.toLowerCase()}.`,
+            confirmLabel: verb,
+            tone: status === "Unapproved" ? "danger" : "default",
+        });
+        if (!reason) return;
+        decideMcp(server.server_id, status, reason);
         toast.success(message);
     };
     const settled = server.status === "Approved";
@@ -166,7 +176,7 @@ export function McpView() {
                                             <td className={LIST_TD}><RiskChip risk={server.risk} /></td>
                                             <td className={LIST_TD}>
                                                 <StatusDot tone={statusTone(server.status)}>{STATUS_LABEL[server.status]}</StatusDot>
-                                                <span className="mt-1 block text-[0.6875rem] text-muted-foreground">
+                                                <span className="mt-1 block text-xs text-muted-foreground">
                                                     Seen <RelativeTime iso={server.first_seen} />
                                                 </span>
                                             </td>

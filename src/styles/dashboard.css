@@ -6,6 +6,7 @@
  */
 :root {
   --d-surface: #1b2330;
+  --d-ink: #222a37;
   --d-text-2: #b4bdc9;
   --d-line: rgba(226, 234, 245, 0.08);
   --d-line-strong: rgba(226, 234, 245, 0.14);
@@ -56,6 +57,7 @@ html.suro-light {
   --ring: #d9622b;
 
   --d-surface: #f2f0eb;
+  --d-ink: #17191e;
   --d-text-2: #4e535b;
   --d-line: #eeebe5;
   --d-line-strong: #e3dfd8;

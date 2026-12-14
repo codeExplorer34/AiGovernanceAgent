@@ -35,7 +35,7 @@ export function SubTabs<T extends string>({ tabs, value, onChange, label }: { ta
                     >
                         {tab.label}
                         {tab.count !== undefined && (
-                            <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-nums", active ? "bg-foreground text-background" : "bg-[var(--d-surface)] text-[var(--d-text-2)]")}>
+                            <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums", active ? "bg-foreground text-background" : "bg-[var(--d-surface)] text-[var(--d-text-2)]")}>
                                 {tab.count}
                             </span>
                         )}
@@ -74,13 +74,32 @@ export function rowClass(selected: boolean): string {
 export const LIST_TD = "px-3 py-3 align-middle text-sm";
 export const LIST_TH = "px-3 pb-2 text-left text-xs font-medium text-muted-foreground";
 
-/** A record's ID as a small chip with a mark, as in "#CO-118" */
-export function IdChip({ id, icon, tone = "ember" }: { id: string; icon?: React.ReactNode; tone?: Tone }) {
+/** A record's ID in monospace grey: identity, not status, so it gets no badge */
+export function IdChip({ id, icon }: { id: string; icon?: React.ReactNode }) {
     return (
-        <Chip tone={tone} className="font-mono text-[0.6875rem]">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-xs text-[var(--d-text-2)]">
             {icon}
             {id}
-        </Chip>
+        </span>
+    );
+}
+
+const DOT_COLOR: Record<Tone, string> = {
+    allowed: "bg-[#3E9A6A]",
+    flagged: "bg-[#D99A1E]",
+    blocked: "bg-[#E5603F]",
+    neutral: "bg-[var(--d-text-2)]",
+    info: "bg-[#5B8DEF]",
+    ember: "bg-[#E98A52]",
+};
+
+/** A state as a coloured dot and plain text, for descriptions that don't need acting on */
+export function DotText({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+    return (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-[var(--d-text-2)]">
+            <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", DOT_COLOR[tone])} />
+            {children}
+        </span>
     );
 }
 
@@ -116,7 +135,7 @@ export function DetailPanel({ id, status, title, subtitle, onClose, footer, chil
                     </button>
                 )}
             </div>
-            <h2 className="mt-3 text-xl font-semibold leading-tight">{title}</h2>
+            <h2 className="mt-3 font-sans text-xl font-semibold leading-tight tracking-normal">{title}</h2>
             {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
             <div className="mt-4 flex flex-col gap-5">{children}</div>
             {footer && <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-[var(--d-line)] pt-4">{footer}</div>}
@@ -131,7 +150,7 @@ export function StatTiles({ tiles }: { tiles: readonly { icon: React.ReactNode; 
                 <div key={tile.label} className="flex min-w-0 items-start gap-2 rounded-2xl border border-[var(--d-line)] p-3">
                     <span aria-hidden="true" className="mt-0.5 text-muted-foreground [&_svg]:size-4">{tile.icon}</span>
                     <div className="min-w-0">
-                        <dt className="text-[0.6875rem] text-muted-foreground">{tile.label}</dt>
+                        <dt className="text-xs text-muted-foreground">{tile.label}</dt>
                         <dd className="text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{tile.value}</dd>
                     </div>
                 </div>
@@ -141,7 +160,7 @@ export function StatTiles({ tiles }: { tiles: readonly { icon: React.ReactNode; 
 }
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
-    return <h3 className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{children}</h3>;
+    return <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">{children}</h3>;
 }
 
 /** Label and value rows, like the reference's cost breakdown */
@@ -187,7 +206,7 @@ export function ApprovalChain({ steps }: { steps: readonly ApprovalStep[] }) {
                     </div>
                     <div className="flex flex-col items-end gap-1">
                         <StatusDot tone={STEP_TONE[step.state]}>{step.state}</StatusDot>
-                        {step.at && <RelativeTime iso={step.at} className="text-[0.6875rem] text-muted-foreground" />}
+                        {step.at && <RelativeTime iso={step.at} className="text-xs text-muted-foreground" />}
                     </div>
                 </li>
             ))}

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSecurity } from "../../security-context";
 import { DELETION_STEPS } from "../../security-types";
-import { Chip, PageHeader } from "../ui";
+import { PageHeader } from "../ui";
 import { SubTabs, Toolbar } from "../kit";
 import { VendorPosture } from "./VendorPosture";
 import { CanaryProbes } from "./CanaryProbes";
@@ -37,7 +37,7 @@ export function VendorsView() {
                 stats={[
                     { label: "Training off, in contract", value: `${trainingOff}/${vendors.length}` },
                     { label: "Verified by canary", value: `${verified}/${vendors.length}` },
-                    { label: "Canary hits", value: hits, note: hits > 0 ? <Chip tone="blocked">Act now</Chip> : undefined },
+                    { label: "Canary hits", value: hits, note: hits > 0 ? <span className="text-xs font-medium text-[var(--d-bad-fg)]">needs action</span> : undefined },
                     { label: "Open deletions", value: open },
                 ]}
             />

@@ -184,7 +184,7 @@ export const mockEvents: AIEvent[] = [
     timestamp: "2026-02-04T12:33:42Z",
     team: "Sales",
     app: "Proposal Generator",
-    model: "Unauthorized ChatGPT",
+    model: "ChatGPT (personal)",
     data_type: "Client Information",
     decision: "Blocked",
     risk_level: "High",
@@ -317,7 +317,7 @@ export const mockPolicies: Policy[] = [
 export const mockShadowAI: ShadowAIDetection[] = [
   {
     detection_id: "sha_001",
-    tool_name: "ChatGPT (Unauthorized)",
+    tool_name: "ChatGPT",
     source_app: "Browser Extension",
     user: "ryan.taylor@company.com",
     risk_level: "High",

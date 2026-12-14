@@ -4,22 +4,29 @@ import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, AuditEventCategory, ControlAuditEntry } from "../types";
-import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, Segmented, TD, TH, statusTone, type Tone } from "./ui";
-import { RelativeTime } from "./RelativeTime";
+import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, Segmented, TD, TH, statusTone } from "./ui";
+import { ExactTime } from "./RelativeTime";
+import { DashSelect } from "./DashSelect";
+import { useHeldList } from "./useHeldList";
+import { NewItemsBar } from "./NewItemsBar";
 import { EmptyState } from "./states";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 20;
 type CategoryFilter = "all" | AuditEventCategory;
 type Framework = "GDPR" | "SOX" | "HIPAA";
+type RangeFilter = "24h" | "7d" | "all";
 
-const CATEGORY_TONE: Record<AuditEventCategory, Tone> = {
-    "AI Request": "neutral",
-    "Policy Change": "ember",
-    "Shadow AI": "flagged",
-    "Review Disposition": "info",
-    "Settings Change": "neutral",
-    "Vendor Review": "info",
-    "Data Deletion": "ember",
+const RANGE_MS: Record<RangeFilter, number> = { "24h": 24 * 60 * 60 * 1000, "7d": 7 * 24 * 60 * 60 * 1000, all: Number.POSITIVE_INFINITY };
+
+/** Short labels for the category column: plain text, since the same word on every row tells you nothing as a badge */
+const CATEGORY_LABEL: Record<AuditEventCategory, string> = {
+    "AI Request": "Request",
+    "Policy Change": "Policy",
+    "Shadow AI": "Shadow AI",
+    "Review Disposition": "Review",
+    "Settings Change": "Settings",
+    "Vendor Review": "Vendor",
+    "Data Deletion": "Deletion",
 };
 
 const RETENTION_LABELS: Record<string, string> = {
@@ -58,8 +65,11 @@ interface AuditViewProps {
 }
 
 export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
-    const { events, controlAuditLogs, policies, settings } = useGovernance();
+    const { events: liveEvents, controlAuditLogs, policies, settings } = useGovernance();
+    // Live requests wait behind a bar; your own control changes show at once
+    const { visible: events, pending, release } = useHeldList(liveEvents, (e) => e.event_id);
     const [category, setCategory] = useState<CategoryFilter>("all");
+    const [range, setRange] = useState<RangeFilter>("all");
     const [search, setSearch] = useState(searchQuery);
     const [page, setPage] = useState(1);
 
@@ -95,12 +105,14 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
+        const since = Date.now() - RANGE_MS[range];
         return rows.filter(
             (r) =>
                 (category === "all" || r.category === category) &&
+                new Date(r.timestamp).getTime() >= since &&
                 (!q || [r.id, r.summary, r.actor, r.category, r.status].some((field) => field.toLowerCase().includes(q)))
         );
-    }, [rows, category, search]);
+    }, [rows, category, search, range]);
 
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const current = Math.min(page, pages);
@@ -145,6 +157,8 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                         { value: "Policy Change", label: "Policy changes" },
                         { value: "Shadow AI", label: "Shadow AI" },
                         { value: "Review Disposition", label: "Reviews" },
+                        { value: "Vendor Review", label: "Vendors" },
+                        { value: "Data Deletion", label: "Deletions" },
                         { value: "Settings Change", label: "Settings" },
                     ]}
                 />
@@ -168,20 +182,34 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                                     className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
                                 />
                             </label>
+                            <DashSelect<RangeFilter>
+                                label="Time range"
+                                value={range}
+                                onChange={(value) => {
+                                    setRange(value);
+                                    setPage(1);
+                                }}
+                                options={[
+                                    { value: "24h", label: "Last 24 hours" },
+                                    { value: "7d", label: "Last 7 days" },
+                                    { value: "all", label: "All time" },
+                                ]}
+                            />
                             <PillButton onClick={exportCsv} disabled={filtered.length === 0}>
                                 <Download aria-hidden="true" /> CSV
                             </PillButton>
                         </div>
                     </PanelHeader>
+                    <NewItemsBar count={pending} noun="request" onShow={release} />
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[820px] border-separate border-spacing-0">
+                        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0">
                             <thead>
                                 <tr>
-                                    <th scope="col" className={`${TH} w-[13%]`}>Time</th>
-                                    <th scope="col" className={`${TH} w-[15%]`}>Category</th>
-                                    <th scope="col" className={`${TH} w-[36%]`}>What happened</th>
-                                    <th scope="col" className={`${TH} w-[12%]`}>Result</th>
-                                    <th scope="col" className={`${TH} w-[24%]`}>Hash chain</th>
+                                    <th scope="col" className={`${TH} w-[19%]`}>Time</th>
+                                    <th scope="col" className={`${TH} w-[9%]`}>Type</th>
+                                    <th scope="col" className={`${TH} w-[40%]`}>What happened</th>
+                                    <th scope="col" className={`${TH} w-[13%]`}>Result</th>
+                                    <th scope="col" className={`${TH} w-[19%]`}>Hash chain</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -204,20 +232,20 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                                 )}
                                 {visible.map((row) => (
                                     <tr key={row.id} className={cn(row.event && "cursor-pointer hover:bg-[var(--d-row-hover)]")} onClick={row.event ? () => onEventClick(row.event as AIEvent) : undefined}>
-                                        <td className={`${TD} text-[0.8125rem] text-[var(--d-text-2)]`}><RelativeTime iso={row.timestamp} /></td>
-                                        <td className={TD}><Chip tone={CATEGORY_TONE[row.category]}>{row.category}</Chip></td>
-                                        <td className={TD}>
+                                        <td className={`${TD} py-2.5 text-[0.8125rem]`}><ExactTime iso={row.timestamp} /></td>
+                                        <td className={`${TD} py-2.5 text-[0.8125rem] text-[var(--d-text-2)]`}>{CATEGORY_LABEL[row.category]}</td>
+                                        <td className={`${TD} py-2.5`} title={`${row.summary}\n${row.actor}`}>
                                             {row.event ? (
-                                                <button type="button" onClick={(e) => { e.stopPropagation(); onEventClick(row.event as AIEvent); }} className="text-left font-medium outline-none focus-visible:underline">
+                                                <button type="button" onClick={(e) => { e.stopPropagation(); onEventClick(row.event as AIEvent); }} className="block w-full truncate text-left font-medium outline-none focus-visible:underline">
                                                     {row.summary}
                                                 </button>
                                             ) : (
-                                                <p className="font-medium">{row.summary}</p>
+                                                <p className="truncate font-medium">{row.summary}</p>
                                             )}
-                                            <p className="mt-0.5 text-xs text-muted-foreground">{row.actor}</p>
+                                            <p className="truncate text-xs text-muted-foreground">{row.actor}</p>
                                         </td>
-                                        <td className={TD}><Chip tone={statusTone(row.status)}>{row.status}</Chip></td>
-                                        <td className={TD}>
+                                        <td className={`${TD} py-2.5`}><Chip tone={statusTone(row.status)}>{row.status}</Chip></td>
+                                        <td className={`${TD} py-2.5`}>
                                             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--d-text-2)]">
                                                 {row.previous && <span>{short(row.previous)}</span>}
                                                 {row.previous && <span aria-hidden="true" className="text-[var(--d-mark)]">→</span>}
@@ -248,19 +276,12 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                         </span>
                     </div>
                     <div>
-                        <p className="text-[4rem] font-semibold leading-[0.95] tracking-[-0.03em]">{rows.length}</p>
+                        <p className="text-[3rem] font-semibold leading-none tracking-[-0.02em] tabular-nums">{rows.length}</p>
                         <p className="mt-2 text-[0.8125rem] opacity-90">
                             {chainBreak
                                 ? `entries; ${chainBreak.audit_id} does not carry the hash of the entry before it.`
                                 : "entries, each control change carrying the hash of the one before it."}
                         </p>
-                    </div>
-                    <div aria-hidden="true" className="flex items-center gap-1.5">
-                        <span className="h-[34px] flex-1 rounded-[10px] border-[1.5px] border-white/55" />
-                        <span className="w-3.5 border-t-[1.5px] border-white/70" />
-                        <span className="h-[34px] flex-1 rounded-[10px] border-[1.5px] border-white/75" />
-                        <span className="w-3.5 border-t-[1.5px] border-white/70" />
-                        <span className="h-[34px] flex-1 rounded-[10px] border-[1.5px] border-white bg-white/20" />
                     </div>
                     <dl className="grid grid-cols-2 gap-3.5 border-t border-white/25 pt-4 text-[0.8125rem]">
                         <div><dt className="opacity-80">Retention</dt><dd className="mt-1 text-[0.9375rem] font-semibold">{RETENTION_LABELS[settings.retention_period]}</dd></div>
@@ -268,8 +289,8 @@ export function AuditView({ searchQuery, onEventClick }: AuditViewProps) {
                         <div><dt className="opacity-80">Control changes</dt><dd className="mt-1 text-[0.9375rem] font-semibold">{controlAuditLogs.length} entries</dd></div>
                         <div><dt className="opacity-80">Reviews decided</dt><dd className="mt-1 text-[0.9375rem] font-semibold">{controlAuditLogs.filter((c) => c.category === "Review Disposition").length}</dd></div>
                     </dl>
-                    <div className="mt-auto flex flex-col gap-2.5 rounded-[18px] border border-white/25 bg-[rgba(21,23,27,0.16)] p-4">
-                        <p className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] opacity-90">COMPLIANCE REPORTS</p>
+                    <div className="mt-auto flex flex-col gap-2.5 rounded-[18px] border border-white/25 bg-white/[0.05] p-4">
+                        <p className="font-mono text-xs font-semibold tracking-[0.08em] opacity-90">COMPLIANCE REPORTS</p>
                         {(["GDPR", "SOX", "HIPAA"] as const).map((framework, index) => (
                             <PillButton key={framework} variant={index === 0 ? "white" : "whiteOutline"} onClick={() => complianceReport(framework)} className="h-11 justify-between">
                                 {framework} report <Download aria-hidden="true" />

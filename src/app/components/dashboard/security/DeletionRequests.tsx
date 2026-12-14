@@ -6,6 +6,7 @@ import { useSecurity } from "../../security-context";
 import { DELETION_STEPS, type DeletionRequest } from "../../security-types";
 import { RelativeTime } from "../RelativeTime";
 import { Panel, PillButton } from "../ui";
+import { useReason } from "../ReasonDialog";
 import { Breakdown, DetailPanel, IdChip, InsightNote, LIST_TD, LIST_TH, SectionLabel, SplitLayout, StatTiles, StatusDot, rowClass } from "../kit";
 
 const isDone = (r: DeletionRequest) => r.step >= DELETION_STEPS.length - 1;
@@ -35,6 +36,7 @@ function Steps({ step }: { step: number }) {
 
 export function DeletionRequests({ focusId }: { focusId: string | null }) {
     const { deletions, vendors, advanceDeletion } = useSecurity();
+    const askReason = useReason();
     const [selectedId, setSelectedId] = useState<string | null>(focusId ?? deletions[0]?.request_id ?? null);
     const selected = deletions.find((d) => d.request_id === selectedId) ?? null;
     const vendorName = (id: string) => vendors.find((v) => v.vendor_id === id)?.name ?? id;
@@ -109,8 +111,15 @@ export function DeletionRequests({ focusId }: { focusId: string | null }) {
                             ) : (
                                 <PillButton
                                     variant="solid"
-                                    onClick={() => {
-                                        advanceDeletion(selected.request_id);
+                                    onClick={async () => {
+                                        const reason = await askReason({
+                                            title: `Mark ${selected.request_id} ${DELETION_STEPS[selected.step + 1].toLowerCase()}`,
+                                            detail: "Say what confirms this step, such as the vendor's ticket or the probe result.",
+                                            confirmLabel: `Mark ${DELETION_STEPS[selected.step + 1].toLowerCase()}`,
+                                            placeholder: "e.g. Vendor confirmed purge in ticket LUM-8812",
+                                        });
+                                        if (!reason) return;
+                                        advanceDeletion(selected.request_id, reason);
                                         toast.success(`${selected.request_id}: ${DELETION_STEPS[selected.step + 1].toLowerCase()}.`);
                                     }}
                                 >

@@ -72,3 +72,14 @@ export function RelativeTime({ iso, className }: RelativeTimeProps) {
         </TooltipPrimitive.Provider>
     );
 }
+
+/** The exact time with its UTC offset, for audit records where "3 min ago" is not enough */
+export function ExactTime({ iso, className }: RelativeTimeProps) {
+    const date = new Date(iso);
+    return (
+        <time dateTime={iso} className={cn("font-mono tabular-nums", className)}>
+            {format(date, "yyyy-MM-dd HH:mm:ss")}
+            <span className="text-muted-foreground"> {format(date, "xxx")}</span>
+        </time>
+    );
+}

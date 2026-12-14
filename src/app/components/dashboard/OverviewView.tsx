@@ -6,9 +6,10 @@ import { downloadTextFile, useGovernance } from "../governance-context";
 import type { AIEvent, DecisionType, ShadowAIDetection } from "../types";
 import type { DecisionFilter, TimeFilter } from "../suro-dashboard";
 import type { ViewId } from "./Header";
-import { DailyVolume, OutcomeArcs } from "./OverviewCharts";
-import { Avatar, Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, nameOf, pct } from "./ui";
+import { DailyVolume, OutcomeBar } from "./OverviewCharts";
+import { Avatar, Delta, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, nameOf, pct } from "./ui";
 import { RelativeTime } from "./RelativeTime";
+import { useReason } from "./ReasonDialog";
 import { EmptyState } from "./states";
 
 // Week-on-week changes for the sample period; the sample data carries only the total's change
@@ -49,19 +50,32 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
     const { reviewFlaggedEvent, updateShadowAIStatus, freshEventIds } = useGovernance();
     const high = events.filter((e) => e.risk_level === "High").length + tools.filter((t) => t.risk_level === "High").length;
 
-    const allow = (event: AIEvent) => {
-        reviewFlaggedEvent(event.event_id, "Approved", "Allowed from the overview.");
-        toast.success(`${event.event_id} allowed and written to the audit log.`);
+    const askReason = useReason();
+    const allow = async (event: AIEvent) => {
+        const reason = await askReason({
+            title: `Allow ${event.event_id}`,
+            detail: `${event.app} sent ${event.data_type.toLowerCase()} to ${event.model}. Allowing it releases the request.`,
+            confirmLabel: "Allow request",
+        });
+        if (!reason) return;
+        reviewFlaggedEvent(event.event_id, "Approved", reason);
+        toast.success(`${event.event_id} allowed and logged.`);
     };
-    const approve = (tool: ShadowAIDetection) => {
-        updateShadowAIStatus(tool.detection_id, "Approved", `Approved ${tool.tool_name} from the overview.`);
-        toast.success(`${tool.tool_name} approved and written to the audit log.`);
+    const approve = async (tool: ShadowAIDetection) => {
+        const reason = await askReason({
+            title: `Approve ${tool.tool_name}`,
+            detail: `Approving lets ${tool.user} keep using it from ${tool.source_app}.`,
+            confirmLabel: "Approve tool",
+        });
+        if (!reason) return;
+        updateShadowAIStatus(tool.detection_id, "Approved", reason);
+        toast.success(`${tool.tool_name} approved and logged.`);
     };
 
     return (
         <Panel id="reviews">
             <PanelHeader title="Reviews waiting on you">
-                <Chip className="mr-auto">{events.length + tools.length} pending · {high} high risk</Chip>
+                <span className="mr-auto text-[0.8125rem] text-muted-foreground">{events.length + tools.length} pending · {high} high risk</span>
                 <button type="button" onClick={() => onNavigate("ai-activity")} className="text-sm font-medium text-[var(--d-text-2)] hover:text-foreground">
                     View all
                 </button>
@@ -89,7 +103,7 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
                                 <tr key={event.event_id} className={freshEventIds.has(event.event_id) ? "suro-row-flash" : undefined}>
                                     <td className={TD}>
                                         <p className="font-medium">Flagged request</p>
-                                        <Chip tone="flagged" className="mt-1 font-mono">{event.policy_triggered} · {event.event_id}</Chip>
+                                        <span className="mt-0.5 block font-mono text-xs text-[var(--d-text-2)]">{event.policy_triggered} · {event.event_id}</span>
                                     </td>
                                     <td className={TD}>
                                         <p>{event.team}</p>
@@ -117,7 +131,7 @@ function ReviewsTable({ events, tools, onEventClick, onNavigate }: ReviewsProps)
                                 <tr key={tool.detection_id}>
                                     <td className={TD}>
                                         <p className="font-medium">New AI tool</p>
-                                        <Chip className="mt-1 font-mono">{tool.detection_id}</Chip>
+                                        <span className="mt-0.5 block font-mono text-xs text-[var(--d-text-2)]">{tool.detection_id}</span>
                                     </td>
                                     <td className={TD}>
                                         <p>{tool.tool_name}</p>
@@ -172,10 +186,10 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                 title="Governance overview"
                 lead={`${settings.organization_name} · ${format(new Date(), "EEEE, MMM d")}`}
                 stats={[
-                    { label: "Requests checked", value: fmt(total), note: <Chip tone="allowed">{signed(metrics.total_requests_change)}</Chip> },
+                    { label: "Requests checked", value: fmt(total), note: <Delta value={signed(metrics.total_requests_change)} good /> },
                     { label: "Allowed", value: pct(allowed, total), note: <span className="text-xs text-muted-foreground">{fmt(allowed)}</span> },
-                    { label: "Flagged", value: fmt(flagged), note: <Chip tone="flagged">{signed(CHANGE.flagged)}</Chip> },
-                    { label: "Blocked", value: fmt(blocked), note: <Chip tone="allowed">{signed(CHANGE.blocked)}</Chip> },
+                    { label: "Flagged", value: fmt(flagged), note: <Delta value={signed(CHANGE.flagged)} good={CHANGE.flagged <= 0} /> },
+                    { label: "Blocked", value: fmt(blocked), note: <Delta value={signed(CHANGE.blocked)} good={CHANGE.blocked <= 0} /> },
                 ]}
             >
                 <PillButton variant="solid" onClick={exportReport}>
@@ -190,7 +204,7 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                             <PanelHeader title="Where requests went">
                                 <ArrowLink label="Open AI activity" onClick={() => onDrillDown("all")} />
                             </PanelHeader>
-                            <OutcomeArcs total={total} allowed={allowed} flagged={flagged} blocked={blocked} onSelect={(d: DecisionType) => onDrillDown(d)} />
+                            <OutcomeBar total={total} allowed={allowed} flagged={flagged} blocked={blocked} onSelect={(d: DecisionType) => onDrillDown(d)} />
                         </Panel>
                         <Panel className="flex-[1_1_380px]">
                             <PanelHeader title="Requests by day">
@@ -204,7 +218,6 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
 
                 <EmberPanel className="max-w-full flex-[1_1_360px]">
                     <div className="flex items-center gap-2.5 text-[0.9375rem] font-semibold">
-                        <span className="flex size-9 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">◎</span>
                         Governance score
                     </div>
                     <div role="group" aria-label="Period" className="flex gap-[18px] border-b border-white/25 text-[0.8125rem]">
@@ -225,9 +238,9 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                     </div>
                     <div className="flex items-end justify-between gap-3">
                         <div>
-                            <p className="text-[4.5rem] font-semibold leading-[0.95] tracking-[-0.03em]">
+                            <p className="text-[3rem] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                                 {metrics.governance_score}
-                                <span className="text-[1.75rem] opacity-70">/100</span>
+                                <span className="text-xl opacity-70">/100</span>
                             </p>
                             <p className="mt-2 text-[0.8125rem] opacity-85">
                                 {metrics.active_policies} active policies · {metrics.shadow_ai_incidents} tools not yet approved
@@ -238,24 +251,23 @@ export function OverviewView({ timeFilter, onTimeFilterChange, onEventClick, onD
                             <p className="opacity-85">overall risk</p>
                         </div>
                     </div>
-                    <ul aria-label="Requests funnel" className="flex flex-col gap-3.5 py-2">
+                    <dl aria-label="Requests funnel" className="flex flex-col gap-3">
                         {[
-                            { value: total, label: "checked", oval: "w-[62%] h-[76px] bg-white/20 border-white/50", indent: "" },
-                            { value: held, label: "held by a policy", oval: "w-[46%] h-[60px] border-white/75", indent: "pl-[8%]" },
-                            { value: blocked, label: "blocked outright", oval: "w-[32%] h-[46px] border-white", indent: "pl-[14%]" },
+                            { value: total, label: "Checked" },
+                            { value: held, label: "Held by a policy" },
+                            { value: blocked, label: "Blocked outright" },
                         ].map((row) => (
-                            <li key={row.label} className={`flex items-center gap-3 ${row.indent}`}>
-                                <span aria-hidden="true" className={`shrink-0 rounded-[50%] border-[1.5px] ${row.oval}`} />
-                                <span aria-hidden="true" className="flex-1 border-t border-dashed border-white/55" />
-                                <span className="text-right">
-                                    <span className="block text-[1.375rem] font-semibold">{fmt(row.value)}</span>
-                                    <span className="block text-xs opacity-85">{row.label}</span>
-                                </span>
-                            </li>
+                            <div key={row.label} className="grid grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-[0.8125rem]">
+                                <dt className="opacity-85">{row.label}</dt>
+                                <dd aria-hidden="true" className="h-2 rounded-full bg-white/10">
+                                    <span className="block h-2 rounded-full bg-white/75" style={{ width: `${Math.max(2, (row.value / Math.max(1, total)) * 100)}%` }} />
+                                </dd>
+                                <dd className="text-right font-semibold tabular-nums">{fmt(row.value)}</dd>
+                            </div>
                         ))}
-                    </ul>
-                    <div className="mt-auto rounded-[18px] border border-white/25 bg-[rgba(21,23,27,0.16)] p-4">
-                        <p className="font-mono text-[0.6875rem] font-semibold tracking-[0.08em] opacity-90">SURO NOTE</p>
+                    </dl>
+                    <div className="mt-auto rounded-[18px] border border-white/25 bg-white/[0.05] p-4">
+                        <p className="font-mono text-xs font-semibold tracking-[0.08em] opacity-90">SURO NOTE</p>
                         <p className="mt-2 text-sm leading-snug">
                             Flagged requests are up {CHANGE.flagged}% this week.
                             {topFlagged
