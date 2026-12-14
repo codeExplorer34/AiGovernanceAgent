@@ -117,3 +117,26 @@ html.suro-light {
 .suro-bare-input:focus-visible {
   outline: none;
 }
+
+/* The dashboard's toast: a compact dark pill, top centre */
+[data-sonner-toaster] [data-sonner-toast].suro-toast {
+  width: fit-content;
+  max-width: var(--width);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #15171b;
+  color: #fff;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+[data-sonner-toaster] [data-sonner-toast].suro-toast [data-icon] {
+  color: #5fd08f;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="error"].suro-toast [data-icon] {
+  color: #ff8a6a;
+}

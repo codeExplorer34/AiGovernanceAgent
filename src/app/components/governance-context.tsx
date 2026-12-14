@@ -85,6 +85,8 @@ interface GovernanceContextValue {
   setLive: (live: boolean) => void;
   /** Events that arrived in this session, for a brief highlight */
   freshEventIds: ReadonlySet<string>;
+  /** Adds a hash-chained entry to the control audit log; used by the security views */
+  recordControlChange: (entry: Omit<ControlAuditEntry, "audit_id" | "timestamp" | "actor" | "previous_hash" | "integrity_hash">) => void;
 }
 
 const GovernanceContext = createContext<GovernanceContextValue | null>(null);
@@ -354,9 +356,11 @@ export function GovernanceProvider({ children }: { children: React.ReactNode }) 
       usageTrends,
       live,
       setLive,
-      freshEventIds
+      freshEventIds,
+      recordControlChange: appendControlAudit
     }),
     [
+      appendControlAudit,
       status,
       retry,
       usageTrends,

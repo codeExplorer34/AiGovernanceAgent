@@ -1,4 +1,5 @@
 import type { AIEvent, ControlAuditEntry, DashboardMetrics, Policy, ShadowAIDetection } from "../../types";
+import { DELETION_STEPS, type AiVendor, type DeletionRequest, type McpServer } from "../../security-types";
 
 /**
  * The dashboard assistant's answers. It reads only the data on screen (events, policies,
@@ -12,12 +13,15 @@ export interface AssistantData {
     shadowAI: readonly ShadowAIDetection[];
     controlAuditLogs: readonly ControlAuditEntry[];
     metrics: DashboardMetrics;
+    mcpServers?: readonly McpServer[];
+    vendors?: readonly AiVendor[];
+    deletions?: readonly DeletionRequest[];
 }
 
 export type AssistantAction =
     | { kind: "event"; label: string; eventId: string }
     | { kind: "policy"; label: string; policyId: string }
-    | { kind: "view"; label: string; view: "ai-activity" | "policy-enforcement" | "shadow-ai" | "audit-logs" | "settings" }
+    | { kind: "view"; label: string; view: "ai-activity" | "policy-enforcement" | "shadow-ai" | "vendors" | "audit-logs" | "settings"; tab?: string }
     | { kind: "search"; label: string; query: string }
     | { kind: "decision"; label: string; decision: "Allowed" | "Flagged" | "Blocked" };
 
@@ -35,6 +39,9 @@ export const SUGGESTIONS: readonly string[] = [
     "Explain evt_2026_003",
     "What does P-102 do?",
     "Is the audit log intact?",
+    "Which MCP servers aren't allowlisted?",
+    "Is any vendor training on our data?",
+    "Which deletions are due?",
 ];
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -142,8 +149,59 @@ function teamActivity({ events }: AssistantData, team: string): AssistantAnswer 
     };
 }
 
+function mcpSummary({ mcpServers = [] }: AssistantData): AssistantAnswer {
+    const open = mcpServers.filter((s) => s.status !== "Approved");
+    const unlocked = mcpServers.filter((s) => !s.mdm_locked).reduce((sum, s) => sum + s.endpoints, 0);
+    return {
+        text: `SURO found ${mcpServers.length} MCP servers; ${open.length} aren't allowlisted yet, and ${unlocked} endpoints have no MDM lock on their MCP settings.`,
+        points: open.map((s) => `${s.name} (${s.client}): ${s.data_scope.toLowerCase()}, ${s.risk.toLowerCase()} risk`),
+        actions: [{ kind: "view", label: "Open Shadow MCP", view: "shadow-ai", tab: "mcp" }],
+    };
+}
+
+function aboutMcp(server: McpServer): AssistantAnswer {
+    return {
+        text: `${server.name} is ${server.status === "Approved" ? "allowlisted" : server.status === "Under Review" ? "in review" : "not allowlisted"}. It runs in ${server.client} on ${server.endpoints} endpoints and can reach ${server.data_scope.toLowerCase()}.`,
+        points: [`Tools: ${server.tools.join(", ")}.`, `Found in: ${server.location}.`, server.reason],
+        actions: [{ kind: "view", label: "Open Shadow MCP", view: "shadow-ai", tab: "mcp" }],
+    };
+}
+
+function vendorTraining({ vendors = [] }: AssistantData): AssistantAnswer {
+    const risky = vendors.filter((v) => v.training !== "Off by contract and setting");
+    const hits = vendors.filter((v) => v.canary.result === "Hit");
+    return {
+        text: hits.length
+            ? `${hits.map((v) => v.name).join(", ")} completed a seeded canary record, which suggests your data reached its model. ${risky.length} of ${vendors.length} vendors aren't contractually barred from training.`
+            : `No canary has been found at any vendor. ${risky.length} of ${vendors.length} vendors aren't contractually barred from training.`,
+        points: risky.map((v) => `${v.name}: training ${v.training.toLowerCase()}, DPA ${v.dpa.toLowerCase()}`),
+        actions: [{ kind: "view", label: "Open AI vendors", view: "vendors" }],
+    };
+}
+
+function aboutVendor(vendor: AiVendor): AssistantAnswer {
+    return {
+        text: `${vendor.name} (${vendor.account}): training ${vendor.training.toLowerCase()}, retention ${vendor.retention.toLowerCase()}, keys ${vendor.keys.toLowerCase()}. Last canary result: ${vendor.canary.result.toLowerCase()}.`,
+        points: [
+            `Minimise ${vendor.controls.minimise}, Mediate ${vendor.controls.mediate}, Contain ${vendor.controls.contain}, Verify ${vendor.controls.verify}.`,
+            vendor.note,
+        ],
+        actions: [{ kind: "view", label: "Open AI vendors", view: "vendors" }],
+    };
+}
+
+function deletionSummary({ deletions = [], vendors = [] }: AssistantData): AssistantAnswer {
+    const open = deletions.filter((d) => d.step < DELETION_STEPS.length - 1);
+    const name = (id: string) => vendors.find((v) => v.vendor_id === id)?.name ?? id;
+    return {
+        text: `${open.length} deletion requests are open.`,
+        points: open.map((d) => `${d.request_id}: ${d.trigger.toLowerCase()} at ${name(d.vendor_id)}, data in ${d.location.toLowerCase()}, now ${DELETION_STEPS[d.step].toLowerCase()}`),
+        actions: [{ kind: "view", label: "Open deletion requests", view: "vendors", tab: "deletion" }],
+    };
+}
+
 const HELP: AssistantAnswer = {
-    text: "I answer from the data in this dashboard: requests, decisions, policies, shadow AI tools, reviews and the audit log.",
+    text: "I answer from the data in this dashboard: requests, decisions, policies, shadow AI tools, MCP servers, AI vendors, deletions, reviews and the audit log.",
     points: [...SUGGESTIONS.slice(0, 4), "Or name a team, app, model, event ID or policy ID."],
 };
 
@@ -164,6 +222,13 @@ export function answer(question: string, data: AssistantData): AssistantAnswer {
         const policy = data.policies.find((p) => p.policy_id === id);
         return policy ? aboutPolicy(policy) : { text: `There's no policy ${id}. The dashboard has ${data.policies.map((p) => p.policy_id).join(", ")}.` };
     }
+    const server = data.mcpServers?.find((m) => q.includes(m.server_id) || new RegExp(`\\b${m.name.replace(/[-]/g, "\\-")}\\b`).test(q));
+    if (server) return aboutMcp(server);
+    const vendor = data.vendors?.find((v) => q.includes(v.vendor_id) || q.includes(v.name.toLowerCase()));
+    if (vendor) return aboutVendor(vendor);
+    if (/\bmcp\b/.test(q)) return mcpSummary(data);
+    if (/delet|erasure|forget|dpdp|right to be/.test(q)) return deletionSummary(data);
+    if (/train|canary|retention|vendor|zero data/.test(q)) return vendorTraining(data);
     const tool = data.shadowAI.find((t) => q.includes(t.detection_id) || q.includes(t.tool_name.toLowerCase().split(" (")[0]));
     if (tool) return aboutTool(tool);
     const policyByName = data.policies.find((p) => q.includes(p.name.toLowerCase()));

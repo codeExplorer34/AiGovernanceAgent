@@ -9,7 +9,8 @@ export function DashboardPage() {
     return (
         <>
             <SURODashboard theme={theme} onToggleTheme={toggleTheme} />
-            <Toaster theme={theme} position="bottom-right" richColors />
+            {/* Confirmations appear as a dark pill at the top, like "Sent to Priya Raman" */}
+            <Toaster theme="dark" position="top-center" offset={20} toastOptions={{ className: "suro-toast" }} />
         </>
     );
 }

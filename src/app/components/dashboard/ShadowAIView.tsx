@@ -5,6 +5,10 @@ import { useGovernance } from "../governance-context";
 import type { ShadowAIDetection, ShadowAIStatus } from "../types";
 import { Chip, EmberPanel, PageHeader, Panel, PanelHeader, PillButton, RiskChip, TD, TH, fmt, initialsOf, nameOf, statusTone } from "./ui";
 import { EmptyState } from "./states";
+import { useSearchParams } from "react-router-dom";
+import { useSecurity } from "../security-context";
+import { SubTabs, Toolbar } from "./kit";
+import { McpView } from "./security/McpView";
 
 const DETECTION_SOURCES = [
     { title: "01 BROWSER", text: "The extension spots AI sites and what is pasted into them." },
@@ -39,8 +43,54 @@ function Actions({ tool }: { tool: ShadowAIDetection }) {
     );
 }
 
+type ShadowTab = "tools" | "mcp";
+
 export function ShadowAIView() {
     const { shadowAI, metrics } = useGovernance();
+    const { mcpServers } = useSecurity();
+    const [params, setParams] = useSearchParams();
+    const tab: ShadowTab = params.get("tab") === "mcp" ? "mcp" : "tools";
+    const setTab = (next: ShadowTab) =>
+        setParams((prev) => {
+            const p = new URLSearchParams(prev);
+            if (next === "mcp") p.set("tab", "mcp");
+            else p.delete("tab");
+            return p;
+        });
+    const openMcp = mcpServers.filter((s) => s.status !== "Approved");
+    const tabs = (
+        <Toolbar>
+            <SubTabs<ShadowTab>
+                label="Shadow AI views"
+                value={tab}
+                onChange={setTab}
+                tabs={[
+                    { id: "tools", label: "AI tools", count: shadowAI.filter((t) => t.status !== "Approved").length },
+                    { id: "mcp", label: "MCP servers", count: openMcp.length },
+                ]}
+            />
+        </Toolbar>
+    );
+
+    if (tab === "mcp") {
+        const endpoints = mcpServers.reduce((sum, s) => sum + s.endpoints, 0);
+        return (
+            <>
+                <PageHeader
+                    title="Shadow MCP"
+                    lead="MCP servers your people's AI tools connect to, found on laptops and in repos. Allowlist the ones you trust behind the gateway."
+                    stats={[
+                        { label: "Servers found", value: mcpServers.length },
+                        { label: "Not allowlisted", value: openMcp.length, note: <Chip tone="blocked">{openMcp.filter((s) => s.risk === "High").length} high</Chip> },
+                        { label: "Endpoints", value: endpoints },
+                        { label: "MDM locked", value: `${mcpServers.filter((s) => s.mdm_locked).length}/${mcpServers.length}` },
+                    ]}
+                />
+                {tabs}
+                <McpView />
+            </>
+        );
+    }
     const tools = [...shadowAI].sort((a, b) => b.request_count - a.request_count);
     const unapproved = tools.filter((t) => t.status === "Unapproved");
     const unapprovedRequests = unapproved.reduce((sum, t) => sum + t.request_count, 0);
@@ -68,6 +118,7 @@ export function ShadowAIView() {
                     },
                 ]}
             />
+            {tabs}
 
             <div className="flex flex-wrap items-stretch gap-4">
                 <EmberPanel aria-label="Unapproved usage" className="max-w-full flex-[1_1_360px]">

@@ -13,6 +13,7 @@ export const GO_KEYS: Record<string, ViewId> = {
     a: "ai-activity",
     p: "policy-enforcement",
     s: "shadow-ai",
+    v: "vendors",
     l: "audit-logs",
     t: "settings",
 };

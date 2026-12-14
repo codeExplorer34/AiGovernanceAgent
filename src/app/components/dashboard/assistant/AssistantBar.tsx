@@ -1,7 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { ArrowUp, Sparkles, X } from "lucide-react";
+import { Mic, MessageSquarePlus, Paperclip, Send, Sparkles, X } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { useGovernance } from "../../governance-context";
+import { useSecurity } from "../../security-context";
 import { SUGGESTIONS, answer, type AssistantAction, type AssistantAnswer } from "./answer";
 
 interface Turn {
@@ -12,14 +13,40 @@ interface Turn {
 
 interface AssistantBarProps {
     onAction: (action: AssistantAction) => void;
+    /** What's open on screen, offered as context to attach, such as the selected event */
+    context?: { label: string; ref: string } | null;
 }
+
+interface SpeechRecognitionLike {
+    lang: string;
+    interimResults: boolean;
+    onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+    onend: (() => void) | null;
+    start: () => void;
+    stop: () => void;
+}
+
+/** The browser's own speech recognition, where it exists */
+function speechRecognition(): (new () => SpeechRecognitionLike) | null {
+    if (typeof window === "undefined") return null;
+    const w = window as unknown as Record<string, unknown>;
+    return (w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null) as (new () => SpeechRecognitionLike) | null;
+}
+
+const DOCK_BUTTON =
+    "flex size-11 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-white/85 outline-none transition-colors hover:bg-white/[0.16] hover:text-white focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-[18px]";
 
 /**
  * The ember "Ask SURO" pill fixed to the bottom of every dashboard view. Questions open a
  * conversation panel above it; answers come only from the dashboard's own data.
  */
-export function AssistantBar({ onAction }: AssistantBarProps) {
+export function AssistantBar({ onAction, context }: AssistantBarProps) {
     const { events, policies, shadowAI, controlAuditLogs, metrics } = useGovernance();
+    const { mcpServers, vendors, deletions } = useSecurity();
+    const [attached, setAttached] = useState<{ label: string; ref: string } | null>(null);
+    const [listening, setListening] = useState(false);
+    const recognizer = useRef<SpeechRecognitionLike | null>(null);
+    const Speech = speechRecognition();
     const [question, setQuestion] = useState("");
     const [turns, setTurns] = useState<Turn[]>([]);
     const [open, setOpen] = useState(false);
@@ -46,10 +73,36 @@ export function AssistantBar({ onAction }: AssistantBarProps) {
     const ask = (text: string) => {
         const q = text.trim();
         if (!q) return;
-        const reply = answer(q, { events, policies, shadowAI, controlAuditLogs, metrics });
+        // An attached item answers "this" questions: "is this safe?" about the selected event
+        const withContext = attached && !q.toLowerCase().includes(attached.ref.toLowerCase()) ? `${q} ${attached.ref}` : q;
+        const reply = answer(withContext, { events, policies, shadowAI, controlAuditLogs, metrics, mcpServers, vendors, deletions });
         setTurns((prev) => [...prev, { id: prev.length + 1, question: q, reply }]);
         setQuestion("");
         setOpen(true);
+    };
+
+    const listen = () => {
+        if (!Speech) return;
+        if (listening) {
+            recognizer.current?.stop();
+            return;
+        }
+        const rec = new Speech();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.onresult = (event) => {
+            const text = Array.from(event.results)
+                .map((r) => r[0].transcript)
+                .join("");
+            setQuestion(text);
+        };
+        rec.onend = () => {
+            setListening(false);
+            inputRef.current?.focus();
+        };
+        recognizer.current = rec;
+        setListening(true);
+        rec.start();
     };
 
     const runAction = (action: AssistantAction) => {
@@ -63,7 +116,7 @@ export function AssistantBar({ onAction }: AssistantBarProps) {
                 <section
                     id={panelId}
                     aria-label="SURO assistant"
-                    className="pointer-events-auto flex max-h-[min(30rem,62vh)] w-full max-w-[720px] flex-col overflow-hidden rounded-[28px] border border-[var(--d-line-strong)] bg-card text-foreground shadow-[0_24px_64px_rgba(0,0,0,0.35)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
+                    className="pointer-events-auto flex max-h-[min(30rem,62vh)] w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border border-[var(--d-line-strong)] bg-card text-foreground shadow-[0_24px_64px_rgba(0,0,0,0.35)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
                 >
                     <header className="flex items-center gap-3 border-b border-[var(--d-line)] px-5 py-3">
                         <span className="flex size-8 items-center justify-center rounded-full bg-[#D9622B] text-white">
@@ -128,48 +181,91 @@ export function AssistantBar({ onAction }: AssistantBarProps) {
                 </section>
             )}
 
-            <form
-                role="search"
-                aria-label="Ask SURO about this dashboard"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    ask(question);
-                }}
-                className="pointer-events-auto flex w-full max-w-[720px] items-center gap-2 rounded-full bg-[#D9622B] p-1.5 pl-5 text-white shadow-[0_12px_40px_rgba(217,98,43,0.45)]"
-            >
-                <Sparkles className="size-[18px] shrink-0" aria-hidden="true" />
-                <input
-                    ref={inputRef}
-                    value={question}
-                    onChange={(event) => setQuestion(event.target.value)}
-                    onFocus={() => turns.length > 0 && setOpen(true)}
-                    placeholder="Ask SURO about requests, policies, tools or reviews"
-                    aria-label="Ask SURO a question"
-                    aria-controls={open ? panelId : undefined}
-                    aria-expanded={open}
-                    className="suro-bare-input h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-white outline-none placeholder:text-white/80"
-                />
-                {turns.length > 0 && !open && (
-                    <button
-                        type="button"
-                        onClick={() => setOpen(true)}
-                        className="h-9 shrink-0 rounded-full px-3 text-xs font-medium text-white/90 outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white max-sm:hidden"
-                    >
-                        Show answers
+            {attached && (
+                <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#15171B] py-1 pl-3 pr-1 text-xs text-white shadow-lg">
+                    <Paperclip className="size-3.5" aria-hidden="true" />
+                    Asking about <span className="font-mono">{attached.label}</span>
+                    <button type="button" onClick={() => setAttached(null)} aria-label="Remove attached context" className="flex size-6 items-center justify-center rounded-full hover:bg-white/15">
+                        <X className="size-3.5" aria-hidden="true" />
                     </button>
-                )}
+                </div>
+            )}
+            <div className="pointer-events-auto flex w-full max-w-[760px] items-center gap-1.5 rounded-full bg-[#15171B] p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.45)] ring-1 ring-white/10">
                 <button
-                    type="submit"
-                    aria-label="Ask"
-                    disabled={!question.trim()}
-                    className={cn(
-                        "flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[#15171B] outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D9622B]",
-                        !question.trim() && "opacity-70"
-                    )}
+                    type="button"
+                    onClick={() => {
+                        setTurns([]);
+                        setOpen(false);
+                        setAttached(null);
+                        inputRef.current?.focus();
+                    }}
+                    aria-label="New conversation"
+                    title="New conversation"
+                    className={cn(DOCK_BUTTON, "max-sm:hidden")}
                 >
-                    <ArrowUp className="size-[18px]" aria-hidden="true" />
+                    <MessageSquarePlus aria-hidden="true" />
                 </button>
-            </form>
+                <button
+                    type="button"
+                    onClick={() => context && setAttached(context)}
+                    disabled={!context}
+                    aria-label={context ? `Attach ${context.label} to your question` : "Select an item to attach it"}
+                    title={context ? `Attach ${context.label}` : "Select an item to attach it"}
+                    className={cn(DOCK_BUTTON, "max-sm:hidden")}
+                >
+                    <Paperclip aria-hidden="true" />
+                </button>
+                <button
+                    type="button"
+                    onClick={listen}
+                    disabled={!Speech}
+                    aria-pressed={listening}
+                    aria-label={Speech ? (listening ? "Stop listening" : "Ask by voice") : "Voice input isn't available in this browser"}
+                    title={Speech ? "Ask by voice (uses your browser's speech recognition)" : "Voice input isn't available in this browser"}
+                    className={cn(DOCK_BUTTON, listening && "bg-[#D9622B] text-white hover:bg-[#D9622B]")}
+                >
+                    <Mic aria-hidden="true" />
+                </button>
+                <form
+                    role="search"
+                    aria-label="Ask SURO about this dashboard"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        ask(question);
+                    }}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#C9561F] py-1 pl-4 pr-1 text-white"
+                >
+                    <Sparkles className="size-[18px] shrink-0" aria-hidden="true" />
+                    <input
+                        ref={inputRef}
+                        value={question}
+                        onChange={(event) => setQuestion(event.target.value)}
+                        onFocus={() => turns.length > 0 && setOpen(true)}
+                        placeholder={listening ? "Listening…" : "Ask SURO about requests, MCP servers, vendors or reviews"}
+                        aria-label="Ask SURO a question"
+                        aria-controls={open ? panelId : undefined}
+                        aria-expanded={open}
+                        className="suro-bare-input h-10 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-white outline-none placeholder:text-white/80"
+                    />
+                    {turns.length > 0 && !open && (
+                        <button
+                            type="button"
+                            onClick={() => setOpen(true)}
+                            className="h-9 shrink-0 rounded-full px-3 text-xs font-medium text-white/90 outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white max-md:hidden"
+                        >
+                            Show answers
+                        </button>
+                    )}
+                    <button
+                        type="submit"
+                        aria-label="Ask"
+                        disabled={!question.trim()}
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#15171B] text-white outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+                    >
+                        <Send className="size-4" aria-hidden="true" />
+                    </button>
+                </form>
+            </div>
         </div>
     );
 }

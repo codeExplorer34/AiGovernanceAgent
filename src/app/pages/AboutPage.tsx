@@ -21,11 +21,15 @@ const STATUS_TONE: Record<Status, string> = {
 };
 
 const CAPABILITIES: readonly { title: string; text: string; status: Status }[] = [
-    { title: "Governance console", text: "Overview, AI activity, policies, Shadow AI and audit log, on sample data.", status: "Working today" },
+    { title: "Governance console", text: "Overview, AI activity, policies, Shadow AI, AI vendors and audit log, on sample data.", status: "Working today" },
+    { title: "Shadow MCP inventory", text: "MCP servers found on laptops and in repos, with an approval chain and MDM lock state, on sample data.", status: "Working today" },
+    { title: "Vendor proof", text: "Each AI vendor scored on Minimise, Mediate, Contain and Verify, with simulated canary probes and deletion tracking.", status: "Working today" },
     { title: "Audit narratives", text: "A plain-language reason for every allowed, flagged or blocked request.", status: "Working today" },
     { title: "Policy Playground", text: "Type a prompt and see the sample policies allow, redact, flag or block it.", status: "Working today" },
     { title: "Governance gateway", text: "Sits between your apps and model vendors and enforces policy on real traffic.", status: "Building next" },
     { title: "Policy as code", text: "Policies written in YAML, versioned, and stored with a tamper-evident audit trail.", status: "Building next" },
+    { title: "MCP gateway and scanner", text: "An allowlist in front of MCP servers, and a CLI that scans endpoints and repos for MCP configs.", status: "Building next" },
+    { title: "Real canary probes", text: "Seed fake records in vendor traffic and probe vendor models for them, so a no-training clause can be checked.", status: "Building next" },
     { title: "Integrations", text: "Report exports, SIEM and Slack alerts, role-based access.", status: "Later" },
 ];
 
@@ -48,7 +52,7 @@ const MILESTONES: readonly { stage: string; title: string; text: string }[] = [
 ];
 
 const MVP_FACTS = [
-    { value: "6", text: "Views in the governance console, from Overview to Settings." },
+    { value: "7", text: "Views in the governance console, from Overview to Settings." },
     { value: "3", text: "Outcomes for every request: allowed, flagged or blocked, each with a reason." },
     { value: "5", text: "Frameworks the sample policies map to: GDPR, SOX, HIPAA, GLBA and internal IP." },
     { value: "0", text: "Real customer data. The demo runs entirely on sample requests." },

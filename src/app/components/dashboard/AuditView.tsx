@@ -18,6 +18,8 @@ const CATEGORY_TONE: Record<AuditEventCategory, Tone> = {
     "Shadow AI": "flagged",
     "Review Disposition": "info",
     "Settings Change": "neutral",
+    "Vendor Review": "info",
+    "Data Deletion": "ember",
 };
 
 const RETENTION_LABELS: Record<string, string> = {

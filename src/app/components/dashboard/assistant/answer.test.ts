@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mockControlAuditLogs, mockEvents, mockMetrics, mockPolicies, mockShadowAI } from "../../mock-data";
+import { mockDeletionRequests, mockMcpServers, mockVendors } from "../../mock-security";
 import { answer, type AssistantData } from "./answer";
 
 const data: AssistantData = {
@@ -8,6 +9,9 @@ const data: AssistantData = {
     shadowAI: mockShadowAI,
     controlAuditLogs: mockControlAuditLogs,
     metrics: { ...mockMetrics },
+    mcpServers: mockMcpServers,
+    vendors: mockVendors,
+    deletions: mockDeletionRequests,
 };
 
 describe("assistant answer", () => {
@@ -55,5 +59,24 @@ describe("assistant answer", () => {
 
     it("answers an empty question with what it can do", () => {
         expect(answer("   ", data).text).toContain("I answer from the data in this dashboard");
+    });
+
+    it("lists MCP servers that aren't allowlisted and links to the MCP tab", () => {
+        const open = mockMcpServers.filter((m) => m.status !== "Approved").length;
+        const reply = answer("Which MCP servers aren't allowlisted?", data);
+        expect(reply.text).toContain(`${open} aren't allowlisted yet`);
+        expect(reply.actions?.[0]).toMatchObject({ kind: "view", view: "shadow-ai", tab: "mcp" });
+    });
+
+    it("explains one MCP server by name", () => {
+        expect(answer("tell me about postgres-prod", data).text).toMatch(/^postgres-prod is not allowlisted/);
+    });
+
+    it("reports the canary hit when asked about training", () => {
+        expect(answer("Is any vendor training on our data?", data).text).toContain("Notewise completed a seeded canary record");
+    });
+
+    it("counts open deletion requests", () => {
+        expect(answer("Which deletions are due?", data).text).toBe(`${mockDeletionRequests.filter((d) => d.step < 3).length} deletion requests are open.`);
     });
 });

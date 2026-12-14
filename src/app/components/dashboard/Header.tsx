@@ -1,22 +1,23 @@
 import React, { useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, Moon, Search, Sun, X } from "lucide-react";
+import { Activity, Bell, Building2, ChevronDown, LayoutGrid, Moon, Radar, ScrollText, Search, Settings, ShieldCheck, Sun, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { LogoMark } from "../marketing/Logo";
 import type { DashboardTheme } from "./useDashboardTheme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
-export type ViewId = "dashboard" | "ai-activity" | "policy-enforcement" | "shadow-ai" | "audit-logs" | "settings";
+export type ViewId = "dashboard" | "ai-activity" | "policy-enforcement" | "shadow-ai" | "vendors" | "audit-logs" | "settings";
 
-export const NAV_ITEMS: readonly { id: ViewId; label: string }[] = [
-    { id: "dashboard", label: "Overview" },
-    { id: "ai-activity", label: "AI activity" },
-    { id: "policy-enforcement", label: "Policies" },
-    { id: "shadow-ai", label: "Shadow AI" },
-    { id: "audit-logs", label: "Audit log" },
-    { id: "settings", label: "Settings" },
+export const NAV_ITEMS: readonly { id: ViewId; label: string; icon: LucideIcon }[] = [
+    { id: "dashboard", label: "Overview", icon: LayoutGrid },
+    { id: "ai-activity", label: "AI activity", icon: Activity },
+    { id: "policy-enforcement", label: "Policies", icon: ShieldCheck },
+    { id: "shadow-ai", label: "Shadow AI", icon: Radar },
+    { id: "vendors", label: "Vendors", icon: Building2 },
+    { id: "audit-logs", label: "Audit log", icon: ScrollText },
+    { id: "settings", label: "Settings", icon: Settings },
 ];
 
 interface HeaderProps {
@@ -110,6 +111,7 @@ export function Header(props: HeaderProps) {
             >
                 {NAV_ITEMS.map((item) => {
                     const active = item.id === currentView;
+                    const Icon = item.icon;
                     return (
                         <button
                             key={item.id}
@@ -117,11 +119,12 @@ export function Header(props: HeaderProps) {
                             aria-current={active ? "page" : undefined}
                             onClick={() => onNavigate(item.id)}
                             className={cn(
-                                "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
+                                "flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors",
                                 "outline-none focus-visible:ring-2 focus-visible:ring-[var(--d-focus)]",
                                 active ? "bg-foreground text-background" : "text-[var(--d-text-2)] hover:bg-[var(--d-hover)] hover:text-foreground"
                             )}
                         >
+                            <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
                             {item.label}
                         </button>
                     );

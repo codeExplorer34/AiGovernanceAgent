@@ -97,13 +97,16 @@ export interface AccessRow {
 }
 
 export const ACCESS_ROWS: readonly AccessRow[] = [
-    { feature: "Governance console", detail: "Overview, AI activity, policies, Shadow AI and the audit log", cells: { demo: "Sample data", partner: true, production: true } },
+    { feature: "Governance console", detail: "Overview, AI activity, policies, Shadow AI, AI vendors and the audit log", cells: { demo: "Sample data", partner: true, production: true } },
+    { feature: "Shadow MCP inventory", detail: "MCP servers on laptops and in repos, with approvals", cells: { demo: "Sample data", partner: true, production: true } },
+    { feature: "Vendor proof", detail: "Training posture, canary probes and deletion tracking", cells: { demo: "Simulated", partner: "Early access, building next", production: "Planned" } },
     { feature: "Audit narratives", detail: "A plain-language reason for every decision", cells: { demo: true, partner: true, production: true } },
     { feature: "Policy Playground", detail: "Test a prompt against the policies", cells: { demo: true, partner: true, production: true } },
     { feature: "Risk calculator", detail: "Estimate exposure from your own numbers", cells: { demo: true, partner: true, production: true } },
     { feature: "Your policies, reviewed together", detail: "Map your rules and regulators with us", cells: { demo: false, partner: true, production: true } },
     { feature: "Governance gateway", detail: "Enforces policy on real model traffic", cells: { demo: false, partner: "Early access, building next", production: "Planned" } },
     { feature: "Policy as code", detail: "Versioned YAML policies with a tamper-evident trail", cells: { demo: false, partner: "Early access, building next", production: "Planned" } },
+    { feature: "MCP gateway", detail: "Allowlist in front of MCP servers, with an endpoint and repo scanner", cells: { demo: false, partner: "Early access, building next", production: "Planned" } },
     { feature: "Integrations", detail: "Report exports, SIEM and Slack alerts, role-based access", cells: { demo: false, partner: false, production: "Later" } },
     { feature: "Support", detail: "How you reach us", cells: { demo: "Email", partner: "Direct with the founders", production: "To be set" } },
 ];

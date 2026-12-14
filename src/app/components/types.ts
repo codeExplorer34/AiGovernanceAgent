@@ -8,7 +8,9 @@ export type AuditEventCategory =
   | "Policy Change"
   | "Shadow AI"
   | "Review Disposition"
-  | "Settings Change";
+  | "Settings Change"
+  | "Vendor Review"
+  | "Data Deletion";
 
 export interface AIEvent {
   event_id: string;

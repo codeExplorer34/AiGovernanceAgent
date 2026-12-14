@@ -6,6 +6,8 @@ import { OverviewView } from "./dashboard/OverviewView";
 import { ActivityView } from "./dashboard/ActivityView";
 import { PoliciesView } from "./dashboard/PoliciesView";
 import { ShadowAIView } from "./dashboard/ShadowAIView";
+import { VendorsView } from "./dashboard/security/VendorsView";
+import { SecurityProvider } from "./security-context";
 import { AuditView } from "./dashboard/AuditView";
 import { SettingsView } from "./dashboard/SettingsView";
 import { EventDrawer } from "./dashboard/EventDetail";
@@ -24,6 +26,7 @@ const VIEW_SLUGS: Record<ViewId, string> = {
     "ai-activity": "activity",
     "policy-enforcement": "policies",
     "shadow-ai": "shadow-ai",
+    vendors: "vendors",
     "audit-logs": "audit",
     settings: "settings",
 };
@@ -41,6 +44,7 @@ const VIEW_TITLES: Record<ViewId, string> = {
     "ai-activity": "AI activity",
     "policy-enforcement": "Policies",
     "shadow-ai": "Shadow AI",
+    vendors: "AI vendors",
     "audit-logs": "Audit log",
     settings: "Settings",
 };
@@ -157,7 +161,7 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                 drillDown("all");
                 return;
             default:
-                navigate(action.view);
+                routerNavigate(`${viewPath(action.view)}${action.tab ? `?tab=${encodeURIComponent(action.tab)}` : ""}`);
         }
     };
 
@@ -185,6 +189,8 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                 return <PoliciesView onViewEvents={() => drillDown("all")} onViewHistory={() => navigate("audit-logs")} />;
             case "shadow-ai":
                 return <ShadowAIView />;
+            case "vendors":
+                return <VendorsView />;
             case "audit-logs":
                 return <AuditView searchQuery={searchQuery} onEventClick={openEvent} />;
             case "settings":
@@ -203,9 +209,9 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
     };
 
     return (
-        <div className="min-h-screen suro-dash-bg px-4 pb-32 pt-5 text-foreground md:px-6">
+        <div className="min-h-screen suro-dash-bg px-4 pb-32 pt-5 text-foreground md:px-6 xl:px-8">
             <SkipLink />
-            <div className="mx-auto flex max-w-[1392px] flex-col gap-5">
+            <div className="flex w-full flex-col gap-5">
                 <Header
                     currentView={currentView}
                     onNavigate={navigate}
@@ -236,7 +242,7 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
                 onHelp={() => setHelpOpen(true)}
             />
             <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
-            {status === "ready" && <AssistantBar onAction={runAssistantAction} />}
+            {status === "ready" && <AssistantBar onAction={runAssistantAction} context={selectedEvent ? { label: selectedEvent.event_id, ref: selectedEvent.event_id } : null} />}
             {status === "ready" && showDrawer && selectedEvent && (
                 <EventDrawer event={selectedEvent} onClose={() => setSelectedEventId(null)} onViewPolicy={viewPolicy} />
             )}
@@ -247,7 +253,9 @@ function DashboardBody({ theme, onToggleTheme }: ThemeProps) {
 export function SURODashboard({ theme, onToggleTheme }: ThemeProps) {
     return (
         <GovernanceProvider>
-            <SURODashboardContent theme={theme} onToggleTheme={onToggleTheme} />
+            <SecurityProvider>
+                <SURODashboardContent theme={theme} onToggleTheme={onToggleTheme} />
+            </SecurityProvider>
         </GovernanceProvider>
     );
 }
