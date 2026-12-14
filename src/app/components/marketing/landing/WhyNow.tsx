@@ -58,21 +58,21 @@ export function WhyNow() {
 
     return (
         <Section className="py-14 md:py-24">
-            <dl ref={listRef} aria-label="SURO in numbers" className="grid border-y border-white/[0.12] sm:grid-cols-3">
+            <dl ref={listRef} aria-label="SURO in numbers" className="grid grid-cols-3 border-y border-white/[0.12]">
                 {FACTS.map((fact) => (
                     <div
                         key={fact.value}
-                        className="flex flex-col gap-5 border-white/[0.12] py-8 [&:not(:first-child)]:border-t sm:px-6 sm:py-10 sm:first:pl-0 sm:last:pr-0 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0 lg:px-10 lg:py-12"
+                        className="flex min-w-0 flex-col gap-3 border-white/[0.12] px-3 py-6 first:pl-0 last:pr-0 [&:not(:first-child)]:border-l sm:gap-5 sm:px-6 sm:py-10 lg:px-10 lg:py-12"
                     >
                         <dt
                             data-count={fact.value}
                             data-suffix={fact.suffix}
-                            className={`font-serif text-[clamp(3.5rem,7vw,6.5rem)] font-light leading-[0.85] tracking-[-0.04em] tabular-nums ${fact.accent ? "text-ember-soft" : "text-foreground"}`}
+                            className={`font-serif text-[clamp(2.5rem,7vw,6.5rem)] font-light leading-[0.85] tracking-[-0.04em] tabular-nums ${fact.accent ? "text-ember-soft" : "text-foreground"}`}
                         >
                             {fact.value}
                             {fact.suffix}
                         </dt>
-                        <dd className="max-w-[22rem] text-[clamp(1rem,1.4vw,1.25rem)] leading-snug text-muted-foreground">
+                        <dd className="max-w-[22rem] text-[clamp(0.8125rem,1.4vw,1.25rem)] leading-snug text-muted-foreground [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">
                             {fact.text} <span className="text-foreground">{fact.point}</span>
                         </dd>
                     </div>

@@ -44,12 +44,14 @@ export function Navbar() {
             <nav
                 aria-label="Main"
                 className={cn(
-                    "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-300 ease-out md:px-6 md:pt-5",
-                    isVisible ? "translate-y-0" : "-translate-y-[130%]"
+                    "fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,border-color] duration-300 ease-out",
+                    "backdrop-blur-xl backdrop-saturate-150",
+                    atTop && !mobileOpen ? "border-white/[0.06] bg-[rgb(10_13_19/0.35)]" : "border-white/[0.1] bg-[rgb(10_13_19/0.62)]",
+                    isVisible ? "translate-y-0" : "-translate-y-full"
                 )}
             >
-                <div className="glass mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 rounded-full pl-6 pr-2.5">
-                    <Link to="/" aria-label="SURO home" className="-ml-2 rounded-full p-1.5">
+                <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-6 px-5 md:h-[4.5rem] md:px-10">
+                    <Link to="/" aria-label="SURO home" className="-ml-1.5 rounded-full p-1.5">
                         <Logo markOnly size={34} />
                     </Link>
 
