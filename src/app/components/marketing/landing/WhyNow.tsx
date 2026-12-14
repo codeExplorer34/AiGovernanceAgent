@@ -32,7 +32,7 @@ const FACTS: readonly Fact[] = [
 
 const COUNT_DURATION = 1.4;
 
-/** Three numbers that frame the product, set as editorial lines: a large serif numeral beside the sentence it supports, counting up once in view. */
+/** Three numbers that frame the product, side by side in one row: a large serif numeral above the sentence it supports, counting up once in view. Keep this row horizontal. */
 export function WhyNow() {
     const listRef = useRef<HTMLDListElement>(null);
 
@@ -58,21 +58,21 @@ export function WhyNow() {
 
     return (
         <Section className="py-14 md:py-24">
-            <dl ref={listRef} aria-label="SURO in numbers" className="border-b border-white/[0.12]">
+            <dl ref={listRef} aria-label="SURO in numbers" className="grid border-y border-white/[0.12] sm:grid-cols-3">
                 {FACTS.map((fact) => (
                     <div
                         key={fact.value}
-                        className="grid grid-cols-[minmax(5.5rem,auto)_1fr] items-baseline gap-x-6 border-t border-white/[0.12] py-7 sm:gap-x-12 md:grid-cols-[14rem_1fr] md:py-9"
+                        className="flex flex-col gap-5 border-white/[0.12] py-8 [&:not(:first-child)]:border-t sm:px-6 sm:py-10 sm:first:pl-0 sm:last:pr-0 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0 lg:px-10 lg:py-12"
                     >
                         <dt
                             data-count={fact.value}
                             data-suffix={fact.suffix}
-                            className={`font-serif text-[clamp(4rem,9vw,7.5rem)] font-light leading-[0.85] tracking-[-0.04em] tabular-nums ${fact.accent ? "text-ember-soft" : "text-foreground"}`}
+                            className={`font-serif text-[clamp(3.5rem,7vw,6.5rem)] font-light leading-[0.85] tracking-[-0.04em] tabular-nums ${fact.accent ? "text-ember-soft" : "text-foreground"}`}
                         >
                             {fact.value}
                             {fact.suffix}
                         </dt>
-                        <dd className="max-w-[34rem] text-[clamp(1.125rem,1.8vw,1.5rem)] leading-snug text-muted-foreground">
+                        <dd className="max-w-[22rem] text-[clamp(1rem,1.4vw,1.25rem)] leading-snug text-muted-foreground">
                             {fact.text} <span className="text-foreground">{fact.point}</span>
                         </dd>
                     </div>
