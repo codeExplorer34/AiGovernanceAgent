@@ -16,7 +16,7 @@ const FACTS = [
     {
         title: "It runs in your browser",
         text: "The governance console, Policy Playground and risk calculator run entirely in your browser. There is no SURO backend, so nothing you type into them is sent anywhere.",
-        specs: ["No backend", "Nothing uploaded", "Resets on reload"],
+        specs: ["No backend", "Nothing uploaded", "Resets on reload", "Canary probes simulated"],
     },
     {
         title: "An audit log that shows edits",
@@ -28,6 +28,14 @@ const FACTS = [
         text: "The contact form writes an email in your own mail app for you to check and send. No form service receives or stores what you write.",
         specs: ["No form backend", "You press send"],
     },
+];
+
+/** How the gateway is designed to treat customer data. Commitments for what's being built, not controls in place today. */
+const GATEWAY_COMMITMENTS = [
+    { title: "Minimise", text: "Personal data is redacted or tokenised before a prompt leaves, and the token vault stays with you." },
+    { title: "Mediate", text: "Traffic goes only to vendor endpoints that don't train on it, and every call is logged with its reason." },
+    { title: "Contain", text: "Encryption keys you hold, so revoking a key makes logs and backups unreadable too." },
+    { title: "Verify", text: "Canary records in vendor traffic, probed on a schedule, so a no-training promise can be checked." },
 ];
 
 const THIRD_PARTIES = [
@@ -77,6 +85,19 @@ export function TrustCenterPage() {
                                     ))}
                                 </ul>
                             </div>
+                        </li>
+                    ))}
+                </ol>
+            </Section>
+
+            <Section>
+                <SectionHeading eyebrow="When the gateway ships" title="How it will treat your data." quiet="Design commitments, not controls in place yet." />
+                <ol className="mt-12 grid gap-x-10 gap-y-8 border-t border-white/[0.14] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+                    {GATEWAY_COMMITMENTS.map((item, index) => (
+                        <li key={item.title}>
+                            <p className="font-mono text-xs text-ember">{String(index + 1).padStart(2, "0")}</p>
+                            <h3 className="mt-1.5 text-[1.375rem]">{item.title}</h3>
+                            <p className="mt-2 text-[0.9375rem] text-muted-foreground">{item.text}</p>
                         </li>
                     ))}
                 </ol>

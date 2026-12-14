@@ -9,6 +9,17 @@ SURO is an MVP. The governance console, Policy Playground and risk calculator wo
 - **Hash-chained audit log.** Each audit entry stores the hash of the previous entry, and the Audit log view recomputes the chain, so edits or removals break it. The demo uses a lightweight hash to show the idea; it is not a cryptographic guarantee.
 - **Contact by your own email.** The contact form drafts an email in your mail app. No form service receives or stores it.
 
+- **Vendor checks are simulated.** The demo's canary probes and vendor scores run on sample data in your browser. No real vendor is probed.
+
+## When the gateway ships: design commitments
+
+These describe how the gateway is designed to treat customer data. They are not controls in place today.
+
+- **Minimise.** Personal data is redacted or tokenised before a prompt leaves; the token vault stays with the customer.
+- **Mediate.** Traffic goes only to vendor endpoints that don't train on it, and every call is logged with its reason.
+- **Contain.** Customer-held encryption keys, so revoking a key makes logs and backups unreadable too.
+- **Verify.** Canary records seeded in vendor traffic and probed on a schedule, so a no-training promise can be checked.
+
 ## Third parties
 
 | Party | Role | Data |

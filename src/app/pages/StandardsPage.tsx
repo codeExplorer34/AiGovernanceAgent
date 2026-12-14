@@ -43,9 +43,49 @@ policies:
     },
 ];
 
+/** Specs for what's building next. Shown as drafts: the format may change before the gateway ships. */
+const DRAFT_SPECS = [
+    {
+        id: "mcp-allowlist",
+        title: "MCP allowlist",
+        file: "mcp-allowlist.yaml",
+        text: "Which MCP servers AI tools may connect to, what each may do, and who approved it. The MCP gateway enforces it; MDM pushes the same list to clients so people can't add their own.",
+        code: `version: "0.1-draft"
+servers:
+  - name: "github"
+    transport: "http"
+    tools: ["search_code", "get_pull_request"]
+    access: "read"
+    approved_by: ["security_lead", "ciso"]
+  - name: "postgres-prod"
+    action: "block"
+    reason: "Production credential in a client config"
+default: "block"`,
+    },
+    {
+        id: "vendor-controls",
+        title: "Vendor controls",
+        file: "vendor-controls.yaml",
+        text: "The four controls each AI vendor is scored on, and how deletion works for each place data can end up. Verify runs canary probes: fake records seeded in traffic, then checked for in the vendor's model.",
+        code: `version: "0.1-draft"
+vendor: "example-llm"
+controls:
+  minimise: { tokenise: ["email", "pan", "aadhaar"] }
+  mediate:  { via: "suro-gateway", endpoints: "no_training_only" }
+  contain:  { keys: "customer_held", tenancy: "dedicated" }
+  verify:   { canaries: 12, probe_every: "30d" }
+deletion:
+  rag_index: "delete_record"
+  tenant_adapter: "retrain_without"
+  shared_weights: "retrain_or_retire"
+  triggers: ["consent_withdrawn", "purpose_ended", "contract_ended"]`,
+    },
+];
+
 const CONTENTS = [
     ...PROTOCOL_SPECS.map(({ id, title }) => ({ id, title })),
     { id: "enforcement-logic", title: "Enforcement logic" },
+    ...DRAFT_SPECS.map(({ id, title }) => ({ id, title })),
 ];
 
 /** The path a request takes, drawn from the two specs above */
@@ -141,7 +181,7 @@ export function StandardsPage() {
                 eyebrow="Technical standards"
                 title="The SURO"
                 quiet="protocol."
-                lead="How corporate policy becomes governance code: the schema for rules, the scoring engine, and what happens to each request."
+                lead="How corporate policy becomes governance code: the schema for rules, the scoring engine, what happens to each request, and drafts for the MCP allowlist and vendor controls."
             />
             <Container className="grid grid-cols-1 gap-12 pb-24 pt-8 md:pb-32 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-20">
                 <nav aria-label="On this page" className="self-start lg:sticky lg:top-28">
@@ -204,6 +244,20 @@ export function StandardsPage() {
                             <a href={mailto("SDK access request")}>Request SDK access</a>
                         </Button>
                     </section>
+
+                    {DRAFT_SPECS.map((spec, index) => (
+                        <section key={spec.id} id={spec.id} className="scroll-mt-28">
+                            <SectionNumber index={PROTOCOL_SPECS.length + 1 + index} />
+                            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                                <h2 className="text-[2rem]">{spec.title}</h2>
+                                <span className="rounded-full bg-ember/15 px-2.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-ember-soft">
+                                    Draft · building next
+                                </span>
+                            </div>
+                            <p className="mb-7 mt-3 max-w-[38rem] text-muted-foreground">{spec.text}</p>
+                            <CodeBlock file={spec.file} code={spec.code} />
+                        </section>
+                    ))}
                 </div>
             </Container>
             <Toaster theme="dark" position="bottom-right" />

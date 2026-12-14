@@ -12,6 +12,8 @@ const CHANGES = [
     { today: "Audits take weeks of reconstruction", suro: "The regulator's \"why\" in under 30 seconds" },
     { today: "Rules applied differently team to team", suro: "One standard across every team" },
     { today: "Sensitive data leaves through prompts", suro: "PII, financial data and IP stopped at the prompt" },
+    { today: "AI tools wired to production through MCP", suro: "Every MCP server found, approved or blocked" },
+    { today: "A vendor's no-training promise, taken on trust", suro: "Canary records that show if it was kept" },
 ];
 
 export function Comparison() {

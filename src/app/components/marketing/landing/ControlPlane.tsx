@@ -10,9 +10,14 @@ const CAPABILITIES = [
     { title: "Shadow AI detection", text: "Unapproved tools, extensions and API keys, attributed to a person." },
     { title: "Audit logs & reports", text: "A hash-chained trail that shows edits, with retention settings and CSV export." },
     { title: "Risk calculator", text: "Estimate liability and risk reduction, weighted for your industry." },
+    { title: "Shadow MCP inventory", text: "MCP servers found on laptops and in repos, with what they reach and who approved them." },
+    { title: "Vendor proof", text: "Each AI vendor scored on Minimise, Mediate, Contain and Verify, with canary probes." },
+    { title: "Deletion tracking", text: "Requests followed to where the data sits, from received to verified." },
 ];
 
 const COLUMNS = 3;
+/** Index where the last row starts, for a grid of the given column count */
+const lastRowStart = (count: number, columns: number) => count - (count % columns || columns);
 
 export function ControlPlane() {
     return (
@@ -39,8 +44,8 @@ export function ControlPlane() {
                             className={cn(
                                 "border-white/[0.08] py-6 lg:px-6",
                                 index < CAPABILITIES.length - 1 && "border-b",
-                                index >= CAPABILITIES.length - 2 && "sm:border-b-0",
-                                index >= COLUMNS && "lg:border-b-0",
+                                index >= lastRowStart(CAPABILITIES.length, 2) ? "sm:border-b-0" : "sm:border-b",
+                                index >= lastRowStart(CAPABILITIES.length, COLUMNS) ? "lg:border-b-0" : "lg:border-b",
                                 index % 2 === 1 ? "sm:border-l sm:pl-6" : "sm:pr-6",
                                 firstInRow ? "lg:border-l-0 lg:pl-0" : "lg:border-l",
                                 (index + 1) % COLUMNS === 0 && "lg:pr-0"

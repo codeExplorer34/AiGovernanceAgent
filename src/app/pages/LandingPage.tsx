@@ -13,6 +13,7 @@ import { Platform } from "../components/marketing/landing/Platform";
 import { AuditNarrative } from "../components/marketing/landing/AuditNarrative";
 import { ControlPlane } from "../components/marketing/landing/ControlPlane";
 import { Comparison } from "../components/marketing/landing/Comparison";
+import { VendorProof } from "../components/marketing/landing/VendorProof";
 import { Personas } from "../components/marketing/landing/Personas";
 import { Faq } from "../components/marketing/landing/Faq";
 import { useScrollControls } from "../components/ui/SmoothScrollProvider";
@@ -61,6 +62,7 @@ export function LandingPage() {
             <Platform />
             <AuditNarrative />
             <ControlPlane />
+            <VendorProof />
             <Comparison />
             <Personas />
             <Section
